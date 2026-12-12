@@ -7,6 +7,9 @@ the file exists, and whether the recording passes the training checks (the
 same rules as ``POST /lingo/train/voxcpm2/check``, from
 ``lingo.train.dataset.recording_status``).
 
+The same command writes ``record.html`` (``lingo.train.recording_page``),
+the page that records each line straight into its file.
+
 Run it again after recording to refresh the status columns. The "Notes"
 column is kept between runs; everything else is rewritten from the folder.
 A line's wording is changed in ``script.json``, not in the sheet.
@@ -24,7 +27,7 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-from lingo.train import dataset
+from lingo.train import dataset, recording_page
 
 KIT = Path(__file__).resolve().parents[2] / "docs" / "lingo" / "recording-kit"
 SHEET = "recording-sheet.csv"
@@ -41,6 +44,8 @@ STATUS = {
     "unreadable": "Re-record: can't be read",
     "low_rate": "Re-record: sample rate too low",
     "silent": "Re-record: silent",
+    "wrong_line": "Wrong file: renamed from another line",
+    "wrong_kit": "Wrong file: from another teacher's kit",
 }
 #: Excel runs a cell starting with these as a formula; line text never should.
 _FORMULA_START = ("=", "+", "-", "@")
@@ -88,12 +93,13 @@ def rows(folder: Path) -> tuple[list[list[str]], Counter]:
     """The sheet's rows for ``folder``, and how many lines are in each state."""
     document = json.loads((folder / "script.json").read_text(encoding="utf-8"))
     notes = _old_notes(folder / SHEET)
+    kit = dataset.kit_id(folder)
     counts: Counter = Counter()
     out = [HEADER]
     for line in document["lines"]:
         path = folder / "audio" / f"{line['id']}.wav"
         if path.is_file():
-            status = dataset.recording_status(path)
+            status = dataset.recording_status(path, line["id"], kit)
             state = "clipped" if status["state"] == "ok" and status["message"] else status["state"]
             if state in ("ok", "clipped"):
                 counts["seconds"] += status["seconds"]
@@ -120,7 +126,7 @@ def write(folder: Path) -> tuple[Path, Counter]:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m lingo.train.recording_sheet",
-                                     description="Make or refresh a voice dataset's recording sheet.")
+                                     description="Make or refresh a voice dataset's recording sheet and recording page.")
     parser.add_argument("folder", type=Path, help="the dataset folder, for example D:\\Lingo\\datasets\\teacher1")
     args = parser.parse_args(argv)
     folder = args.folder.resolve()
@@ -131,6 +137,7 @@ def main(argv: list[str] | None = None) -> int:
     except ValueError as exc:
         print(exc, file=sys.stderr)
         return 1
+    print(recording_page.write(folder))
     total = sum(counts[state] for state in STATUS)
     done = counts["ok"] + counts["clipped"]
     redo = total - done - counts["missing"]

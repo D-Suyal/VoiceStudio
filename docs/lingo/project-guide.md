@@ -399,7 +399,7 @@ been legally reviewed (plan 0.4).
 | 1 | Legal review of every licence record we use. Set `review_status` to reviewed and `commercial_use: true` (plan 0.4) | Lawyer + us |
 | 2 | Decide how the fork is used: internal tool only, publish our fork's source, or buy Yupcha's commercial licence | Management |
 | 3 | Verify the ffmpeg build's licence (LGPL vs GPL). This only matters if we redistribute ffmpeg | Us |
-| 4 | Teacher consent form, checked by a lawyer | Lawyer |
+| 4 | Teacher consent form, checked by a lawyer. It should cover keeping recordings in Google Drive, where teachers record through their kits ([voice-training.md § 2](voice-training.md#2-record)) | Lawyer |
 | 5 | IndicF5 training-data terms (Rasa, IndicTTS, LIMMITS, IndicVoices-R) | Lawyer |
 | 6 | Attribution / notices page for the shipped app | Us |
 

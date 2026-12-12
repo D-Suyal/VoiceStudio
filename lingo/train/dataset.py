@@ -44,6 +44,33 @@ CLIP_LEVEL = 0.999
 SILENCE_DBFS = -50.0
 #: More clipped samples than this ask for a re-record.
 MAX_CLIPPED_SAMPLES = 10
+#: A recording kit's identity file (lingo.train.recording_kit).
+KIT_FILE = "kit.json"
+#: The recording page writes this tag into each take's WAV comment, so a file
+#: that was renamed or copied into another teacher's kit is caught.
+TAG_PREFIX = "lingo;"
+
+
+def kit_id(folder: Path) -> str | None:
+    """The recording kit ``folder`` came from, if it is one."""
+    try:
+        return json.loads((Path(folder) / KIT_FILE).read_text(encoding="utf-8")).get("kit_id") or None
+    except (OSError, ValueError, AttributeError):
+        return None
+
+
+def recording_tag(path: Path) -> dict[str, str]:
+    """The recording page's tag in a WAV comment: ``{"kit": ..., "line": ...}``, or empty."""
+    import soundfile as sf
+
+    try:
+        with sf.SoundFile(str(path)) as handle:
+            comment = handle.comment or ""
+    except Exception:  # noqa: BLE001 — an unreadable file is reported by recording_status
+        return {}
+    if not comment.startswith(TAG_PREFIX):
+        return {}
+    return dict(part.split("=", 1) for part in comment[len(TAG_PREFIX):].split(";") if "=" in part)
 
 Normalize = Callable[[str, str], str]
 
@@ -130,11 +157,13 @@ def _check_speaker(folder: Path, report: Report) -> None:
         report.errors.append(f"The signed consent form {consent['file']!r} is not in the dataset folder.")
 
 
-def recording_status(path: Path) -> dict:
+def recording_status(path: Path, line_id: str | None = None, kit: str | None = None) -> dict:
     """One recording against the training rules: ``state`` is one of
 
     * ``ok``: used for training (``clipped`` may still ask for a re-record);
     * ``unreadable``, ``low_rate``, ``silent``: an error that blocks training;
+    * ``wrong_line``, ``wrong_kit``: the recording page tagged this take for
+      another line or another teacher's kit (a renamed or misplaced file);
     * ``length``: outside 1–20 s, so the line is skipped.
 
     ``message`` says what is wrong, without the line id.
@@ -148,6 +177,13 @@ def recording_status(path: Path) -> dict:
         return {"state": "unreadable", "message": f"audio/{path.name} can't be read ({exc})."}
     seconds = len(audio) / rate if rate else 0.0
     status = {"seconds": seconds, "rate": rate, "clipped": 0}
+    tag = recording_tag(path)
+    if line_id and tag.get("line") and tag["line"] != line_id:
+        return {**status, "state": "wrong_line",
+                "message": f"this take was recorded for line {tag['line']}, not {line_id}: the file was renamed."}
+    if kit and tag.get("kit") and tag["kit"] != kit:
+        return {**status, "state": "wrong_kit",
+                "message": f"this take comes from another recording kit ({tag['kit']})."}
     if rate < MIN_SAMPLE_RATE:
         return {**status, "state": "low_rate", "message": f"sample rate {rate} Hz is below {MIN_SAMPLE_RATE} Hz."}
     if not MIN_LINE_S <= seconds <= MAX_LINE_S:
@@ -163,8 +199,8 @@ def recording_status(path: Path) -> dict:
     return {**status, "state": "ok", "message": message}
 
 
-def _check_recording(line: script_mod.Line, path: Path, report: Report) -> None:
-    status = recording_status(path)
+def _check_recording(line: script_mod.Line, path: Path, report: Report, kit: str | None = None) -> None:
+    status = recording_status(path, line.id, kit)
     if status["state"] == "length":
         report.warnings.append(f"{line.id}: {status['message']}")
         return
@@ -194,6 +230,7 @@ def check(folder: Path) -> Report:
     if report.script is None:
         return report
     audio_dir = folder / "audio"
+    kit = kit_id(folder)
     known = set()
     for line in report.script.lines:
         known.add(line.id)
@@ -201,7 +238,7 @@ def check(folder: Path) -> Report:
         if not path.is_file():
             report.warnings.append(f"{line.id}: no recording (audio/{line.id}.wav); the line is skipped.")
             continue
-        _check_recording(line, path, report)
+        _check_recording(line, path, report, kit)
     if audio_dir.is_dir():
         extra = sorted(p.name for p in audio_dir.glob("*.wav") if p.stem not in known)
         if extra:

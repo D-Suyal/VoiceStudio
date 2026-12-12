@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lingo recording</title>
+<style>
+  :root {
+    --ink: #1d232b; --muted: #5b6573; --line: #d9dee5; --paper: #ffffff; --wash: #f4f6f8;
+    --accent: #2457c5; --accent-ink: #ffffff; --rec: #c42b2b; --ok: #1f7a45; --warn: #9a5b00; --bad: #b42318;
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--wash); color: var(--ink);
+    font: 16px/1.5 system-ui, -apple-system, "Segoe UI", "Noto Sans", "Noto Sans Devanagari", sans-serif; }
+  main { max-width: 900px; margin: 0 auto; padding: 20px 16px 64px; }
+  h1 { font-size: 1.35rem; margin: 0; }
+  h2 { font-size: 1.05rem; margin: 0 0 10px; }
+  p { margin: 0 0 10px; }
+  .muted { color: var(--muted); }
+  .panel { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; margin-bottom: 14px; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .spread { justify-content: space-between; }
+  button { font: inherit; border-radius: 8px; border: 1px solid var(--line); background: var(--paper); color: var(--ink);
+    padding: 10px 16px; min-height: 44px; cursor: pointer; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  button.rec { background: var(--rec); border-color: var(--rec); color: #fff; min-width: 140px; }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  select, input[type=text] { font: inherit; min-height: 44px; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--line); }
+  input[type=text] { width: 7rem; }
+  .tag { display: inline-block; padding: 2px 10px; border-radius: 999px; background: var(--wash); border: 1px solid var(--line); font-size: .9rem; }
+  .line-text { font-size: 1.6rem; line-height: 1.6; margin: 10px 0 4px; }
+  .meter { position: relative; height: 18px; background: var(--wash); border: 1px solid var(--line); border-radius: 9px; overflow: hidden; }
+  .meter > span { position: absolute; inset: 0 auto 0 0; background: var(--ok); width: 0; }
+  .meter.hot > span { background: var(--bad); }
+  .meter i { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--muted); opacity: .5; }
+  .scale { position: relative; height: 1.3em; font-size: .8rem; color: var(--muted); }
+  .scale span { position: absolute; top: 0; }
+  .checks { list-style: none; padding: 0; margin: 10px 0 0; }
+  .checks li { padding: 2px 0; }
+  .good { color: var(--ok); } .warn { color: var(--warn); } .bad { color: var(--bad); }
+  .recording { color: var(--rec); font-weight: 700; }
+  kbd { font: .85rem ui-monospace, monospace; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 0 5px; background: var(--wash); }
+  .bar { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; margin: 8px 0 14px; }
+  .bar > span { display: block; height: 100%; background: var(--accent); }
+  ul.tips { margin: 0 0 10px 1.2rem; padding: 0; }
+</style>
+</head>
+<body>
+<main id="app" aria-live="polite"></main>
+<script>
+const DATA = /*RECORDING_DATA*/null;
+
+// ── Small DOM helper ────────────────────────────────────────────────────────
+const el = (tag, attrs = {}, ...children) => {
+  const node = document.createElement(tag);
+  for (const [key, value] of Object.entries(attrs)) {
+    if (key === "class") node.className = value;
+    else if (key.startsWith("on")) node.addEventListener(key.slice(2), value);
+    else if (value !== false && value != null) node.setAttribute(key, value === true ? "" : value);
+  }
+  for (const child of children.flat()) node.append(child instanceof Node ? child : document.createTextNode(child));
+  return node;
+};
+const app = document.getElementById("app");
+const RULES = DATA.rules;
+const emotions = Object.fromEntries(DATA.emotions.map((e) => [e.id, e]));
+const STRENGTH = { 1: "slightly", 2: "normal", 3: "strongly" };
+const setOf = (id) => {
+  const n = parseInt(id.slice(1), 10);
+  return n >= 1 && n <= 480 ? String(Math.floor((n - 1) / 160) + 1) : "extra";
+};
+
+// ── State ───────────────────────────────────────────────────────────────────
+const progressKey = `lingo-recording-${DATA.dataset}-${DATA.script_id}`;
+const s = {
+  index: 0, filter: "all",
+  folder: null, audioDir: null, canWrite: "showDirectoryPicker" in window,
+  recorded: new Set(),
+  ctx: null, stream: null, node: null, peak: 0, recording: false, chunks: [], startedAt: 0,
+  take: null,   // { samples: Float32Array, rate, url, checks }
+  saved: null,  // object URL of the saved file for this line
+};
+try { Object.assign(s, JSON.parse(localStorage.getItem(progressKey)) || {}); } catch (_) { /* fresh */ }
+s.recorded = new Set();
+const remember = () => {
+  try { localStorage.setItem(progressKey, JSON.stringify({ index: s.index, filter: s.filter })); } catch (_) { /* private mode */ }
+};
+const lines = () => DATA.lines.filter((l) => s.filter === "all" || setOf(l.id) === s.filter);
+const current = () => lines()[Math.min(s.index, lines().length - 1)];
+
+// ── The dataset folder (File System Access; remembered in IndexedDB) ─────────
+function idb(action) {
+  return new Promise((resolve) => {
+    const open = indexedDB.open("lingo-recording", 1);
+    open.onupgradeneeded = () => open.result.createObjectStore("folders");
+    open.onerror = () => resolve(null);
+    open.onsuccess = () => {
+      try {  // remembering the folder is a convenience: never let it block recording
+        const tx = open.result.transaction("folders", action.value ? "readwrite" : "readonly");
+        const store = tx.objectStore("folders");
+        const req = action.value ? store.put(action.value, DATA.dataset) : store.get(DATA.dataset);
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = () => resolve(null);
+      } catch (_) { resolve(null); }
+    };
+  });
+}
+
+async function useFolder(handle) {
+  if ((await handle.queryPermission({ mode: "readwrite" })) !== "granted"
+      && (await handle.requestPermission({ mode: "readwrite" })) !== "granted") return false;
+  let script = null;
+  try { script = await handle.getFileHandle("script.json"); } catch (_) { /* checked below */ }
+  if (!script) { alert(`"${handle.name}" has no script.json. Choose the ${DATA.kit ? "kit" : "dataset"} folder (${DATA.dataset}), not its audio folder.`); return false; }
+  if (DATA.kit) {
+    // A kit only records into its own folder: never into another teacher's.
+    let kit = null;
+    try { kit = JSON.parse(await (await (await handle.getFileHandle("kit.json")).getFile()).text()); } catch (_) { /* below */ }
+    if (!kit || kit.kit_id !== DATA.kit.kit_id) {
+      alert(kit ? `This folder is ${kit.teacher || "another teacher"}'s recording kit, not ${DATA.kit.teacher}'s. Open the record.html inside the folder you want to record into.`
+                : `"${handle.name}" is not this recording kit's folder. Choose the folder that has this record.html in it.`);
+      return false;
+    }
+  }
+  s.folder = handle;
+  s.audioDir = await handle.getDirectoryHandle("audio", { create: true });
+  await idb({ value: handle });
+  await scan();
+  return true;
+}
+
+async function chooseFolder() {
+  try { if (await useFolder(await window.showDirectoryPicker({ mode: "readwrite", id: "lingo-dataset" }))) render(); }
+  catch (error) { if (error.name !== "AbortError") alert(`The folder can't be used: ${error.message}`); }
+}
+
+async function reopenFolder() {
+  const handle = await idb({});
+  if (handle && await useFolder(handle)) render();
+  else chooseFolder();
+}
+
+async function scan() {
+  s.recorded = new Set();
+  if (!s.audioDir) return;
+  for await (const [name, handle] of s.audioDir.entries()) {
+    if (handle.kind === "file" && /^l\d+\.wav$/.test(name)) s.recorded.add(name.slice(0, -4));
+  }
+}
+
+async function loadSaved() {
+  if (s.saved) URL.revokeObjectURL(s.saved);
+  s.saved = null;
+  if (!s.audioDir || !s.recorded.has(current().id)) return;
+  try { s.saved = URL.createObjectURL(await (await s.audioDir.getFileHandle(`${current().id}.wav`)).getFile()); }
+  catch (_) { s.recorded.delete(current().id); }
+}
+
+// ── Microphone: raw input, no browser processing ────────────────────────────
+const WORKLET = `class Rec extends AudioWorkletProcessor {
+  process(inputs) { const c = inputs[0] && inputs[0][0]; if (c) this.port.postMessage(c.slice(0)); return true; }
+}
+registerProcessor("lingo-rec", Rec);`;
+
+async function micOn() {
+  try {
+    s.stream = await navigator.mediaDevices.getUserMedia({ audio: {
+      echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 1 } });
+  } catch (error) { alert(`The microphone can't be used: ${error.message}`); return; }
+  s.ctx = new AudioContext({ latencyHint: "interactive" });
+  await s.ctx.resume();
+  const source = s.ctx.createMediaStreamSource(s.stream);
+  const onSamples = (samples) => {
+    let peak = 0;
+    for (let i = 0; i < samples.length; i++) { const v = Math.abs(samples[i]); if (v > peak) peak = v; }
+    s.peak = Math.max(peak, s.peak * 0.92);
+    if (s.recording) s.chunks.push(samples);
+  };
+  try {
+    const url = URL.createObjectURL(new Blob([WORKLET], { type: "text/javascript" }));
+    await s.ctx.audioWorklet.addModule(url);
+    s.node = new AudioWorkletNode(s.ctx, "lingo-rec", { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [1] });
+    s.node.port.onmessage = (event) => onSamples(event.data);
+  } catch (_) {
+    s.node = s.ctx.createScriptProcessor(4096, 1, 1);  // older browsers
+    s.node.onaudioprocess = (event) => onSamples(new Float32Array(event.inputBuffer.getChannelData(0)));
+  }
+  source.connect(s.node);
+  s.node.connect(s.ctx.destination);  // pulls the graph; the node outputs silence
+  render();
+  requestAnimationFrame(meterLoop);
+}
+
+const db = (v) => (v > 0 ? 20 * Math.log10(v) : -Infinity);
+function meterLoop() {
+  const meter = document.getElementById("meter");
+  if (meter) {
+    const level = Math.max(0, Math.min(1, (db(s.peak) + 60) / 60));  // -60..0 dBFS
+    meter.firstElementChild.style.width = `${(level * 100).toFixed(1)}%`;
+    meter.classList.toggle("hot", s.peak >= 0.9);
+    const clock = document.getElementById("clock");
+    if (clock && s.recording) clock.textContent = `${((performance.now() - s.startedAt) / 1000).toFixed(1)} s`;
+  }
+  s.peak *= 0.97;
+  requestAnimationFrame(meterLoop);
+}
+
+// ── Recording a take ────────────────────────────────────────────────────────
+function startRecording() {
+  if (!s.ctx || s.recording) return;
+  if (s.take) URL.revokeObjectURL(s.take.url);
+  s.take = null; s.chunks = []; s.recording = true; s.startedAt = performance.now();
+  render();
+}
+
+function stopRecording() {
+  if (!s.recording) return;
+  s.recording = false;
+  const total = s.chunks.reduce((n, c) => n + c.length, 0);
+  const samples = new Float32Array(total);
+  let at = 0;
+  for (const c of s.chunks) { samples.set(c, at); at += c.length; }
+  s.chunks = [];
+  const rate = s.ctx.sampleRate;
+  s.take = { samples, rate, checks: check(samples, rate) };
+  s.take.url = URL.createObjectURL(new Blob([wav(samples, rate)], { type: "audio/wav" }));
+  render();
+}
+
+// The training checks (lingo.train.dataset.recording_status), on the take.
+function check(samples, rate) {
+  const seconds = samples.length / rate;
+  let sum = 0, clipped = 0, peak = 0;
+  for (let i = 0; i < samples.length; i++) {
+    const v = Math.abs(samples[i]);
+    sum += samples[i] * samples[i];
+    if (v >= RULES.clip_level) clipped++;
+    if (v > peak) peak = v;
+  }
+  const rms = samples.length ? Math.sqrt(sum / samples.length) : 0;
+  const out = [];
+  let usable = true;
+  if (rate < RULES.min_sample_rate) { out.push(["bad", `Sample rate ${rate} Hz is too low.`]); usable = false; }
+  if (seconds < RULES.min_seconds || seconds > RULES.max_seconds) {
+    out.push(["bad", `${seconds.toFixed(1)} s: a line must be ${RULES.min_seconds}–${RULES.max_seconds} s.`]); usable = false;
+  } else out.push(["good", `${seconds.toFixed(1)} s long.`]);
+  if (!rms || db(rms) < RULES.silence_dbfs) { out.push(["bad", "Silent: check the microphone."]); usable = false; }
+  else if (clipped > RULES.max_clipped_samples) out.push(["warn", "Too loud: it clipped. Move back a little or lower the microphone gain, and record again."]);
+  else if (db(peak) < -30) out.push(["warn", "Very quiet: move a little closer or raise the microphone gain."]);
+  else out.push(["good", "Level is good."]);
+  return { usable, items: out, seconds };
+}
+
+// 24-bit mono PCM WAV. ``comment`` (ASCII) goes into a LIST/INFO ICMT chunk:
+// the kit and line tag lingo.train.dataset.recording_tag reads.
+function wav(samples, rate, comment = "") {
+  const bytes = 3, data = samples.length * bytes;
+  let note = comment ? comment + "\0" : "";
+  if (note.length % 2) note += "\0";
+  const list = note ? 12 + note.length : 0;  // LIST payload: "INFO" "ICMT" size text
+  const head = 36 + (list ? list + 8 : 0);
+  const buffer = new ArrayBuffer(head + 8 + data), v = new DataView(buffer);
+  const text = (at, str) => { for (let i = 0; i < str.length; i++) v.setUint8(at + i, str.charCodeAt(i)); };
+  text(0, "RIFF"); v.setUint32(4, head + data, true); text(8, "WAVE");
+  text(12, "fmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, rate, true); v.setUint32(28, rate * bytes, true); v.setUint16(32, bytes, true); v.setUint16(34, 24, true);
+  let at0 = 36;
+  if (list) {
+    text(36, "LIST"); v.setUint32(40, list, true); text(44, "INFO");
+    text(48, "ICMT"); v.setUint32(52, note.length, true); text(56, note);
+    at0 = 56 + note.length;
+  }
+  text(at0, "data"); v.setUint32(at0 + 4, data, true);
+  for (let i = 0, at = at0 + 8; i < samples.length; i++, at += 3) {
+    const x = Math.max(-1, Math.min(1, samples[i]));
+    let n = Math.round(x * 8388607);
+    if (n < 0) n += 16777216;
+    v.setUint8(at, n & 255); v.setUint8(at + 1, (n >> 8) & 255); v.setUint8(at + 2, (n >> 16) & 255);
+  }
+  return buffer;
+}
+
+async function keep() {
+  if (!s.take || !s.take.checks.usable) return;
+  const line = current();
+  const name = `${line.id}.wav`;
+  const tag = `lingo;${DATA.kit ? `kit=${DATA.kit.kit_id};` : ""}line=${line.id}`;
+  const bytes = wav(s.take.samples, s.take.rate, tag);
+  if (s.audioDir) {
+    if (s.recorded.has(line.id) && !confirm(`${name} is already recorded. Replace it with this take?`)) return;
+    const writable = await (await s.audioDir.getFileHandle(name, { create: true })).createWritable();
+    await writable.write(bytes);
+    await writable.close();
+    s.recorded.add(line.id);
+  } else {
+    const link = el("a", { href: URL.createObjectURL(new Blob([bytes], { type: "audio/wav" })), download: name });
+    document.body.append(link); link.click(); link.remove();
+    s.recorded.add(line.id);
+  }
+  URL.revokeObjectURL(s.take.url);
+  s.take = null;
+  await go(1);
+}
+
+async function go(step) {
+  const list = lines();
+  s.index = Math.max(0, Math.min(list.length - 1, s.index + step));
+  if (s.take) { URL.revokeObjectURL(s.take.url); s.take = null; }
+  remember();
+  await loadSaved();
+  render();
+}
+
+async function nextMissing() {
+  const list = lines();
+  for (let k = 1; k <= list.length; k++) {
+    const i = (s.index + k) % list.length;
+    if (!s.recorded.has(list[i].id)) { s.index = i; return go(0); }
+  }
+  alert("Every line in this view is recorded.");
+}
+
+async function jump(id) {
+  const i = lines().findIndex((l) => l.id === id.trim().toLowerCase());
+  if (i < 0) { alert(`No line ${id} in this view.`); return; }
+  s.index = i;
+  await go(0);
+}
+
+// ── Screens ─────────────────────────────────────────────────────────────────
+function setupPanel() {
+  const steps = [];
+  if (!s.audioDir && s.canWrite) {
+    steps.push(el("p", {}, el("strong", {}, `1. Choose the ${DATA.kit ? "kit" : "dataset"} folder`),
+        ` (${DATA.dataset}: the folder this page is in). Takes are saved in its audio folder.`),
+      el("div", { class: "row" },
+        el("button", { class: "primary", onclick: chooseFolder }, "Choose folder"),
+        el("button", { onclick: reopenFolder }, "Use the last folder")));
+  } else if (!s.canWrite) {
+    steps.push(el("p", { class: "warn" }, "This browser can't save into a folder. Each take you keep is downloaded as l001.wav and so on: move them into the dataset's audio folder. Chrome or Edge save them directly."));
+  }
+  if (!s.ctx) {
+    steps.push(el("p", {}, el("strong", {}, `${s.canWrite ? "2" : "1"}. Turn on the microphone`), " and allow it when the browser asks."),
+      el("button", { class: "primary", onclick: micOn, disabled: s.canWrite && !s.audioDir }, "Turn on microphone"));
+  }
+  if (!steps.length) return "";
+  return el("div", { class: "panel" }, el("h2", {}, "Before you start"),
+    el("ul", { class: "tips" },
+      el("li", {}, "Quiet room, no fan or music. Same room and microphone every session."),
+      el("li", {}, "Keep a steady distance from the microphone. Speak at a normal volume: the meter should mostly stay green."),
+      el("li", {}, "Act each line in its emotion and strength. Leave half a second of silence before and after.")),
+    steps);
+}
+
+function render() {
+  const list = lines();
+  if (!list.length) { app.replaceChildren(el("p", {}, "No lines.")); return; }
+  const line = current();
+  const emotion = emotions[line.emotion] || { label: line.emotion, note: "" };
+  const done = DATA.lines.filter((l) => s.recorded.has(l.id)).length;
+  const ready = Boolean(s.ctx) && (s.audioDir || !s.canWrite);
+  const filter = el("select", { "aria-label": "Show lines", onchange: async (e) => { s.filter = e.target.value; s.index = 0; await go(0); } },
+    ["all", "1", "2", "3", "extra"].filter((v) => v === "all" || DATA.lines.some((l) => setOf(l.id) === v))
+      .map((v) => el("option", { value: v, selected: s.filter === v }, v === "all" ? "All lines" : v === "extra" ? "Extra lines" : `Set ${v}`)));
+  const jumpBox = el("input", { type: "text", placeholder: "l001", "aria-label": "Go to line",
+    onkeydown: (e) => { if (e.key === "Enter") { e.stopPropagation(); jump(e.target.value); } } });
+  const checks = s.take ? el("ul", { class: "checks" }, s.take.checks.items.map(([kind, msg]) => el("li", { class: kind }, msg))) : "";
+  app.replaceChildren(
+    el("div", { class: "row spread" },
+      el("h1", {}, `Recording: ${DATA.kit && DATA.kit.teacher ? DATA.kit.teacher : DATA.dataset}`),
+      el("div", { class: "row" }, filter, jumpBox)),
+    el("p", { class: "muted" }, `${done} of ${DATA.lines.length} lines recorded${s.audioDir ? "" : s.canWrite ? "" : " in this session"}`),
+    el("div", { class: "bar" }, el("span", { style: `width:${(100 * done / DATA.lines.length).toFixed(1)}%` })),
+    setupPanel(),
+    el("div", { class: "panel" },
+      el("div", { class: "row" },
+        el("span", { class: "tag" }, line.id),
+        el("span", { class: "tag" }, `Set ${setOf(line.id)}`),
+        el("span", { class: "tag" }, `${emotion.label}: ${emotion.note}`),
+        el("span", { class: "tag" }, `Strength: ${STRENGTH[line.intensity] || line.intensity}`),
+        s.recorded.has(line.id) ? el("span", { class: "tag good" }, "Recorded") : ""),
+      el("p", { class: "line-text", lang: "hi" }, line.text),
+      el("p", { class: "muted" }, `Line ${s.index + 1} of ${list.length}`)),
+    el("div", { class: "panel" },
+      el("div", { id: "meter", class: "meter", role: "meter", "aria-label": "Input level" }, el("span"), el("i", { style: "left:80%" })),
+      el("div", { class: "scale" }, el("span", { style: "left:0" }, "−60 dB"),
+        el("span", { style: "left:80%;transform:translateX(-50%)" }, "−12"), el("span", { style: "right:0" }, "0 dB")),
+      el("div", { class: "row", style: "margin-top:12px" },
+        s.recording
+          ? el("button", { class: "rec", onclick: stopRecording }, "■ Stop")
+          : el("button", { class: "rec", onclick: startRecording, disabled: !ready }, "● Record"),
+        s.recording ? el("span", { class: "recording", id: "clock" }, "0.0 s") : "",
+        s.take ? el("audio", { controls: true, src: s.take.url, id: "take" }) : ""),
+      checks,
+      el("div", { class: "row", style: "margin-top:12px" },
+        el("button", { onclick: () => go(-1), disabled: s.recording || s.index === 0 }, "← Previous"),
+        el("button", { class: "primary", onclick: keep, disabled: !s.take || !s.take.checks.usable || s.recording }, "Keep and next"),
+        el("button", { onclick: () => go(1), disabled: s.recording || s.index >= list.length - 1 }, "Skip →"),
+        el("button", { onclick: nextMissing, disabled: s.recording }, "Next not recorded"))),
+    s.saved ? el("div", { class: "panel" }, el("p", { class: "muted" }, `Saved recording: audio\\${line.id}.wav`),
+      el("audio", { controls: true, src: s.saved })) : "",
+    el("p", { class: "muted" }, "Keys: ", el("kbd", {}, "Space"), " record / stop · ", el("kbd", {}, "P"), " play the take · ",
+      el("kbd", {}, "Enter"), " keep and next · ", el("kbd", {}, "←"), " ", el("kbd", {}, "→"), " previous / next"));
+}
+
+document.addEventListener("keydown", (event) => {
+  if (event.target.matches("input, select, textarea") || event.repeat) return;
+  if (event.code === "Space") { event.preventDefault(); s.recording ? stopRecording() : startRecording(); }
+  else if (event.key === "Enter" && !event.target.matches("button")) { event.preventDefault(); keep(); }
+  else if (event.key === "p" || event.key === "P") { const take = document.getElementById("take"); if (take) take.play(); }
+  else if (event.key === "ArrowRight" && !s.recording) go(1);
+  else if (event.key === "ArrowLeft" && !s.recording) go(-1);
+});
+
+render();
+</script>
+</body>
+</html>

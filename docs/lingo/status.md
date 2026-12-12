@@ -92,7 +92,7 @@ change.
 
 | # | Item | Status | Notes |
 |---|---|---|---|
-| 6.1 | VoxCPM2 voice training (LoRA, GRPO, best of 3) | 🟡 | Built and tested on the GPU with a synthetic voice. **Waiting on real recordings**: at least set 1 of the [recording kit](recording-kit/lines.md) ([voice-training.md](voice-training.md)). A recording sheet tracks every line's file and status: `D:\Lingo\datasets\teacher1\recording-sheet.csv` |
+| 6.1 | VoxCPM2 voice training (LoRA, GRPO, best of 3) | 🟡 | Built and tested on the GPU with a synthetic voice. **Waiting on real recordings**: at least set 1 of the [recording kit](recording-kit/lines.md) ([voice-training.md](voice-training.md)). Teachers record from their own laptops: one recording kit per teacher in Google Drive (`python -m lingo.train.recording_kit`), with a recording page that saves each line straight into its file, and a recording sheet that tracks every line's file and status ([voice-training.md § 2](voice-training.md#2-record)) |
 | 6.2 | IndicF5 voice training | ⬜ | |
 | 6.3 | Emotion tagger | ⬜ | |
 | 6.4 | `lingo-face` | ⬜ | |
@@ -113,12 +113,13 @@ change.
 
 | What | Unblocks | Guide |
 |---|---|---|
-| A lawyer to review the licence records and the consent form | 0.4, and every real recording | [project-guide.md § 9](project-guide.md#9-open-items-before-commercial-launch) |
+| A lawyer to review the licence records and the consent form (which should also cover keeping recordings in Google Drive) | 0.4, and every real recording | [project-guide.md § 9](project-guide.md#9-open-items-before-commercial-launch) |
 | A teacher and their signed consent | 1.3, 1.7, 6.1 | [listening-test.md § 1](listening-test.md#1-teacher-and-consent) |
 | 8 emotion clips from the teacher | 1.3, 1.7 | [emotion-clips.md](emotion-clips.md) |
 | A native speaker to review the number readings, test lines and English words: send them the 2 files in `D:\Lingo\review\listening-test-v1\` | 1.1, 1.6c, 1.7 | [listening-test.md § 3](listening-test.md#3-language-review-one-native-hindi-speaker) |
 | 5 listeners | 1.7 | [listening-test.md § 4](listening-test.md#4-listeners) |
 | Recordings for voice training (set 1: about 15 minutes) | 6.1 | [voice-training.md](voice-training.md) |
+| Google Drive for desktop installed on the company computer that makes the kits (not on this PC yet) and on each teacher's laptop | Team recording kits | [voice-training.md § 2](voice-training.md#2-record) |
 | A computer with a 24 GB or larger graphics card (optional) | MOSS-TTS in 1.7 | |
 
 ---
@@ -151,6 +152,9 @@ listeners.
 
 | Date | Decision | Why |
 |---|---|---|
+| 2026-12-12 | Each teacher gets a recording kit folder in the company's Google Drive, shared with them as Editor; nothing is hosted | Browsers allow the microphone only on HTTPS, localhost or a local file, so an office-network page would need certificates on every laptop, and an online upload service means running a server that stores voice data. The team already has Drive on Chrome/Edge laptops |
+| 2026-12-12 | A kit's page records only into its own folder, and tags each take with its kit and line | Kits can't mix; a renamed or misplaced file is caught by the training check instead of training on the wrong sentence |
+| 2026-12-12 | Teachers record in a browser page that saves each take under its line id | No renaming of 480 files by hand, where one slip pairs audio with the wrong sentence; problems are caught during the session with the training rules. Raw input (no echo cancelling, noise suppression or auto volume) and 24-bit WAV keep the voice unchanged |
 | 2026-12-12 | Recordings are tracked in a CSV sheet next to the audio folder, refreshed by a command | Excel can't hold audio, but it can link to each file and show whether it passes the training checks; the files stay named by line id, which training needs |
 | 2026-12-12 | The rating pack is blind and shuffled per listener | Random file names and no engine names in the pack; each listener's own line and A/B/C order, so no engine always comes first |
 | 2026-12-12 | A recording's questions open only after it played to the end, and the intended feeling isn't shown | Ratings are based on hearing the whole take, and the feeling question tests whether it comes across |

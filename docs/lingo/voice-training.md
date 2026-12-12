@@ -55,6 +55,89 @@ Read from [recording-kit/lines.md](recording-kit/lines.md). Each line lists an
 emotion and a strength (slightly, normal, strongly). Record set 1 first; you
 can train on it and add sets 2 and 3 later.
 
+**The recording page** is the easiest way to record: it shows one line at a
+time and saves each take straight under its line id, so no file is renamed by
+hand. It needs a computer with a microphone (a USB microphone is best) and
+Chrome or Edge.
+
+1. Run the command below once. It writes `record.html` into the dataset
+   folder (and the recording sheet).
+2. Open `record.html` in Chrome or Edge. Click **Choose folder** and pick the
+   dataset folder (`teacher1`, the one with `script.json`), then **Turn on
+   microphone** and allow it. Next time, **Use the last folder** skips the
+   picker.
+3. For each line: **Space** starts and stops recording, **P** plays the take
+   back, **Enter** keeps it and moves on. A take is checked as soon as it
+   stops: too short or long (1–20 s) or silent can't be kept; clipping or a
+   very quiet level asks you to record again. Kept takes are saved as
+   `audio\l001.wav` and so on: 24-bit mono WAV, recorded without the
+   browser's echo cancelling, noise suppression or automatic volume, which
+   would change the voice.
+4. **Next not recorded** jumps to the next missing line; the set menu shows
+   one set at a time. A line that is already recorded shows its saved take,
+   and keeping a new take replaces it after a confirmation.
+
+In Firefox, which can't save into a folder, kept takes are downloaded instead
+(already named `l001.wav` and so on): move them into the `audio` folder.
+
+If the teacher records on a phone or a separate recorder instead, name each
+file by its line id and put it in `audio`; the sheet shows what is missing.
+
+**Recording with the team: one kit per teacher in Google Drive.** Teachers
+record on their own laptops (Chrome or Edge); nothing is hosted, and Google
+Drive brings the recordings back.
+
+**Google Drive for desktop must be installed**, on the company computer that
+makes the kits and on every teacher's laptop. It is Google's free app
+([google.com/drive/download](https://www.google.com/drive/download/)): after
+signing in, Google Drive shows up as an ordinary drive (`G:` on Windows,
+"Google Drive" in the Finder on a Mac), and anything saved in it is uploaded
+and synced by the app. Lingo never connects to Google itself and never sees a
+Google password: the kit command and the recording page only read and write
+files in that folder, and Google's app moves them.
+
+- **Company computer:** install it, sign in with the company Google account
+  that will own the recordings, check that `G:` appears in File Explorer, and
+  create `G:\My Drive\Lingo recordings`.
+- **Each teacher's laptop:** install it and sign in with the Google account
+  the kit folder is shared with. The kit's `READ ME FIRST.txt` repeats this.
+
+Without it, make the kit with `--zip`, send the zip another way, and ask the
+teacher to send the folder back zipped when done.
+
+1. Get the teacher's signed consent first. It should also cover keeping the
+   recordings in Google Drive.
+2. On a computer with Google Drive for desktop, make the teacher's kit
+   straight into the company's Drive:
+
+   ```powershell
+   uv run --no-sync python -m lingo.train.recording_kit priya --teacher "Priya Sharma" --out "G:\My Drive\Lingo recordings"
+   ```
+
+   `priya` is a short id (lowercase letters, digits, hyphens). This makes
+   `lingo-recording-priya\` with `record.html`, `READ ME FIRST.txt` (the
+   teacher's instructions: setup, each session, good recordings), `script.json`,
+   `kit.json` and an empty `audio\` folder. Add `--zip` to also get a zip for
+   sending another way. Running it again for the same id refreshes the page and
+   the guide and keeps the kit's identity and every recording.
+3. In Google Drive, share that folder with the teacher as **Editor**, and with
+   nobody else.
+4. The teacher follows `READ ME FIRST.txt`: add the folder to their Drive,
+   open `record.html` from it, choose the folder, record. Every kept take syncs
+   to the company's copy.
+5. Follow progress with the recording sheet on the Drive folder (below).
+6. To train, copy the kit folder to a local disk (so nothing changes during
+   training), add `speaker.json` (its consent `file` can be the full path to
+   the signed form in the restricted consent folder, so the form never goes
+   into the teacher's kit), and continue with step 3.
+
+Each kit has its own id. Its `record.html` refuses any folder that isn't its
+own kit, and writes the kit and line id into every take it saves. The training
+check and the recording sheet use that tag: a take renamed to another line, or
+copied into another teacher's kit, blocks training with the reason, until it
+is re-recorded. Recordings without the tag (made with another recorder) are
+accepted as before.
+
 **The recording sheet** keeps track of the files. From the repository folder:
 
 ```powershell
@@ -62,7 +145,8 @@ uv run --no-sync python -m lingo.train.recording_sheet D:\Lingo\datasets\teacher
 ```
 
 The first run creates the dataset's `audio` folder and copies the kit's
-`script.json` into it if they are missing. It writes `recording-sheet.csv`:
+`script.json` into it if they are missing. It writes `record.html` (above) and
+`recording-sheet.csv`:
 one row per line with its set, emotion, strength, the sentence, the file name
 to save it as, a **Play** link once the file exists, and a status from the
 same checks training uses (not recorded, done, or re-record with the reason).
@@ -72,8 +156,8 @@ Run the command again after each session: the status and Play columns
 refresh, and it prints how many lines are usable and how many minutes that
 makes. The **Notes** column is kept. Two rules:
 
-- To change a line's wording, change it in `script.json`; the sheet shows,
-  but doesn't change, the text.
+- To change a line's wording, change it in `script.json`, then run the
+  command again so the sheet and `record.html` show the new text.
 - If you save the sheet from Excel, choose **CSV UTF-8**. Plain "CSV" loses
   the Hindi text, and the next run then asks you to fix or delete the file.
 
