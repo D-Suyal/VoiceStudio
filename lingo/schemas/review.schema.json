@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lingo.local/schemas/review.schema.json",
+  "title": "Human sign-off",
+  "type": "object",
+  "required": [
+    "reviewer",
+    "date",
+    "decision"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "reviewer": {
+      "type": "string"
+    },
+    "date": {
+      "type": "string",
+      "format": "date"
+    },
+    "decision": {
+      "enum": [
+        "approved",
+        "rejected"
+      ]
+    },
+    "notes": {
+      "type": "string"
+    }
+  }
+}

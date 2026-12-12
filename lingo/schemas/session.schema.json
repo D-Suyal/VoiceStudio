@@ -1,0 +1,125 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lingo.local/schemas/session.schema.json",
+  "title": "Recording session",
+  "type": "object",
+  "required": [
+    "id",
+    "speaker",
+    "date",
+    "devices"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^ses_\\d{8}_spk\\d{3,}$"
+    },
+    "speaker": {
+      "type": "string",
+      "pattern": "^spk_\\d{3,}$"
+    },
+    "date": {
+      "type": "string",
+      "format": "date"
+    },
+    "room": {
+      "type": "string"
+    },
+    "notes": {
+      "type": "string"
+    },
+    "devices": {
+      "type": "object",
+      "required": [
+        "mic",
+        "iphone",
+        "cameras"
+      ],
+      "properties": {
+        "mic": {
+          "type": "object",
+          "required": [
+            "sample_rate"
+          ],
+          "properties": {
+            "model": {
+              "type": "string"
+            },
+            "sample_rate": {
+              "type": "integer",
+              "minimum": 44100
+            },
+            "bit_depth": {
+              "type": "integer"
+            }
+          }
+        },
+        "iphone": {
+          "type": "object",
+          "required": [
+            "fps"
+          ],
+          "properties": {
+            "model": {
+              "type": "string"
+            },
+            "app": {
+              "type": "string"
+            },
+            "mode": {
+              "const": "ARKit"
+            },
+            "fps": {
+              "type": "integer"
+            }
+          }
+        },
+        "cameras": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "fps"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^cam_[a-z]$"
+              },
+              "position": {
+                "type": "string"
+              },
+              "height_m": {
+                "type": "number"
+              },
+              "fps": {
+                "type": "integer",
+                "minimum": 30
+              },
+              "resolution": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "calibration": {
+      "type": "object",
+      "properties": {
+        "board": {
+          "type": "string"
+        },
+        "files": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

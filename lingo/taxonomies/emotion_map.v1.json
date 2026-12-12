@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "taxonomy": "emotions.v1",
+  "status": "draft: values are starting points, tuned in the Track 1.7 listening test and Track 2 face review",
+  "intensity_words": { "1": "slightly ", "2": "", "3": "very " },
+  "engines": {
+    "voxcpm2": {
+      "method": "instruct",
+      "note": "Natural-language control prefix; intensity word is prepended. When the voice has a clip recorded in the line's emotion, that clip is used instead (no direction), so VoxCPM2 continues it and copies its delivery.",
+      "reference_first": true,
+      "emotions": {
+        "neutral": "",
+        "explaining": "calm, clear teaching voice",
+        "encouraging": "warm, encouraging tone",
+        "excited": "excited, energetic",
+        "serious": "serious, emphatic",
+        "questioning": "curious, questioning tone",
+        "praising": "happy, praising",
+        "empathetic": "gentle, caring tone"
+      }
+    },
+    "chatterbox-hi": {
+      "method": "exaggeration",
+      "note": "Chatterbox exaggeration at medium intensity, scaled by intensity_scale. The engine derives cfg_weight from it and receives it as /generate emo_alpha. When the voice has a clip recorded in the line's emotion, it is also the reference.",
+      "reference_first": true,
+      "intensity_scale": { "1": 0.8, "2": 1.0, "3": 1.25 },
+      "emotions": {
+        "neutral":     { "exaggeration": 0.50 },
+        "explaining":  { "exaggeration": 0.45 },
+        "encouraging": { "exaggeration": 0.60 },
+        "excited":     { "exaggeration": 0.80 },
+        "serious":     { "exaggeration": 0.55 },
+        "questioning": { "exaggeration": 0.60 },
+        "praising":    { "exaggeration": 0.75 },
+        "empathetic":  { "exaggeration": 0.45 }
+      }
+    },
+    "indicf5": {
+      "method": "emotion_reference",
+      "note": "No native emotion control: uses the voice's reference clip recorded in that emotion, falling back to neutral."
+    },
+    "moss-tts-v15": {
+      "method": "emotion_reference",
+      "note": "Until Track 1.5 confirms native style input: per-emotion reference clip."
+    }
+  },
+  "audio2face": {
+    "note": "Audio2Face-3D emotion vector (amazement, anger, cheekiness, disgust, fear, grief, joy, outofbreath, pain, sadness), scaled by intensity_scale.",
+    "intensity_scale": { "1": 0.6, "2": 1.0, "3": 1.4 },
+    "emotions": {
+      "neutral":     {},
+      "explaining":  {},
+      "encouraging": { "joy": 0.30 },
+      "excited":     { "joy": 0.60, "amazement": 0.40 },
+      "serious":     { "anger": 0.10 },
+      "questioning": { "amazement": 0.20 },
+      "praising":    { "joy": 0.70 },
+      "empathetic":  { "sadness": 0.25, "grief": 0.10 }
+    }
+  },
+  "procedural": {
+    "note": "Eye, brow and head rules (Track 3.3).",
+    "emotions": {
+      "neutral":     { "blinks_per_min": 17, "head_motion": 0.4, "brow_activity": 0.3 },
+      "explaining":  { "blinks_per_min": 17, "head_motion": 0.6, "brow_activity": 0.5 },
+      "encouraging": { "blinks_per_min": 16, "head_motion": 0.7, "brow_activity": 0.6 },
+      "excited":     { "blinks_per_min": 20, "head_motion": 1.0, "brow_activity": 0.9 },
+      "serious":     { "blinks_per_min": 12, "head_motion": 0.4, "brow_activity": 0.4 },
+      "questioning": { "blinks_per_min": 17, "head_motion": 0.7, "brow_activity": 0.9 },
+      "praising":    { "blinks_per_min": 18, "head_motion": 0.9, "brow_activity": 0.8 },
+      "empathetic":  { "blinks_per_min": 14, "head_motion": 0.5, "brow_activity": 0.5 }
+    }
+  },
+  "gesture_energy": {
+    "neutral": 0.4, "explaining": 0.6, "encouraging": 0.7, "excited": 1.0,
+    "serious": 0.5, "questioning": 0.6, "praising": 0.9, "empathetic": 0.4
+  }
+}

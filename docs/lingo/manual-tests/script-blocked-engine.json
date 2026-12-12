@@ -1,0 +1,16 @@
+{
+  "engine": "omnivoice",
+  "script": {
+    "id": "scr_9004",
+    "kind": "generation",
+    "language": "hi-en",
+    "lines": [
+      {
+        "id": "l01",
+        "text": "नमस्ते",
+        "emotion": "neutral",
+        "intensity": 2
+      }
+    ]
+  }
+}

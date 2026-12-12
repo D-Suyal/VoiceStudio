@@ -1,0 +1,60 @@
+{
+  "engine": "voxcpm2",
+  "profile_id": "2ecdb918",
+  "script": {
+    "id": "scr_9010",
+    "kind": "generation",
+    "title": "Manual test: Python intro, one emotion per line",
+    "language": "hi-en",
+    "lines": [
+      {
+        "id": "l01",
+        "text": "Hello, आज से हम शुरू करेंगे, आपकी Python coding journey.",
+        "emotion": "excited",
+        "intensity": 2
+      },
+      {
+        "id": "l02",
+        "text": "सबसे पहले आप मुझे बताईये, What is Python? Python क्या है?",
+        "emotion": "questioning",
+        "intensity": 2
+      },
+      {
+        "id": "l03",
+        "text": "तो गाइस, Python is a programming language.",
+        "emotion": "explaining",
+        "intensity": 2
+      },
+      {
+        "id": "l04",
+        "text": "भयी... अब हम बोलेंगे, ये programming language क्या होता है?",
+        "emotion": "questioning",
+        "intensity": 3
+      },
+      {
+        "id": "l05",
+        "text": "So guys, what is a programming language?",
+        "emotion": "questioning",
+        "intensity": 2
+      },
+      {
+        "id": "l06",
+        "text": "Programming language is just like any language which is used to communicate with computers, वो language जिससे हम computers से बात कर पाएं।",
+        "emotion": "explaining",
+        "intensity": 2
+      },
+      {
+        "id": "l07",
+        "text": "जैसे हमारी हिंदी, English and other languages जो होती हैं, to communicate with other humans, वैसे ही guys, programming language होती है, so that we can communicate with computers.",
+        "emotion": "encouraging",
+        "intensity": 2
+      },
+      {
+        "id": "l08",
+        "text": "And Python is one of the programming languages. Similarly we have multiple programming languages to communicate with computers, and Python is one of them.",
+        "emotion": "excited",
+        "intensity": 2
+      }
+    ]
+  }
+}

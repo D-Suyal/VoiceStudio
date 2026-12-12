@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lingo.local/schemas/gestures.schema.json",
+  "title": "Gesture labels",
+  "type": "object",
+  "required": [
+    "format",
+    "taxonomy",
+    "segments"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "format": {
+      "const": "lingo.gestures/1"
+    },
+    "taxonomy": {
+      "type": "string",
+      "pattern": "^gestures\\.v\\d+$"
+    },
+    "annotator": {
+      "type": "string"
+    },
+    "reviewed_by": {
+      "type": "string"
+    },
+    "segments": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "start",
+          "end",
+          "type",
+          "hand"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^g\\d+$"
+          },
+          "start": {
+            "type": "number",
+            "minimum": 0
+          },
+          "end": {
+            "type": "number",
+            "minimum": 0
+          },
+          "type": {
+            "type": "string"
+          },
+          "hand": {
+            "enum": [
+              "left",
+              "right",
+              "both"
+            ]
+          },
+          "target": {
+            "type": "string"
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10
+          },
+          "sign": {
+            "type": "string"
+          },
+          "anchor_word": {
+            "type": "string"
+          },
+          "library": {
+            "type": "boolean"
+          }
+        }
+      }
+    }
+  }
+}

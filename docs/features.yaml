@@ -57,6 +57,8 @@ tts_engines:
   - id: moss-tts-v15
     readme: "**MOSS-TTS-v1.5**"
     doc: docs/engines/moss-tts-v15.md
+  - id: chatterbox-hi
+    doc: docs/engines/chatterbox-hi.md
   - id: dots-tts
     readme: "**dots.tts**"
     doc: docs/engines/dots-tts.md

@@ -45,6 +45,8 @@ const brands: Record<string, [string, string?]> = {
   kittentts: ['KittenML', 'kittenml'],
   'moss-tts-nano': ['OpenMOSS', 'openmoss-team'],
   'moss-tts-v15': ['OpenMOSS', 'openmoss-team'],
+  'chatterbox-hi': ['Resemble AI'],
+  resembleai: ['Resemble AI'],
   'faster-whisper': ['SYSTRAN', 'systran'],
   'faster-whisper-isolated': ['SYSTRAN', 'systran'],
 };

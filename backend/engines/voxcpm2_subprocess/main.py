@@ -212,7 +212,7 @@ def _checkpoint_path(checkpoint: str) -> str:
     return snapshot_download(repo_id=checkpoint, revision=_DEFAULT_CHECKPOINT_REVISION)
 
 
-def _load_model(stdout):
+def _load_model(stdout, lora: "dict | None" = None):
     global _MODEL
     if _MODEL is not None:
         return _MODEL
@@ -223,11 +223,56 @@ def _load_model(stdout):
         checkpoint = os.environ.get("OMNIVOICE_VOXCPM_MODEL", _DEFAULT_CHECKPOINT)
         device = _load_device()
         extra = {"device": device} if device else {}
+        if lora is not None:
+            from voxcpm.model.voxcpm2 import LoRAConfig  # type: ignore[import-not-found]  # noqa: PLC0415
+
+            extra["lora_config"] = LoRAConfig(**lora)
+        _ADAPTER.update(lora=lora, path=None)
         path = _with_retries(lambda: _checkpoint_path(checkpoint))
         with _checkpoint_precision(path, device):
             _MODEL = VoxCPM.from_pretrained(path, load_denoiser=False, optimize=False, **extra)
     _send(stdout, {"op": "progress", "stage": "loading_model", "percent": 100})
     return _MODEL
+
+
+# Lingo (fork): the LoRA layout the loaded model was built with, and the
+# trained adapter folder whose weights are in those layers.
+_ADAPTER: dict = {"lora": None, "path": None}
+
+
+def _model_for(stdout, adapter: "str | None"):
+    """The model with ``adapter`` (a trained LoRA folder from lingo.train)
+    active, or with no adapter active when ``adapter`` is empty."""
+    global _MODEL
+    lora = None
+    if adapter:
+        with open(os.path.join(adapter, "lora_config.json"), encoding="utf-8") as handle:
+            lora = json.load(handle)["lora_config"]
+        if _MODEL is not None and _ADAPTER["lora"] != lora:
+            # LoRA layers exist only in a model built with them: rebuild once.
+            _MODEL = None
+            _ADAPTER.update(lora=None, path=None)
+            import gc  # noqa: PLC0415
+
+            gc.collect()
+            with contextlib.suppress(Exception):
+                import torch  # noqa: PLC0415
+
+                torch.cuda.empty_cache()
+    model = _load_model(stdout) if lora is None else _load_model(stdout, lora)
+    if lora is None:
+        if _ADAPTER["lora"] is not None:
+            model.set_lora_enabled(False)
+        return model
+    if _ADAPTER["path"] != adapter:
+        loaded, skipped = model.load_lora(adapter)
+        if skipped or not loaded:
+            raise ValueError(
+                f"the adapter does not fit this model ({len(loaded)} weights loaded, {len(skipped)} skipped)"
+            )
+        _ADAPTER["path"] = adapter
+    model.set_lora_enabled(True)
+    return model
 
 
 _CUDA_ARCH_TAG = re.compile(r"^(sm|compute)_(\d+)([a-z]?)$")
@@ -398,7 +443,7 @@ def _handle_synthesize(msg: dict, stdout) -> None:
         raise ValueError(
             "ref_audio must be a local file path; URLs are not accepted (local-first)."
         )
-    model = _load_model(stdout)
+    model = _model_for(stdout, msg.get("adapter") or None)
     if msg.get("seed") is not None:
         import torch  # noqa: PLC0415
 

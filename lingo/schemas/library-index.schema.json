@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lingo.local/schemas/library-index.schema.json",
+  "title": "Gesture library index",
+  "type": "object",
+  "required": [
+    "version",
+    "clips"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "type": "integer"
+    },
+    "clips": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "file",
+          "type",
+          "hand",
+          "duration_s",
+          "source"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^g_\\d{6}$"
+          },
+          "file": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "hand": {
+            "enum": [
+              "left",
+              "right",
+              "both"
+            ]
+          },
+          "count": {
+            "type": "integer"
+          },
+          "target": {
+            "type": "string"
+          },
+          "sign": {
+            "type": "string"
+          },
+          "duration_s": {
+            "type": "number",
+            "minimum": 0
+          },
+          "emotion": {
+            "type": "string",
+            "pattern": "^[a-z_]+$"
+          },
+          "speaker": {
+            "type": "string",
+            "pattern": "^spk_\\d{3,}$"
+          },
+          "source": {
+            "type": "object",
+            "required": [
+              "take",
+              "start",
+              "end"
+            ],
+            "properties": {
+              "take": {
+                "type": "string",
+                "pattern": "^tk_\\d{4,}$"
+              },
+              "start": {
+                "type": "number",
+                "minimum": 0
+              },
+              "end": {
+                "type": "number",
+                "minimum": 0
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

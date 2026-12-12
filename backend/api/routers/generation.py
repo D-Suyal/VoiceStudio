@@ -1554,6 +1554,37 @@ def _backend_supports_seed(backend) -> bool:
     return backend_accepts_seed(backend)
 
 
+def _resolve_adapter(backend_cls, engine_id, adapter_id: str) -> str:
+    """Lingo (fork): the folder of trained adapter ``adapter_id``, or a 422."""
+    if not getattr(backend_cls, "supports_adapters", False):
+        raise HTTPException(status_code=422, detail=f"{engine_id} can't use a trained voice adapter.")
+    from lingo.train import registry
+
+    try:
+        trained_for, folder = registry.resolve(adapter_id)
+    except registry.InvalidAdapter as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    if trained_for != engine_id:
+        raise HTTPException(
+            status_code=422, detail=f"This adapter was trained for {trained_for}, not {engine_id}."
+        )
+    return str(folder)
+
+
+def _engine_extra_kwargs(backend, extra: Optional[dict]) -> dict:
+    """The request's extra engine inputs this engine declares it takes:
+    emotion controls (``supports_emotion``) and, in the Lingo fork, a trained
+    voice adapter (``supports_adapters``)."""
+    if not extra:
+        return {}
+    taken = {}
+    if getattr(backend, "supports_emotion", False):
+        taken.update({k: v for k, v in extra.items() if k != "adapter"})
+    if "adapter" in extra and getattr(backend, "supports_adapters", False):
+        taken["adapter"] = extra["adapter"]
+    return taken
+
+
 def _run_backend_inference(
     backend, text, language, ref_audio_path, ref_text, instruct, duration,
     num_step, guidance_scale, speed, denoise, postprocess_output,
@@ -1587,8 +1618,7 @@ def _run_backend_inference(
         )
         if preset_voice:
             gen_kwargs["voice"] = preset_voice
-        if emotion_kwargs and getattr(backend, "supports_emotion", False):
-            gen_kwargs.update(emotion_kwargs)
+        gen_kwargs.update(_engine_extra_kwargs(backend, emotion_kwargs))
         native_proxy = bool(
             getattr(backend, "supports_native_omnivoice_controls", False)
         )
@@ -2074,6 +2104,9 @@ async def generate_speech(
     # #3422: a Stories line's [emotion:] direction (previews and stems), applied
     # exactly as the full render applies it; ignored by engines without emotion.
     emotion: Optional[str] = Form(None, max_length=200),
+    # Lingo (fork): a trained voice adapter by id, "<kind>/<voice>/<version>",
+    # resolved by lingo.train.registry; only engines with supports_adapters.
+    adapter: Optional[str] = Form(None, max_length=200),
     profile_id: Optional[str] = Form(None),
     seed: Optional[int] = Form(None),
     effect_preset: str = Form("broadcast"),
@@ -2127,6 +2160,15 @@ async def generate_speech(
         plan_spans(text, joins)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e)) from e
+
+    # Lingo (fork): no TTS model loads while a voice trains on the GPU.
+    from lingo.train import gpu as _lingo_gpu
+
+    if _lingo_gpu.holder():
+        raise HTTPException(
+            status_code=409,
+            detail=f"The GPU is busy ({_lingo_gpu.holder()}). Generate again when it finishes.",
+        )
 
     # ── Engine resolution (issue #312) ──────────────────────────────────────
     # The request runs on the engine selected in Settings (POST /engines/select,
@@ -2190,6 +2232,10 @@ async def generate_speech(
         emotion_kwargs["emo_text"] = emotion_text
         if emo_alpha is not None:
             emotion_kwargs["emo_alpha"] = emo_alpha
+    # Travels with the emotion controls; _engine_extra_kwargs forwards each
+    # only to an engine that declares it.
+    if adapter:
+        emotion_kwargs["adapter"] = _resolve_adapter(backend_cls, engine_id, adapter)
 
     # Before any routing, eviction or load, and for remote renders too: the
     # licence is accepted by the user asking for the audio. Raises the 403.
@@ -2593,7 +2639,7 @@ async def generate_speech(
                         instruct=instruct, num_step=num_step,
                         guidance_scale=guidance_scale, speed=speed,
                         denoise=denoise, postprocess_output=postprocess_output,
-                        **(emotion_kwargs if getattr(_backend, "supports_emotion", False) else {}),
+                        **_engine_extra_kwargs(_backend, emotion_kwargs),
                         **({
                             key: value for key, value in {
                                 "t_shift": t_shift,

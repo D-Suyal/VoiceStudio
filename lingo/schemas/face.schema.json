@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lingo.local/schemas/face.schema.json",
+  "title": "Face animation (ARKit 52 + head/eye angles)",
+  "type": "object",
+  "required": [
+    "format",
+    "fps",
+    "start",
+    "frame_count",
+    "channels",
+    "units",
+    "frames"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "format": {
+      "const": "lingo.face/1"
+    },
+    "fps": {
+      "const": 60
+    },
+    "start": {
+      "type": "number"
+    },
+    "frame_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "channels": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 59,
+      "maxItems": 59
+    },
+    "units": {
+      "type": "object",
+      "required": [
+        "blendshapes",
+        "angles"
+      ],
+      "properties": {
+        "blendshapes": {
+          "const": "0..1"
+        },
+        "angles": {
+          "const": "degrees"
+        }
+      }
+    },
+    "source": {
+      "type": "string"
+    },
+    "frames": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "number"
+        },
+        "minItems": 59,
+        "maxItems": 59
+      }
+    }
+  }
+}

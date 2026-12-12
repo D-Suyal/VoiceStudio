@@ -500,7 +500,10 @@ async def dub_translate(req: TranslateRequest):
             return await start()
 
     try:
-        provider = (req.provider if req.provider else os.environ.get("TRANSLATE_PROVIDER", "google")).lower()
+        from core import lingo_policy
+
+        fallback = "argos" if lingo_policy.commercial_only() else "google"
+        provider = (req.provider if req.provider else os.environ.get("TRANSLATE_PROVIDER", fallback)).lower()
         from services import translation_engines
 
         if not translation_engines.get_engine(provider):

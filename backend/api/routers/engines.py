@@ -1137,6 +1137,15 @@ def select_engine(req: SelectEngineRequest):
     available = {b["id"]: b for b in rows}
     if req.backend_id not in available:
         raise HTTPException(400, f"Unknown {req.family} backend: {req.backend_id!r}")
+    if req.family in ("tts", "asr"):
+        from services.model_acceptance import engine_blocked
+
+        if engine_blocked(req.backend_id):
+            raise HTTPException(
+                403,
+                f"Backend {req.backend_id} is blocked: this build allows only models "
+                "whose licence permits commercial use.",
+            )
     entry = available[req.backend_id]
     if not entry["available"]:
         reason = entry.get("reason") or "unavailable"

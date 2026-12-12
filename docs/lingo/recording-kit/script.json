@@ -1,0 +1,2889 @@
+{
+  "id": "scr_8100",
+  "kind": "coverage",
+  "title": "Voice training: Hinglish teaching lines, 8 emotions, three sets",
+  "language": "hi-en",
+  "numbers": "hi",
+  "lines": [
+    {
+      "id": "l001",
+      "text": "आज का topic है loops, जिसमें हम एक ही काम को बार-बार करना सीखेंगे।",
+      "emotion": "neutral",
+      "intensity": 2
+    },
+    {
+      "id": "l002",
+      "text": "इस chapter में कुल पाँच parts हैं, और हम उन्हें एक-एक करके देखेंगे।",
+      "emotion": "neutral",
+      "intensity": 1
+    },
+    {
+      "id": "l003",
+      "text": "पहले हम theory समझेंगे, फिर उसके बाद थोड़ी practice करेंगे।",
+      "emotion": "neutral",
+      "intensity": 3
+    },
+    {
+      "id": "l004",
+      "text": "यह function दो numbers लेता है और उनका जोड़ वापस देता है।",
+      "emotion": "neutral",
+      "intensity": 2
+    },
+    {
+      "id": "l005",
+      "text": "अब screen पर आपको एक छोटा सा program दिखाई देगा।",
+      "emotion": "neutral",
+      "intensity": 1
+    },
+    {
+      "id": "l006",
+      "text": "Variables का नाम हमेशा छोटे letters से शुरू करते हैं।",
+      "emotion": "neutral",
+      "intensity": 3
+    },
+    {
+      "id": "l007",
+      "text": "कल हमने lists के बारे में पढ़ा था, आज dictionaries देखेंगे।",
+      "emotion": "neutral",
+      "intensity": 2
+    },
+    {
+      "id": "l008",
+      "text": "इस example में हमारे पास तीन students के marks हैं।",
+      "emotion": "neutral",
+      "intensity": 1
+    },
+    {
+      "id": "l009",
+      "text": "Output में सबसे पहले एक line print होगी, फिर बाकी result आएगा।",
+      "emotion": "neutral",
+      "intensity": 3
+    },
+    {
+      "id": "l010",
+      "text": "Python में indentation से पता चलता है कि कौन सा code किस block का है।",
+      "emotion": "neutral",
+      "intensity": 2
+    },
+    {
+      "id": "l011",
+      "text": "अब हम अगले section पर चलते हैं।",
+      "emotion": "neutral",
+      "intensity": 1
+    },
+    {
+      "id": "l012",
+      "text": "इस table में हर row एक student को दिखाती है।",
+      "emotion": "neutral",
+      "intensity": 3
+    },
+    {
+      "id": "l013",
+      "text": "File को save करने के लिए control और S दबाइए।",
+      "emotion": "neutral",
+      "intensity": 2
+    },
+    {
+      "id": "l014",
+      "text": "यह class लगभग पैंतालीस minute की होगी।",
+      "emotion": "neutral",
+      "intensity": 1
+    },
+    {
+      "id": "l015",
+      "text": "हर program की शुरुआत में हम ज़रूरी libraries import करते हैं।",
+      "emotion": "neutral",
+      "intensity": 3
+    },
+    {
+      "id": "l016",
+      "text": "इस question का answer अगले page पर दिया गया है।",
+      "emotion": "neutral",
+      "intensity": 2
+    },
+    {
+      "id": "l017",
+      "text": "Loop तब तक चलता है जब तक condition सही रहती है।",
+      "emotion": "neutral",
+      "intensity": 1
+    },
+    {
+      "id": "l018",
+      "text": "आज के lesson के आख़िर में एक छोटा सा quiz होगा।",
+      "emotion": "neutral",
+      "intensity": 3
+    },
+    {
+      "id": "l019",
+      "text": "String का मतलब है characters की एक line।",
+      "emotion": "neutral",
+      "intensity": 2
+    },
+    {
+      "id": "l020",
+      "text": "चलिए, अब code को run करके देखते हैं।",
+      "emotion": "neutral",
+      "intensity": 1
+    },
+    {
+      "id": "l021",
+      "text": "देखो, function एक machine की तरह है: अंदर input डालो, बाहर output निकलता है।",
+      "emotion": "explaining",
+      "intensity": 2
+    },
+    {
+      "id": "l022",
+      "text": "Loop को ऐसे समझो, जैसे तुम सीढ़ियाँ चढ़ रहे हो, एक-एक step करके।",
+      "emotion": "explaining",
+      "intensity": 1
+    },
+    {
+      "id": "l023",
+      "text": "यहाँ पर if statement check करता है कि condition सच है या नहीं।",
+      "emotion": "explaining",
+      "intensity": 3
+    },
+    {
+      "id": "l024",
+      "text": "List एक डिब्बे जैसी है, जिसमें हम कई चीज़ें एक साथ रख सकते हैं।",
+      "emotion": "explaining",
+      "intensity": 2
+    },
+    {
+      "id": "l025",
+      "text": "जब हम i को एक से बढ़ाते हैं, तो loop अगले number पर चला जाता है।",
+      "emotion": "explaining",
+      "intensity": 1
+    },
+    {
+      "id": "l026",
+      "text": "Error message ध्यान से पढ़ो, वो खुद बताता है कि गलती किस line में है।",
+      "emotion": "explaining",
+      "intensity": 3
+    },
+    {
+      "id": "l027",
+      "text": "मान लो तुम्हारे पास दस apples हैं, और तुम उन्हें दो दोस्तों में बाँटते हो।",
+      "emotion": "explaining",
+      "intensity": 2
+    },
+    {
+      "id": "l028",
+      "text": "Computer हर instruction को ऊपर से नीचे, एक-एक करके पढ़ता है।",
+      "emotion": "explaining",
+      "intensity": 1
+    },
+    {
+      "id": "l029",
+      "text": "इसका मतलब है कि variable की value अब बदल चुकी है।",
+      "emotion": "explaining",
+      "intensity": 3
+    },
+    {
+      "id": "l030",
+      "text": "Dictionary में हर चीज़ का एक नाम होता है, जिसे हम key कहते हैं।",
+      "emotion": "explaining",
+      "intensity": 2
+    },
+    {
+      "id": "l031",
+      "text": "Return लिखने का मतलब है कि function अपना answer वापस भेज रहा है।",
+      "emotion": "explaining",
+      "intensity": 1
+    },
+    {
+      "id": "l032",
+      "text": "इस formula में पहले bracket वाला हिस्सा solve होता है, फिर बाकी।",
+      "emotion": "explaining",
+      "intensity": 3
+    },
+    {
+      "id": "l033",
+      "text": "सोचो कि memory एक बड़ी अलमारी है, और हर variable उसकी एक shelf है।",
+      "emotion": "explaining",
+      "intensity": 2
+    },
+    {
+      "id": "l034",
+      "text": "जब condition गलत हो जाती है, तो loop अपने आप रुक जाता है।",
+      "emotion": "explaining",
+      "intensity": 1
+    },
+    {
+      "id": "l035",
+      "text": "Index हमेशा शून्य से शुरू होता है, एक से नहीं।",
+      "emotion": "explaining",
+      "intensity": 3
+    },
+    {
+      "id": "l036",
+      "text": "यहाँ हम दो strings को plus sign से जोड़ रहे हैं।",
+      "emotion": "explaining",
+      "intensity": 2
+    },
+    {
+      "id": "l037",
+      "text": "Comment लिखने से code चलता नहीं, बस पढ़ने वाले को समझ आता है।",
+      "emotion": "explaining",
+      "intensity": 1
+    },
+    {
+      "id": "l038",
+      "text": "Input function user से कुछ लिखवाता है और उसे string बनाकर देता है।",
+      "emotion": "explaining",
+      "intensity": 3
+    },
+    {
+      "id": "l039",
+      "text": "एक बार function बना लिया, तो उसे जितनी बार चाहो use कर सकते हो।",
+      "emotion": "explaining",
+      "intensity": 2
+    },
+    {
+      "id": "l040",
+      "text": "इसीलिए हम कहते हैं कि programming असल में problem को छोटे हिस्सों में तोड़ना है।",
+      "emotion": "explaining",
+      "intensity": 1
+    },
+    {
+      "id": "l041",
+      "text": "चलो, एक बार और try करते हैं, इस बार ज़रूर होगा।",
+      "emotion": "encouraging",
+      "intensity": 2
+    },
+    {
+      "id": "l042",
+      "text": "घबराओ मत, तुम बिल्कुल सही रास्ते पर हो।",
+      "emotion": "encouraging",
+      "intensity": 1
+    },
+    {
+      "id": "l043",
+      "text": "बस थोड़ा सा और, तुम answer के बहुत करीब हो।",
+      "emotion": "encouraging",
+      "intensity": 3
+    },
+    {
+      "id": "l044",
+      "text": "मुझे पूरा भरोसा है कि तुम ये खुद solve कर सकते हो।",
+      "emotion": "encouraging",
+      "intensity": 2
+    },
+    {
+      "id": "l045",
+      "text": "आराम से सोचो, कोई जल्दी नहीं है।",
+      "emotion": "encouraging",
+      "intensity": 1
+    },
+    {
+      "id": "l046",
+      "text": "पिछली बार से तुमने बहुत improve किया है, ऐसे ही करते रहो।",
+      "emotion": "encouraging",
+      "intensity": 3
+    },
+    {
+      "id": "l047",
+      "text": "Practice करते रहो, coding धीरे-धीरे आसान लगने लगेगी।",
+      "emotion": "encouraging",
+      "intensity": 2
+    },
+    {
+      "id": "l048",
+      "text": "एक छोटा सा hint लो, फिर खुद कोशिश करो।",
+      "emotion": "encouraging",
+      "intensity": 1
+    },
+    {
+      "id": "l049",
+      "text": "हर बड़ा programmer भी कभी तुम्हारी तरह शुरुआत में था।",
+      "emotion": "encouraging",
+      "intensity": 3
+    },
+    {
+      "id": "l050",
+      "text": "गलती हुई तो क्या हुआ, यही तो सीखने का तरीका है।",
+      "emotion": "encouraging",
+      "intensity": 2
+    },
+    {
+      "id": "l051",
+      "text": "तुम्हारा logic सही है, बस syntax थोड़ा ठीक करना है।",
+      "emotion": "encouraging",
+      "intensity": 1
+    },
+    {
+      "id": "l052",
+      "text": "चलो, साथ मिलकर इसे step by step करते हैं।",
+      "emotion": "encouraging",
+      "intensity": 3
+    },
+    {
+      "id": "l053",
+      "text": "हिम्मत रखो, अगला question और भी मज़ेदार है।",
+      "emotion": "encouraging",
+      "intensity": 2
+    },
+    {
+      "id": "l054",
+      "text": "देखो, तुमने आधा काम तो already कर लिया है।",
+      "emotion": "encouraging",
+      "intensity": 1
+    },
+    {
+      "id": "l055",
+      "text": "रोज़ बस बीस minute practice करो, फ़र्क खुद दिखेगा।",
+      "emotion": "encouraging",
+      "intensity": 3
+    },
+    {
+      "id": "l056",
+      "text": "तुम जितना सोचते हो, उससे कहीं ज़्यादा जानते हो।",
+      "emotion": "encouraging",
+      "intensity": 2
+    },
+    {
+      "id": "l057",
+      "text": "एक बार और पढ़ो, इस बार तुम्हें pattern दिख जाएगा।",
+      "emotion": "encouraging",
+      "intensity": 1
+    },
+    {
+      "id": "l058",
+      "text": "Keep going, तुम्हारा program almost ready है।",
+      "emotion": "encouraging",
+      "intensity": 3
+    },
+    {
+      "id": "l059",
+      "text": "कोई doubt हो तो बेझिझक पूछो, यहाँ सब सीखने आए हैं।",
+      "emotion": "encouraging",
+      "intensity": 2
+    },
+    {
+      "id": "l060",
+      "text": "चलो, अगले level पर चलते हैं, तुम तैयार हो।",
+      "emotion": "encouraging",
+      "intensity": 1
+    },
+    {
+      "id": "l061",
+      "text": "वाह! देखो, हमारा पहला program चल गया!",
+      "emotion": "excited",
+      "intensity": 2
+    },
+    {
+      "id": "l062",
+      "text": "अरे, ये तो कमाल हो गया, output बिल्कुल सही आया!",
+      "emotion": "excited",
+      "intensity": 1
+    },
+    {
+      "id": "l063",
+      "text": "आज हम कुछ बहुत ही मज़ेदार बनाने वाले हैं, एक game!",
+      "emotion": "excited",
+      "intensity": 3
+    },
+    {
+      "id": "l064",
+      "text": "Yes! एक ही line में पूरा problem solve हो गया!",
+      "emotion": "excited",
+      "intensity": 2
+    },
+    {
+      "id": "l065",
+      "text": "सोचो, इसी code से हम हज़ारों numbers एक second में जोड़ सकते हैं!",
+      "emotion": "excited",
+      "intensity": 1
+    },
+    {
+      "id": "l066",
+      "text": "ये देखो, screen पर रंग-बिरंगे shapes बन रहे हैं!",
+      "emotion": "excited",
+      "intensity": 3
+    },
+    {
+      "id": "l067",
+      "text": "अगले chapter में हम अपना खुद का chatbot बनाएँगे, कितना मज़ा आएगा!",
+      "emotion": "excited",
+      "intensity": 2
+    },
+    {
+      "id": "l068",
+      "text": "वाह, तुमने तो bonus question भी solve कर दिया!",
+      "emotion": "excited",
+      "intensity": 1
+    },
+    {
+      "id": "l069",
+      "text": "बस एक click, और पूरी file अपने आप बन गई!",
+      "emotion": "excited",
+      "intensity": 3
+    },
+    {
+      "id": "l070",
+      "text": "ये trick जानकर तो तुम हैरान रह जाओगे!",
+      "emotion": "excited",
+      "intensity": 2
+    },
+    {
+      "id": "l071",
+      "text": "अरे वाह, loop ने सौ बार hello print कर दिया!",
+      "emotion": "excited",
+      "intensity": 1
+    },
+    {
+      "id": "l072",
+      "text": "Finally! हमारा calculator अब काम कर रहा है!",
+      "emotion": "excited",
+      "intensity": 3
+    },
+    {
+      "id": "l073",
+      "text": "आज की class सबसे exciting होने वाली है, तैयार हो जाओ!",
+      "emotion": "excited",
+      "intensity": 2
+    },
+    {
+      "id": "l074",
+      "text": "देखो, computer ने हमारी बात मान ली!",
+      "emotion": "excited",
+      "intensity": 1
+    },
+    {
+      "id": "l075",
+      "text": "इतना छोटा code, और इतना बड़ा काम!",
+      "emotion": "excited",
+      "intensity": 3
+    },
+    {
+      "id": "l076",
+      "text": "वाह, पूरी class ने test pass कर लिया!",
+      "emotion": "excited",
+      "intensity": 2
+    },
+    {
+      "id": "l077",
+      "text": "चलो, अब इसे अपने दोस्तों को दिखाते हैं!",
+      "emotion": "excited",
+      "intensity": 1
+    },
+    {
+      "id": "l078",
+      "text": "ये तो सच में magic जैसा लग रहा है!",
+      "emotion": "excited",
+      "intensity": 3
+    },
+    {
+      "id": "l079",
+      "text": "हमने अभी-अभी अपनी पहली website बना ली!",
+      "emotion": "excited",
+      "intensity": 2
+    },
+    {
+      "id": "l080",
+      "text": "Amazing! ये तो मेरी उम्मीद से भी बेहतर निकला!",
+      "emotion": "excited",
+      "intensity": 1
+    },
+    {
+      "id": "l081",
+      "text": "ध्यान से सुनो, ये बात exam में ज़रूर आएगी।",
+      "emotion": "serious",
+      "intensity": 2
+    },
+    {
+      "id": "l082",
+      "text": "Password कभी भी किसी के साथ share मत करना।",
+      "emotion": "serious",
+      "intensity": 1
+    },
+    {
+      "id": "l083",
+      "text": "ये गलती बहुत आम है, और इससे पूरा program crash हो सकता है।",
+      "emotion": "serious",
+      "intensity": 3
+    },
+    {
+      "id": "l084",
+      "text": "Code copy करने से पहले उसे समझना बहुत ज़रूरी है।",
+      "emotion": "serious",
+      "intensity": 2
+    },
+    {
+      "id": "l085",
+      "text": "Deadline कल सुबह दस बजे है, उसके बाद submission नहीं होगा।",
+      "emotion": "serious",
+      "intensity": 1
+    },
+    {
+      "id": "l086",
+      "text": "अगर infinite loop बन गया, तो computer अटक सकता है।",
+      "emotion": "serious",
+      "intensity": 3
+    },
+    {
+      "id": "l087",
+      "text": "Data delete करने से पहले हमेशा backup ले लो।",
+      "emotion": "serious",
+      "intensity": 2
+    },
+    {
+      "id": "l088",
+      "text": "ये rule कभी मत भूलना: हर bracket को बंद करना ज़रूरी है।",
+      "emotion": "serious",
+      "intensity": 1
+    },
+    {
+      "id": "l089",
+      "text": "Internet से कोई भी file download करते समय सावधान रहो।",
+      "emotion": "serious",
+      "intensity": 3
+    },
+    {
+      "id": "l090",
+      "text": "इस step को skip किया, तो आगे कुछ भी काम नहीं करेगा।",
+      "emotion": "serious",
+      "intensity": 2
+    },
+    {
+      "id": "l091",
+      "text": "Exam में mobile phone allowed नहीं है, ये याद रखना।",
+      "emotion": "serious",
+      "intensity": 1
+    },
+    {
+      "id": "l092",
+      "text": "Variable का नाम सोच-समझकर रखो, वरना बाद में confusion होगा।",
+      "emotion": "serious",
+      "intensity": 3
+    },
+    {
+      "id": "l093",
+      "text": "ये बात बहुत ज़रूरी है, इसे अपनी notebook में लिख लो।",
+      "emotion": "serious",
+      "intensity": 2
+    },
+    {
+      "id": "l094",
+      "text": "किसी और का code अपने नाम से submit करना गलत है।",
+      "emotion": "serious",
+      "intensity": 1
+    },
+    {
+      "id": "l095",
+      "text": "Testing के बिना कोई भी program पूरा नहीं माना जाता।",
+      "emotion": "serious",
+      "intensity": 3
+    },
+    {
+      "id": "l096",
+      "text": "ध्यान दो, यहाँ एक छोटी सी गलती पूरा answer बदल देगी।",
+      "emotion": "serious",
+      "intensity": 2
+    },
+    {
+      "id": "l097",
+      "text": "Computer को हमेशा सही तरीके से shut down करो।",
+      "emotion": "serious",
+      "intensity": 1
+    },
+    {
+      "id": "l098",
+      "text": "Homework रोज़ करना है, इसमें कोई छूट नहीं है।",
+      "emotion": "serious",
+      "intensity": 3
+    },
+    {
+      "id": "l099",
+      "text": "Security की बात आती है, तो कोई shortcut नहीं लेना।",
+      "emotion": "serious",
+      "intensity": 2
+    },
+    {
+      "id": "l100",
+      "text": "याद रखो, practice के बिना coding नहीं आती।",
+      "emotion": "serious",
+      "intensity": 1
+    },
+    {
+      "id": "l101",
+      "text": "अच्छा बताओ, अगर हम ये line हटा दें तो क्या होगा?",
+      "emotion": "questioning",
+      "intensity": 2
+    },
+    {
+      "id": "l102",
+      "text": "क्या किसी को पता है कि loop कब रुकता है?",
+      "emotion": "questioning",
+      "intensity": 1
+    },
+    {
+      "id": "l103",
+      "text": "तुम्हें क्या लगता है, ये program कितनी बार चलेगा?",
+      "emotion": "questioning",
+      "intensity": 3
+    },
+    {
+      "id": "l104",
+      "text": "पाँच और सात को जोड़ें, तो answer क्या आएगा?",
+      "emotion": "questioning",
+      "intensity": 2
+    },
+    {
+      "id": "l105",
+      "text": "सोचो ज़रा, computer को ये कैसे पता चलता है कि कहाँ रुकना है?",
+      "emotion": "questioning",
+      "intensity": 1
+    },
+    {
+      "id": "l106",
+      "text": "इस code में गलती कहाँ है, कोई बता सकता है?",
+      "emotion": "questioning",
+      "intensity": 3
+    },
+    {
+      "id": "l107",
+      "text": "Function और variable में क्या फ़र्क है?",
+      "emotion": "questioning",
+      "intensity": 2
+    },
+    {
+      "id": "l108",
+      "text": "अगर list खाली हो, तो क्या print होगा?",
+      "emotion": "questioning",
+      "intensity": 1
+    },
+    {
+      "id": "l109",
+      "text": "ये output उल्टा क्यों आ रहा है, किसी के पास कोई idea है?",
+      "emotion": "questioning",
+      "intensity": 3
+    },
+    {
+      "id": "l110",
+      "text": "क्या हम इसे और छोटे तरीके से लिख सकते हैं?",
+      "emotion": "questioning",
+      "intensity": 2
+    },
+    {
+      "id": "l111",
+      "text": "तुमने ये condition क्यों लगाई, समझाओगे?",
+      "emotion": "questioning",
+      "intensity": 1
+    },
+    {
+      "id": "l112",
+      "text": "बताओ, Python में comment किस sign से शुरू होता है?",
+      "emotion": "questioning",
+      "intensity": 3
+    },
+    {
+      "id": "l113",
+      "text": "अगर i की value दस हो, तो ये condition सही है या गलत?",
+      "emotion": "questioning",
+      "intensity": 2
+    },
+    {
+      "id": "l114",
+      "text": "क्या तुम्हें याद है कि कल हमने कौन सा function सीखा था?",
+      "emotion": "questioning",
+      "intensity": 1
+    },
+    {
+      "id": "l115",
+      "text": "इसका दूसरा तरीका क्या हो सकता है?",
+      "emotion": "questioning",
+      "intensity": 3
+    },
+    {
+      "id": "l116",
+      "text": "Index शून्य से क्यों शुरू होता है, कभी सोचा है?",
+      "emotion": "questioning",
+      "intensity": 2
+    },
+    {
+      "id": "l117",
+      "text": "अगर हम दो को शून्य से divide करें, तो क्या होगा?",
+      "emotion": "questioning",
+      "intensity": 1
+    },
+    {
+      "id": "l118",
+      "text": "ये program सबसे पहले कौन सी line पढ़ेगा?",
+      "emotion": "questioning",
+      "intensity": 3
+    },
+    {
+      "id": "l119",
+      "text": "क्या ये answer हर input के लिए सही रहेगा?",
+      "emotion": "questioning",
+      "intensity": 2
+    },
+    {
+      "id": "l120",
+      "text": "तो, आज हमने क्या नया सीखा?",
+      "emotion": "questioning",
+      "intensity": 1
+    },
+    {
+      "id": "l121",
+      "text": "शाबाश! बिल्कुल सही जवाब।",
+      "emotion": "praising",
+      "intensity": 2
+    },
+    {
+      "id": "l122",
+      "text": "बहुत बढ़िया, तुम्हारा code एकदम साफ़-सुथरा है।",
+      "emotion": "praising",
+      "intensity": 1
+    },
+    {
+      "id": "l123",
+      "text": "Excellent! तुमने पहली ही कोशिश में कर दिखाया।",
+      "emotion": "praising",
+      "intensity": 3
+    },
+    {
+      "id": "l124",
+      "text": "वाह, क्या शानदार तरीके से समझाया तुमने!",
+      "emotion": "praising",
+      "intensity": 2
+    },
+    {
+      "id": "l125",
+      "text": "मुझे तुम पर बहुत गर्व है, तुमने कमाल की मेहनत की है।",
+      "emotion": "praising",
+      "intensity": 1
+    },
+    {
+      "id": "l126",
+      "text": "Perfect! इससे अच्छा answer हो ही नहीं सकता था।",
+      "emotion": "praising",
+      "intensity": 3
+    },
+    {
+      "id": "l127",
+      "text": "बहुत अच्छे, तुमने error खुद ढूँढ लिया!",
+      "emotion": "praising",
+      "intensity": 2
+    },
+    {
+      "id": "l128",
+      "text": "तुम्हारा logic बहुत smart है, keep it up!",
+      "emotion": "praising",
+      "intensity": 1
+    },
+    {
+      "id": "l129",
+      "text": "पूरी class को तुमसे सीखना चाहिए।",
+      "emotion": "praising",
+      "intensity": 3
+    },
+    {
+      "id": "l130",
+      "text": "शाबाश, तुमने दसों के दस सवाल सही किए!",
+      "emotion": "praising",
+      "intensity": 2
+    },
+    {
+      "id": "l131",
+      "text": "ये तो professional level का काम है, बहुत खूब!",
+      "emotion": "praising",
+      "intensity": 1
+    },
+    {
+      "id": "l132",
+      "text": "बहुत बढ़िया सवाल पूछा तुमने।",
+      "emotion": "praising",
+      "intensity": 3
+    },
+    {
+      "id": "l133",
+      "text": "वाह, इतनी जल्दी समझ गए, very good!",
+      "emotion": "praising",
+      "intensity": 2
+    },
+    {
+      "id": "l134",
+      "text": "तुम्हारी handwriting और code दोनों कमाल के हैं।",
+      "emotion": "praising",
+      "intensity": 1
+    },
+    {
+      "id": "l135",
+      "text": "Well done! तुमने हर step सही follow किया।",
+      "emotion": "praising",
+      "intensity": 3
+    },
+    {
+      "id": "l136",
+      "text": "सच में, तुम्हारा project सबसे अच्छा था।",
+      "emotion": "praising",
+      "intensity": 2
+    },
+    {
+      "id": "l137",
+      "text": "बहुत अच्छा सोचा, ये तो मैंने भी नहीं सोचा था!",
+      "emotion": "praising",
+      "intensity": 1
+    },
+    {
+      "id": "l138",
+      "text": "तुमने बहुत improve किया है, बहुत-बहुत बधाई!",
+      "emotion": "praising",
+      "intensity": 3
+    },
+    {
+      "id": "l139",
+      "text": "Brilliant, बिल्कुल यही चाहिए था।",
+      "emotion": "praising",
+      "intensity": 2
+    },
+    {
+      "id": "l140",
+      "text": "तालियाँ! तुमने सच में बहुत अच्छा काम किया है।",
+      "emotion": "praising",
+      "intensity": 1
+    },
+    {
+      "id": "l141",
+      "text": "कोई बात नहीं, गलती सबसे होती है।",
+      "emotion": "empathetic",
+      "intensity": 2
+    },
+    {
+      "id": "l142",
+      "text": "शुरू में ये थोड़ा मुश्किल लगता है, ये बिल्कुल normal है।",
+      "emotion": "empathetic",
+      "intensity": 1
+    },
+    {
+      "id": "l143",
+      "text": "परेशान मत हो, हम इसे फिर से आराम से देखेंगे।",
+      "emotion": "empathetic",
+      "intensity": 3
+    },
+    {
+      "id": "l144",
+      "text": "अगर समझ नहीं आया, तो ये तुम्हारी गलती नहीं है।",
+      "emotion": "empathetic",
+      "intensity": 2
+    },
+    {
+      "id": "l145",
+      "text": "थक गए हो तो थोड़ा break ले लो, फिर शुरू करते हैं।",
+      "emotion": "empathetic",
+      "intensity": 1
+    },
+    {
+      "id": "l146",
+      "text": "Coding में सब पहले अटकते हैं, तुम अकेले नहीं हो।",
+      "emotion": "empathetic",
+      "intensity": 3
+    },
+    {
+      "id": "l147",
+      "text": "Exam का stress बहुत होता है, ये समझ में आता है।",
+      "emotion": "empathetic",
+      "intensity": 2
+    },
+    {
+      "id": "l148",
+      "text": "कोई बात नहीं, इस बार marks कम आए, अगली बार बेहतर होगा।",
+      "emotion": "empathetic",
+      "intensity": 1
+    },
+    {
+      "id": "l149",
+      "text": "धीरे-धीरे सब समझ आ जाएगा, बस धैर्य रखो।",
+      "emotion": "empathetic",
+      "intensity": 3
+    },
+    {
+      "id": "l150",
+      "text": "ये concept सच में tricky है, हम इसे दूसरे तरीके से समझते हैं।",
+      "emotion": "empathetic",
+      "intensity": 2
+    },
+    {
+      "id": "l151",
+      "text": "डरो मत, सवाल पूछने में कोई शर्म नहीं है।",
+      "emotion": "empathetic",
+      "intensity": 1
+    },
+    {
+      "id": "l152",
+      "text": "शुरुआत में ये गलती लगभग हर कोई करता है।",
+      "emotion": "empathetic",
+      "intensity": 3
+    },
+    {
+      "id": "l153",
+      "text": "हर किसी की सीखने की speed अलग होती है, और वो बिल्कुल ठीक है।",
+      "emotion": "empathetic",
+      "intensity": 2
+    },
+    {
+      "id": "l154",
+      "text": "अगर आज मन नहीं लग रहा, तो छोटा सा part ही कर लो।",
+      "emotion": "empathetic",
+      "intensity": 1
+    },
+    {
+      "id": "l155",
+      "text": "चिंता मत करो, मदद के लिए हम यहीं हैं।",
+      "emotion": "empathetic",
+      "intensity": 3
+    },
+    {
+      "id": "l156",
+      "text": "कोई बात नहीं, program crash हुआ तो फिर से चला लेंगे।",
+      "emotion": "empathetic",
+      "intensity": 2
+    },
+    {
+      "id": "l157",
+      "text": "तुमने कोशिश की, यही सबसे ज़रूरी बात है।",
+      "emotion": "empathetic",
+      "intensity": 1
+    },
+    {
+      "id": "l158",
+      "text": "ये frustrating है, पर तुम ये कर लोगे।",
+      "emotion": "empathetic",
+      "intensity": 3
+    },
+    {
+      "id": "l159",
+      "text": "आराम से, एक-एक line पढ़ो, जल्दी की कोई ज़रूरत नहीं।",
+      "emotion": "empathetic",
+      "intensity": 2
+    },
+    {
+      "id": "l160",
+      "text": "याद रखो, हर expert कभी beginner था।",
+      "emotion": "empathetic",
+      "intensity": 1
+    },
+    {
+      "id": "l161",
+      "text": "आज के lesson में हम fractions को जोड़ना और घटाना सीखेंगे, और आख़िर में कुछ सवाल हल करेंगे।",
+      "emotion": "neutral",
+      "intensity": 2
+    },
+    {
+      "id": "l162",
+      "text": "इस chapter के तीन हिस्से हैं: पहले definitions, फिर examples, और सबसे आख़िर में practice questions।",
+      "emotion": "neutral",
+      "intensity": 1
+    },
+    {
+      "id": "l163",
+      "text": "Photosynthesis वो process है जिसमें पौधे धूप, पानी और carbon dioxide से अपना खाना बनाते हैं।",
+      "emotion": "neutral",
+      "intensity": 3
+    },
+    {
+      "id": "l164",
+      "text": "अगले हफ़्ते सोमवार को हमारा unit test होगा, जिसमें इस chapter के सारे topics आएँगे।",
+      "emotion": "neutral",
+      "intensity": 2
+    },
+    {
+      "id": "l165",
+      "text": "English में हर sentence का एक subject होता है और एक verb, और दोनों का आपस में मेल होना चाहिए।",
+      "emotion": "neutral",
+      "intensity": 1
+    },
+    {
+      "id": "l166",
+      "text": "आज हम graph पढ़ना सीखेंगे, यानी x axis और y axis पर दिए गए numbers को समझना।",
+      "emotion": "neutral",
+      "intensity": 3
+    },
+    {
+      "id": "l167",
+      "text": "इस worksheet में बारह सवाल हैं, और हर सवाल के आगे उसके marks लिखे हुए हैं।",
+      "emotion": "neutral",
+      "intensity": 2
+    },
+    {
+      "id": "l168",
+      "text": "Water cycle के चार steps होते हैं: evaporation, condensation, precipitation और collection।",
+      "emotion": "neutral",
+      "intensity": 1
+    },
+    {
+      "id": "l169",
+      "text": "आज की class के बाद आपको एक छोटा सा assignment मिलेगा, जिसे शुक्रवार तक जमा करना है।",
+      "emotion": "neutral",
+      "intensity": 3
+    },
+    {
+      "id": "l170",
+      "text": "इस diagram में आप देख सकते हैं कि heart के चार chambers आपस में कैसे जुड़े हुए हैं।",
+      "emotion": "neutral",
+      "intensity": 2
+    },
+    {
+      "id": "l171",
+      "text": "Percentage का मतलब होता है सौ में से कितना, इसीलिए इसे सौ के हिस्से की तरह लिखते हैं।",
+      "emotion": "neutral",
+      "intensity": 1
+    },
+    {
+      "id": "l172",
+      "text": "हमारी अगली class library में होगी, जहाँ हर student अपने लिए एक नई किताब चुनेगा।",
+      "emotion": "neutral",
+      "intensity": 3
+    },
+    {
+      "id": "l173",
+      "text": "Computer के दो मुख्य हिस्से होते हैं, hardware जिसे हम छू सकते हैं, और software जिसे नहीं।",
+      "emotion": "neutral",
+      "intensity": 2
+    },
+    {
+      "id": "l174",
+      "text": "इस paragraph को ध्यान से पढ़िए, फिर नीचे दिए गए पाँच सवालों के जवाब लिखिए।",
+      "emotion": "neutral",
+      "intensity": 1
+    },
+    {
+      "id": "l175",
+      "text": "Triangle के तीनों angles को जोड़ने पर हमेशा एक सौ अस्सी degree आता है।",
+      "emotion": "neutral",
+      "intensity": 3
+    },
+    {
+      "id": "l176",
+      "text": "आज हम past tense के बारे में बात करेंगे, यानी वो काम जो पहले हो चुके हैं।",
+      "emotion": "neutral",
+      "intensity": 2
+    },
+    {
+      "id": "l177",
+      "text": "Notes की file class के group में डाल दी गई है, आप उसे वहाँ से download कर सकते हैं।",
+      "emotion": "neutral",
+      "intensity": 1
+    },
+    {
+      "id": "l178",
+      "text": "Magnet के दो poles होते हैं, north और south, और एक जैसे poles एक-दूसरे को दूर धकेलते हैं।",
+      "emotion": "neutral",
+      "intensity": 3
+    },
+    {
+      "id": "l179",
+      "text": "इस term में हम कुल छह chapters पढ़ेंगे, और हर chapter के बाद एक छोटा quiz होगा।",
+      "emotion": "neutral",
+      "intensity": 2
+    },
+    {
+      "id": "l180",
+      "text": "Fractions को compare करने के लिए पहले उनके denominators को बराबर करना पड़ता है।",
+      "emotion": "neutral",
+      "intensity": 1
+    },
+    {
+      "id": "l181",
+      "text": "सोचो कि fraction एक pizza है: अगर उसे आठ टुकड़ों में काटा और तुमने तीन खाए, तो तुमने तीन बटा आठ खाया।",
+      "emotion": "explaining",
+      "intensity": 2
+    },
+    {
+      "id": "l182",
+      "text": "Electricity को पानी की pipe की तरह समझो: voltage पानी का दबाव है, और current उसमें बहता हुआ पानी।",
+      "emotion": "explaining",
+      "intensity": 1
+    },
+    {
+      "id": "l183",
+      "text": "जब हम किसी number को दस से multiply करते हैं, तो बस उसके आख़िर में एक zero लगा देते हैं।",
+      "emotion": "explaining",
+      "intensity": 3
+    },
+    {
+      "id": "l184",
+      "text": "देखो, noun किसी चीज़ का नाम होता है, और adjective हमें बताता है कि वो चीज़ कैसी है।",
+      "emotion": "explaining",
+      "intensity": 2
+    },
+    {
+      "id": "l185",
+      "text": "मान लो तुम्हारे पास सौ रुपये हैं और तुमने बीस खर्च कर दिए, तो तुमने बीस percent खर्च किए।",
+      "emotion": "explaining",
+      "intensity": 1
+    },
+    {
+      "id": "l186",
+      "text": "Gravity वो ताकत है जो हर चीज़ को नीचे की तरफ़ खींचती है, इसीलिए ऊपर फेंकी गई गेंद वापस आती है।",
+      "emotion": "explaining",
+      "intensity": 3
+    },
+    {
+      "id": "l187",
+      "text": "Average निकालने के लिए सारे numbers को जोड़ो, और फिर उस total को numbers की गिनती से भाग दो।",
+      "emotion": "explaining",
+      "intensity": 2
+    },
+    {
+      "id": "l188",
+      "text": "Internet को एक बहुत बड़े post office की तरह समझो, जो data के छोटे-छोटे packets इधर से उधर भेजता है।",
+      "emotion": "explaining",
+      "intensity": 1
+    },
+    {
+      "id": "l189",
+      "text": "Equation एक तराज़ू की तरह है: एक तरफ़ जो करोगे, वही दूसरी तरफ़ भी करना पड़ेगा, तभी balance बना रहेगा।",
+      "emotion": "explaining",
+      "intensity": 3
+    },
+    {
+      "id": "l190",
+      "text": "Plant cell और animal cell में सबसे बड़ा फ़र्क़ ये है कि plant cell के बाहर एक मज़बूत cell wall होती है।",
+      "emotion": "explaining",
+      "intensity": 2
+    },
+    {
+      "id": "l191",
+      "text": "जब हम किसी शब्द के आगे un लगाते हैं, जैसे happy से unhappy, तो उसका मतलब उल्टा हो जाता है।",
+      "emotion": "explaining",
+      "intensity": 1
+    },
+    {
+      "id": "l192",
+      "text": "Area का मतलब है कि कोई shape कितनी जगह घेरती है, जैसे कमरे के फ़र्श पर बिछी हुई चटाई।",
+      "emotion": "explaining",
+      "intensity": 3
+    },
+    {
+      "id": "l193",
+      "text": "Food chain को ऐसे समझो: घास को हिरण खाता है, और हिरण को शेर, तो energy एक से दूसरे तक जाती है।",
+      "emotion": "explaining",
+      "intensity": 2
+    },
+    {
+      "id": "l194",
+      "text": "Binary में सिर्फ़ दो digits होते हैं, zero और one, बिल्कुल वैसे जैसे light का switch या तो on है या off।",
+      "emotion": "explaining",
+      "intensity": 1
+    },
+    {
+      "id": "l195",
+      "text": "Ratio हमें बताता है कि दो चीज़ें आपस में किस हिसाब से हैं, जैसे दो कप चावल पर एक कप दाल।",
+      "emotion": "explaining",
+      "intensity": 3
+    },
+    {
+      "id": "l196",
+      "text": "Sound हवा में लहरों की तरह चलता है, जैसे शांत पानी में पत्थर फेंकने पर गोल-गोल लहरें फैलती हैं।",
+      "emotion": "explaining",
+      "intensity": 2
+    },
+    {
+      "id": "l197",
+      "text": "Paragraph लिखते समय पहली line में main idea बताओ, और बाकी lines में उसे examples से समझाओ।",
+      "emotion": "explaining",
+      "intensity": 1
+    },
+    {
+      "id": "l198",
+      "text": "Prime number वो होता है जिसे सिर्फ़ एक से और खुद से ही पूरा-पूरा भाग दिया जा सके, जैसे सात या ग्यारह।",
+      "emotion": "explaining",
+      "intensity": 3
+    },
+    {
+      "id": "l199",
+      "text": "Password को अपने घर की चाबी की तरह समझो, जिसे किसी के साथ share करना सुरक्षित नहीं है।",
+      "emotion": "explaining",
+      "intensity": 2
+    },
+    {
+      "id": "l200",
+      "text": "Speed निकालने के लिए दूरी को समय से भाग देते हैं, तो सौ kilometre दो घंटे में मतलब पचास की speed।",
+      "emotion": "explaining",
+      "intensity": 1
+    },
+    {
+      "id": "l201",
+      "text": "अगर ये सवाल अभी मुश्किल लग रहा है, तो कोई बात नहीं, हम इसे एक-एक step करके साथ में हल करेंगे।",
+      "emotion": "encouraging",
+      "intensity": 2
+    },
+    {
+      "id": "l202",
+      "text": "ग़लती करना सीखने का हिस्सा है, हर ग़लती तुम्हें सही जवाब के थोड़ा और करीब ले जाती है।",
+      "emotion": "encouraging",
+      "intensity": 1
+    },
+    {
+      "id": "l203",
+      "text": "तुमने आधा सवाल तो सही कर लिया है, बस आख़िरी step पर थोड़ा और ध्यान दो, तुम कर लोगे।",
+      "emotion": "encouraging",
+      "intensity": 3
+    },
+    {
+      "id": "l204",
+      "text": "पिछले हफ़्ते के मुकाबले तुम्हारी speed काफ़ी बढ़ गई है, बस ऐसे ही रोज़ थोड़ी practice करते रहो।",
+      "emotion": "encouraging",
+      "intensity": 2
+    },
+    {
+      "id": "l205",
+      "text": "घबराओ मत, exam में वही आएगा जो हमने class में पढ़ा है, और तुमने उसकी अच्छी तैयारी की है।",
+      "emotion": "encouraging",
+      "intensity": 1
+    },
+    {
+      "id": "l206",
+      "text": "एक बार और कोशिश करो, इस बार सवाल को ध्यान से पढ़ना, जवाब अपने आप साफ़ दिखने लगेगा।",
+      "emotion": "encouraging",
+      "intensity": 3
+    },
+    {
+      "id": "l207",
+      "text": "English बोलने में झिझक सबको होती है, पर जितना ज़्यादा बोलोगे, उतना आसान लगने लगेगा।",
+      "emotion": "encouraging",
+      "intensity": 2
+    },
+    {
+      "id": "l208",
+      "text": "तुम्हारा idea बिल्कुल सही दिशा में है, बस उसे थोड़ा और साफ़ शब्दों में लिखने की कोशिश करो।",
+      "emotion": "encouraging",
+      "intensity": 1
+    },
+    {
+      "id": "l209",
+      "text": "Maths किसी के लिए भी मुश्किल हो सकता है, पर रोज़ के दस-पंद्रह minute उसे बहुत आसान बना देते हैं।",
+      "emotion": "encouraging",
+      "intensity": 3
+    },
+    {
+      "id": "l210",
+      "text": "कोई भी सवाल पूछने में शर्माओ मत, तुम्हारा सवाल शायद पूरी class के मन में है।",
+      "emotion": "encouraging",
+      "intensity": 2
+    },
+    {
+      "id": "l211",
+      "text": "आज जो topic कठिन लगा, कल वो आसान लगेगा, बस आज रात एक बार notes ज़रूर दोहरा लेना।",
+      "emotion": "encouraging",
+      "intensity": 1
+    },
+    {
+      "id": "l212",
+      "text": "तुमने बहुत अच्छी शुरुआत की है, अब बस हर step के बाद अपना जवाब एक बार check करते चलो।",
+      "emotion": "encouraging",
+      "intensity": 3
+    },
+    {
+      "id": "l213",
+      "text": "हार मत मानो, बड़े-बड़े scientists के experiments भी पहली बार में fail हुए थे।",
+      "emotion": "encouraging",
+      "intensity": 2
+    },
+    {
+      "id": "l214",
+      "text": "तुम्हें बस थोड़े और confidence की ज़रूरत है, क्योंकि जवाब तुम्हें पहले से ही आता है।",
+      "emotion": "encouraging",
+      "intensity": 1
+    },
+    {
+      "id": "l215",
+      "text": "चलो, इस सवाल को एक नए तरीके से देखते हैं, शायद इस बार बात ज़्यादा आसानी से समझ आए।",
+      "emotion": "encouraging",
+      "intensity": 3
+    },
+    {
+      "id": "l216",
+      "text": "Spelling की गलतियाँ धीरे-धीरे कम हो जाएँगी, बस हर दिन पाँच नए words लिखने की आदत डालो।",
+      "emotion": "encouraging",
+      "intensity": 2
+    },
+    {
+      "id": "l217",
+      "text": "मुझे पूरा भरोसा है कि अगले test में तुम इससे भी अच्छा करोगे, बस ऐसे ही मेहनत करते रहो।",
+      "emotion": "encouraging",
+      "intensity": 1
+    },
+    {
+      "id": "l218",
+      "text": "ये concept पहली बार में बहुत कम लोगों को समझ आता है, तो दोबारा पढ़ने में कोई बुराई नहीं है।",
+      "emotion": "encouraging",
+      "intensity": 3
+    },
+    {
+      "id": "l219",
+      "text": "अपना जवाब ज़ोर से बोलकर देखो, कई बार बोलते-बोलते ही गलती खुद पकड़ में आ जाती है।",
+      "emotion": "encouraging",
+      "intensity": 2
+    },
+    {
+      "id": "l220",
+      "text": "तुम हर दिन थोड़ा-थोड़ा आगे बढ़ रहे हो, और यही असली progress है, इसे बनाए रखो।",
+      "emotion": "encouraging",
+      "intensity": 1
+    },
+    {
+      "id": "l221",
+      "text": "वाह, देखो! हमारा program पहली बार में ही बिना किसी error के चल गया, ये तो कमाल हो गया!",
+      "emotion": "excited",
+      "intensity": 2
+    },
+    {
+      "id": "l222",
+      "text": "आज हम एक ऐसा experiment करने वाले हैं, जिसमें नींबू से bulb जलाया जाएगा, सोचो ज़रा!",
+      "emotion": "excited",
+      "intensity": 1
+    },
+    {
+      "id": "l223",
+      "text": "अरे, तुमने ये pattern खुद से ढूँढ लिया? ये तो बिल्कुल वही trick है जो mathematicians use करते हैं!",
+      "emotion": "excited",
+      "intensity": 3
+    },
+    {
+      "id": "l224",
+      "text": "अगले हफ़्ते हम science exhibition में जा रहे हैं, और वहाँ असली robots देखने को मिलेंगे!",
+      "emotion": "excited",
+      "intensity": 2
+    },
+    {
+      "id": "l225",
+      "text": "देखो, जैसे ही हमने ये एक line बदली, पूरा game रंग-बिरंगा हो गया, कितना मज़ेदार है ना!",
+      "emotion": "excited",
+      "intensity": 1
+    },
+    {
+      "id": "l226",
+      "text": "पता है, सूरज इतना बड़ा है कि उसके अंदर तेरह लाख पृथ्वियाँ समा सकती हैं, है ना अद्भुत!",
+      "emotion": "excited",
+      "intensity": 3
+    },
+    {
+      "id": "l227",
+      "text": "हमारी class ने quiz competition में पहला prize जीता है, सबको बहुत-बहुत बधाई!",
+      "emotion": "excited",
+      "intensity": 2
+    },
+    {
+      "id": "l228",
+      "text": "ये देखो, magnet को काग़ज़ के नीचे घुमाओ तो लोहे का बुरादा अपने आप design बना देता है!",
+      "emotion": "excited",
+      "intensity": 1
+    },
+    {
+      "id": "l229",
+      "text": "आज का सवाल सबसे मज़ेदार है, क्योंकि इसका जवाब एक secret code में छिपा हुआ है!",
+      "emotion": "excited",
+      "intensity": 3
+    },
+    {
+      "id": "l230",
+      "text": "वाह, आज तो पूरी class ने homework पूरा किया है, ऐसा पहली बार हुआ है!",
+      "emotion": "excited",
+      "intensity": 2
+    },
+    {
+      "id": "l231",
+      "text": "अब हम अपनी खुद की website बनाएँगे, जिसे तुम अपने घरवालों को भी दिखा सकोगे!",
+      "emotion": "excited",
+      "intensity": 1
+    },
+    {
+      "id": "l232",
+      "text": "सोचो, एक छोटी सी chip में करोड़ों transistors होते हैं, और वो पलक झपकते ही हिसाब कर देती है!",
+      "emotion": "excited",
+      "intensity": 3
+    },
+    {
+      "id": "l233",
+      "text": "ये रहा result, हमारे पौधे ने सिर्फ़ एक हफ़्ते में पाँच centimetre की ऊँचाई पकड़ ली!",
+      "emotion": "excited",
+      "intensity": 2
+    },
+    {
+      "id": "l234",
+      "text": "आज हम इतिहास की एक ऐसी कहानी पढ़ेंगे, जो किसी adventure movie से कम नहीं है!",
+      "emotion": "excited",
+      "intensity": 1
+    },
+    {
+      "id": "l235",
+      "text": "अरे वाह, तुम्हारी story में तो twist ही twist हैं, आगे क्या हुआ, जल्दी पढ़ो!",
+      "emotion": "excited",
+      "intensity": 3
+    },
+    {
+      "id": "l236",
+      "text": "देखा, ये छोटा सा formula कितने बड़े-बड़े सवाल चुटकियों में हल कर देता है!",
+      "emotion": "excited",
+      "intensity": 2
+    },
+    {
+      "id": "l237",
+      "text": "कल हमारे school में एक असली astronaut आ रहे हैं, और तुम उनसे सवाल भी पूछ सकोगे!",
+      "emotion": "excited",
+      "intensity": 1
+    },
+    {
+      "id": "l238",
+      "text": "Finally, हमारा robot सीधी line में चलने लगा, सबकी मेहनत रंग लाई!",
+      "emotion": "excited",
+      "intensity": 3
+    },
+    {
+      "id": "l239",
+      "text": "इस game में जो सबसे पहले सही जवाब देगा, उसे आज का star student बनाया जाएगा!",
+      "emotion": "excited",
+      "intensity": 2
+    },
+    {
+      "id": "l240",
+      "text": "देखो, ये rainbow असल में धूप के सात अलग-अलग रंग हैं, जो पानी की बूँदों से अलग हो गए हैं!",
+      "emotion": "excited",
+      "intensity": 1
+    },
+    {
+      "id": "l241",
+      "text": "Lab में कोई भी chemical बिना पूछे मत छूना, कुछ chemicals हाथ और आँखों को नुक़सान पहुँचा सकते हैं।",
+      "emotion": "serious",
+      "intensity": 2
+    },
+    {
+      "id": "l242",
+      "text": "Exam में किसी और की copy से नकल करना बिल्कुल मना है, ऐसा करने पर पूरा paper रद्द हो सकता है।",
+      "emotion": "serious",
+      "intensity": 1
+    },
+    {
+      "id": "l243",
+      "text": "ये topic board exam के लिए बहुत ज़रूरी है, इसलिए इसे हल्के में मत लेना।",
+      "emotion": "serious",
+      "intensity": 3
+    },
+    {
+      "id": "l244",
+      "text": "Internet पर अपना पता, phone number या school का नाम किसी अनजान व्यक्ति को कभी मत बताना।",
+      "emotion": "serious",
+      "intensity": 2
+    },
+    {
+      "id": "l245",
+      "text": "Assignment की आख़िरी तारीख़ कल है, और उसके बाद कोई भी assignment जमा नहीं किया जाएगा।",
+      "emotion": "serious",
+      "intensity": 1
+    },
+    {
+      "id": "l246",
+      "text": "Formula लिखते समय units लिखना मत भूलना, बिना units के जवाब पूरा नहीं माना जाएगा।",
+      "emotion": "serious",
+      "intensity": 3
+    },
+    {
+      "id": "l247",
+      "text": "पिछले test में बहुत से students ने सवाल पूरा पढ़े बिना जवाब लिख दिया, ये गलती दोबारा नहीं होनी चाहिए।",
+      "emotion": "serious",
+      "intensity": 2
+    },
+    {
+      "id": "l248",
+      "text": "Electric socket में कभी भी उँगली या कोई धातु की चीज़ मत डालना, ये जानलेवा हो सकता है।",
+      "emotion": "serious",
+      "intensity": 1
+    },
+    {
+      "id": "l249",
+      "text": "किसी और का लिखा हुआ अपने नाम से जमा करना चोरी है, चाहे वो internet से ही क्यों न लिया हो।",
+      "emotion": "serious",
+      "intensity": 3
+    },
+    {
+      "id": "l250",
+      "text": "Class में phone का इस्तेमाल सिर्फ़ तभी करना है जब मैं खुद कहूँ, नहीं तो उसे bag में रखो।",
+      "emotion": "serious",
+      "intensity": 2
+    },
+    {
+      "id": "l251",
+      "text": "Fire drill के समय line में शांति से बाहर निकलना है, भागना या धक्का देना बिल्कुल मना है।",
+      "emotion": "serious",
+      "intensity": 1
+    },
+    {
+      "id": "l252",
+      "text": "ये गलती छोटी लगती है, पर exam में इसी से पूरे पाँच marks कट सकते हैं।",
+      "emotion": "serious",
+      "intensity": 3
+    },
+    {
+      "id": "l253",
+      "text": "Experiment के बाद हाथ साबुन से ज़रूर धोना, क्योंकि कुछ चीज़ें दिखती नहीं पर नुक़सान करती हैं।",
+      "emotion": "serious",
+      "intensity": 2
+    },
+    {
+      "id": "l254",
+      "text": "अगर कोई online तुम्हें परेशान करे, तो चुप मत रहना, तुरंत अपने माता-पिता या teacher को बताना।",
+      "emotion": "serious",
+      "intensity": 1
+    },
+    {
+      "id": "l255",
+      "text": "Attendance पचहत्तर percent से कम होने पर exam में बैठने की permission नहीं मिलेगी।",
+      "emotion": "serious",
+      "intensity": 3
+    },
+    {
+      "id": "l256",
+      "text": "Answer sheet पर अपना roll number साफ़-साफ़ लिखना, वरना तुम्हारा result रुक सकता है।",
+      "emotion": "serious",
+      "intensity": 2
+    },
+    {
+      "id": "l257",
+      "text": "सड़क पार करते समय phone की तरफ़ मत देखो, एक पल की लापरवाही भारी पड़ सकती है।",
+      "emotion": "serious",
+      "intensity": 1
+    },
+    {
+      "id": "l258",
+      "text": "Report में जो भी data लिखो, वो सच होना चाहिए, नतीजे बदलना science के साथ धोखा है।",
+      "emotion": "serious",
+      "intensity": 3
+    },
+    {
+      "id": "l259",
+      "text": "अगले तीन हफ़्ते बहुत ज़रूरी हैं, हर दिन की पढ़ाई का असर सीधे final result पर पड़ेगा।",
+      "emotion": "serious",
+      "intensity": 2
+    },
+    {
+      "id": "l260",
+      "text": "काँच के बर्तन हमेशा दोनों हाथों से पकड़ना, और टूटे हुए काँच को कभी हाथ से मत उठाना।",
+      "emotion": "serious",
+      "intensity": 1
+    },
+    {
+      "id": "l261",
+      "text": "अगर एक pizza के आठ टुकड़े हैं और तुम तीन खा लो, तो कितने टुकड़े बचेंगे, कोई बता सकता है?",
+      "emotion": "questioning",
+      "intensity": 2
+    },
+    {
+      "id": "l262",
+      "text": "तुम्हें क्या लगता है, पौधे रात में भी photosynthesis करते हैं या सिर्फ़ दिन में?",
+      "emotion": "questioning",
+      "intensity": 1
+    },
+    {
+      "id": "l263",
+      "text": "इस sentence में verb कौन सा है, और वो present tense में है या past tense में?",
+      "emotion": "questioning",
+      "intensity": 3
+    },
+    {
+      "id": "l264",
+      "text": "सोचो ज़रा, अगर पृथ्वी पर gravity न होती, तो हम चलते कैसे?",
+      "emotion": "questioning",
+      "intensity": 2
+    },
+    {
+      "id": "l265",
+      "text": "किसने अपना homework पूरा किया है, और किसे किसी सवाल में दिक्कत आई?",
+      "emotion": "questioning",
+      "intensity": 1
+    },
+    {
+      "id": "l266",
+      "text": "क्या कोई बता सकता है कि पानी किस temperature पर उबलता है?",
+      "emotion": "questioning",
+      "intensity": 3
+    },
+    {
+      "id": "l267",
+      "text": "इस graph में सबसे ऊँचा point कौन सा है, और वो हमें क्या बताता है?",
+      "emotion": "questioning",
+      "intensity": 2
+    },
+    {
+      "id": "l268",
+      "text": "अगर मैं इस loop को दस की जगह बीस बार चलाऊँ, तो output में क्या बदलेगा?",
+      "emotion": "questioning",
+      "intensity": 1
+    },
+    {
+      "id": "l269",
+      "text": "तुम्हारे हिसाब से इस कहानी का सबसे ज़रूरी किरदार कौन है, और क्यों?",
+      "emotion": "questioning",
+      "intensity": 3
+    },
+    {
+      "id": "l270",
+      "text": "क्या ये जवाब सही लग रहा है, या हमें एक बार फिर से check करना चाहिए?",
+      "emotion": "questioning",
+      "intensity": 2
+    },
+    {
+      "id": "l271",
+      "text": "किसी triangle के दो angles साठ-साठ degree के हों, तो तीसरा angle कितने का होगा?",
+      "emotion": "questioning",
+      "intensity": 1
+    },
+    {
+      "id": "l272",
+      "text": "तुमने ये तरीका कहाँ से सीखा, क्या ये किताब में दिया था या खुद सोचा?",
+      "emotion": "questioning",
+      "intensity": 3
+    },
+    {
+      "id": "l273",
+      "text": "Magnet लोहे को खींचता है, तो क्या वो लकड़ी या plastic को भी खींचेगा?",
+      "emotion": "questioning",
+      "intensity": 2
+    },
+    {
+      "id": "l274",
+      "text": "आज की class में सबसे मुश्किल हिस्सा कौन सा लगा, ताकि हम उसे दोबारा देख सकें?",
+      "emotion": "questioning",
+      "intensity": 1
+    },
+    {
+      "id": "l275",
+      "text": "अगर एक pen दस रुपये का है, तो सात pens कितने रुपये के होंगे?",
+      "emotion": "questioning",
+      "intensity": 3
+    },
+    {
+      "id": "l276",
+      "text": "क्या तुम इस word का कोई दूसरा मतलब जानते हो, जो इस sentence में ज़्यादा ठीक बैठे?",
+      "emotion": "questioning",
+      "intensity": 2
+    },
+    {
+      "id": "l277",
+      "text": "बताओ, हमें बादल क्यों दिखते हैं, जबकि पानी की भाप तो दिखाई नहीं देती?",
+      "emotion": "questioning",
+      "intensity": 1
+    },
+    {
+      "id": "l278",
+      "text": "इस code में error कहाँ है, क्या किसी को कोई bracket छूटा हुआ दिख रहा है?",
+      "emotion": "questioning",
+      "intensity": 3
+    },
+    {
+      "id": "l279",
+      "text": "क्या हम इस सवाल को किसी आसान तरीके से भी हल कर सकते हैं?",
+      "emotion": "questioning",
+      "intensity": 2
+    },
+    {
+      "id": "l280",
+      "text": "अगर तुम्हें इस topic पर एक छोटा सा project बनाना हो, तो तुम क्या बनाओगे?",
+      "emotion": "questioning",
+      "intensity": 1
+    },
+    {
+      "id": "l281",
+      "text": "बहुत बढ़िया! तुमने ये सवाल न सिर्फ़ सही किया, बल्कि सबसे आसान तरीके से किया।",
+      "emotion": "praising",
+      "intensity": 2
+    },
+    {
+      "id": "l282",
+      "text": "शाबाश, तुम्हारी handwriting पिछले महीने से कहीं ज़्यादा साफ़ हो गई है।",
+      "emotion": "praising",
+      "intensity": 1
+    },
+    {
+      "id": "l283",
+      "text": "वाह, क्या शानदार जवाब है, तुमने हर point को example के साथ समझाया है।",
+      "emotion": "praising",
+      "intensity": 3
+    },
+    {
+      "id": "l284",
+      "text": "तुम्हारा project पूरी class में सबसे अलग और सबसे creative है, ऐसे ही सोचते रहो।",
+      "emotion": "praising",
+      "intensity": 2
+    },
+    {
+      "id": "l285",
+      "text": "बहुत अच्छे, तुमने खुद से error ढूँढा और खुद ही उसे ठीक भी कर दिया।",
+      "emotion": "praising",
+      "intensity": 1
+    },
+    {
+      "id": "l286",
+      "text": "आज तुमने class में जो सवाल पूछा, वो बहुत समझदारी भरा था, सबको उससे फ़ायदा हुआ।",
+      "emotion": "praising",
+      "intensity": 3
+    },
+    {
+      "id": "l287",
+      "text": "Excellent, इस बार तुम्हारे essay में एक भी grammar की गलती नहीं है।",
+      "emotion": "praising",
+      "intensity": 2
+    },
+    {
+      "id": "l288",
+      "text": "शाबाश, तुमने अपने दोस्त को ये concept इतने अच्छे से समझाया, जैसे कोई teacher समझाता है।",
+      "emotion": "praising",
+      "intensity": 1
+    },
+    {
+      "id": "l289",
+      "text": "कमाल कर दिया, पूरे test में तुम्हारे सबसे ज़्यादा marks आए हैं।",
+      "emotion": "praising",
+      "intensity": 3
+    },
+    {
+      "id": "l290",
+      "text": "बहुत खूब, तुम्हारी presentation में हर slide साफ़ और समझने में आसान थी।",
+      "emotion": "praising",
+      "intensity": 2
+    },
+    {
+      "id": "l291",
+      "text": "तुमने आख़िर तक हार नहीं मानी और सवाल हल करके ही छोड़ा, यही असली मेहनत है।",
+      "emotion": "praising",
+      "intensity": 1
+    },
+    {
+      "id": "l292",
+      "text": "वाह, तुम्हारा diagram इतना साफ़ है कि उसे देखकर ही पूरा process समझ आ जाता है।",
+      "emotion": "praising",
+      "intensity": 3
+    },
+    {
+      "id": "l293",
+      "text": "बहुत बढ़िया reading, तुमने हर शब्द सही उच्चारण और सही ठहराव के साथ पढ़ा।",
+      "emotion": "praising",
+      "intensity": 2
+    },
+    {
+      "id": "l294",
+      "text": "शानदार, इस बार तुमने समय से पहले ही पूरा assignment जमा कर दिया।",
+      "emotion": "praising",
+      "intensity": 1
+    },
+    {
+      "id": "l295",
+      "text": "तुम्हारे सवाल हमेशा class को कुछ नया सोचने पर मजबूर करते हैं, बहुत अच्छे।",
+      "emotion": "praising",
+      "intensity": 3
+    },
+    {
+      "id": "l296",
+      "text": "Perfect, तुम्हारे सारे steps सही order में हैं, और final answer भी बिल्कुल सही है।",
+      "emotion": "praising",
+      "intensity": 2
+    },
+    {
+      "id": "l297",
+      "text": "बहुत अच्छा किया, तुमने group में सबकी बात सुनी और सबको साथ लेकर काम किया।",
+      "emotion": "praising",
+      "intensity": 1
+    },
+    {
+      "id": "l298",
+      "text": "वाह, तुमने ये poem इतने भाव से पढ़ी कि पूरी class चुप होकर सुनती रही।",
+      "emotion": "praising",
+      "intensity": 3
+    },
+    {
+      "id": "l299",
+      "text": "शाबाश, पिछले test से इस test तक तुम्हारे marks में बहुत बड़ा सुधार हुआ है।",
+      "emotion": "praising",
+      "intensity": 2
+    },
+    {
+      "id": "l300",
+      "text": "बहुत खूब, तुम्हारे program का logic छोटा भी है और बिल्कुल सही भी।",
+      "emotion": "praising",
+      "intensity": 1
+    },
+    {
+      "id": "l301",
+      "text": "समझ में आता है कि ये topic थोड़ा भारी लग रहा है, आज इसे धीरे-धीरे, आराम से समझते हैं।",
+      "emotion": "empathetic",
+      "intensity": 2
+    },
+    {
+      "id": "l302",
+      "text": "अगर कल तबियत ठीक नहीं थी, तो कोई बात नहीं, जो छूट गया है वो हम अलग से देख लेंगे।",
+      "emotion": "empathetic",
+      "intensity": 1
+    },
+    {
+      "id": "l303",
+      "text": "Exam से पहले घबराहट होना बिल्कुल normal है, एक गहरी साँस लो, सब ठीक होगा।",
+      "emotion": "empathetic",
+      "intensity": 3
+    },
+    {
+      "id": "l304",
+      "text": "कभी-कभी सब कुछ पढ़ने के बाद भी याद नहीं रहता, ये सबके साथ होता है, तुम अकेले नहीं हो।",
+      "emotion": "empathetic",
+      "intensity": 2
+    },
+    {
+      "id": "l305",
+      "text": "मुझे पता है कि पिछला test उम्मीद के मुताबिक नहीं गया, पर एक test से तुम्हारी काबिलियत तय नहीं होती।",
+      "emotion": "empathetic",
+      "intensity": 1
+    },
+    {
+      "id": "l306",
+      "text": "अगर घर पर पढ़ने के लिए शांत जगह नहीं मिलती, तो बताओ, हम मिलकर कोई रास्ता निकालेंगे।",
+      "emotion": "empathetic",
+      "intensity": 3
+    },
+    {
+      "id": "l307",
+      "text": "नए school में शुरू के दिन थोड़े अजीब लगते हैं, धीरे-धीरे दोस्त भी बनेंगे और सब अपना लगेगा।",
+      "emotion": "empathetic",
+      "intensity": 2
+    },
+    {
+      "id": "l308",
+      "text": "ठीक है, अगर अभी समझ नहीं आया तो कोई जल्दी नहीं है, हम इसे किसी और तरीके से देखेंगे।",
+      "emotion": "empathetic",
+      "intensity": 1
+    },
+    {
+      "id": "l309",
+      "text": "ये सवाल सच में tricky है, इसमें अटक जाना तुम्हारी कमज़ोरी नहीं, सवाल की मुश्किल है।",
+      "emotion": "empathetic",
+      "intensity": 3
+    },
+    {
+      "id": "l310",
+      "text": "कभी-कभी थकान होना स्वाभाविक है, पाँच minute का छोटा सा break ले लो, फिर आगे बढ़ते हैं।",
+      "emotion": "empathetic",
+      "intensity": 2
+    },
+    {
+      "id": "l311",
+      "text": "मुझे पता है कि सबके सामने बोलना आसान नहीं होता, तुम चाहो तो पहले सिर्फ़ मुझे सुना दो।",
+      "emotion": "empathetic",
+      "intensity": 1
+    },
+    {
+      "id": "l312",
+      "text": "अगर किसी ने तुम्हारा मज़ाक उड़ाया, तो वो गलत था, सवाल पूछना कभी भी शर्म की बात नहीं है।",
+      "emotion": "empathetic",
+      "intensity": 3
+    },
+    {
+      "id": "l313",
+      "text": "इतने सारे subjects एक साथ संभालना सच में मुश्किल है, चलो मिलकर एक आसान सा plan बनाते हैं।",
+      "emotion": "empathetic",
+      "intensity": 2
+    },
+    {
+      "id": "l314",
+      "text": "तुम्हारी परेशानी जायज़ है, ये chapter जल्दी-जल्दी में पढ़ाया गया था, आज इसे फिर से शुरू से देखेंगे।",
+      "emotion": "empathetic",
+      "intensity": 1
+    },
+    {
+      "id": "l315",
+      "text": "Marks कम आए हैं, पर तुम्हारी मेहनत मुझे दिख रही है, और वो बेकार नहीं जाएगी।",
+      "emotion": "empathetic",
+      "intensity": 3
+    },
+    {
+      "id": "l316",
+      "text": "अगर घर में कोई परेशानी चल रही है, तो तुम मुझसे बात कर सकते हो, ये बात हमारे बीच रहेगी।",
+      "emotion": "empathetic",
+      "intensity": 2
+    },
+    {
+      "id": "l317",
+      "text": "गलत जवाब देने का डर सबको लगता है, पर यहाँ कोई तुम्हें judge नहीं करेगा।",
+      "emotion": "empathetic",
+      "intensity": 1
+    },
+    {
+      "id": "l318",
+      "text": "लगता है आज मन पढ़ाई में नहीं लग रहा, कोई बात नहीं, आज हम कुछ हल्का और मज़ेदार करते हैं।",
+      "emotion": "empathetic",
+      "intensity": 3
+    },
+    {
+      "id": "l319",
+      "text": "Online class में बार-बार network जाना सच में परेशान करता है, recording बाद में भेज दी जाएगी।",
+      "emotion": "empathetic",
+      "intensity": 2
+    },
+    {
+      "id": "l320",
+      "text": "ये सुनकर अच्छा नहीं लगा कि तुम्हारा project खराब हो गया, चलो देखते हैं कि कितना बचाया जा सकता है।",
+      "emotion": "empathetic",
+      "intensity": 1
+    },
+    {
+      "id": "l321",
+      "text": "आज की class सुबह दस बजकर पंद्रह minute पर शुरू होगी और लगभग एक घंटा चलेगी।",
+      "emotion": "neutral",
+      "intensity": 2
+    },
+    {
+      "id": "l322",
+      "text": "इस book की कीमत दो सौ पचास रुपये है, और school की library में इसकी पाँच copies मौजूद हैं।",
+      "emotion": "neutral",
+      "intensity": 1
+    },
+    {
+      "id": "l323",
+      "text": "भारत में कुल अट्ठाईस राज्य हैं, और हर राज्य की अपनी राजधानी होती है।",
+      "emotion": "neutral",
+      "intensity": 3
+    },
+    {
+      "id": "l324",
+      "text": "Revision के लिए हमने पिछले साल के तीन question papers चुने हैं, जो कल बाँटे जाएँगे।",
+      "emotion": "neutral",
+      "intensity": 2
+    },
+    {
+      "id": "l325",
+      "text": "इस साल की science fair पंद्रह जनवरी को होगी, और उसमें हर class से दो projects जाएँगे।",
+      "emotion": "neutral",
+      "intensity": 1
+    },
+    {
+      "id": "l326",
+      "text": "हमारे शरीर में दो सौ छह हड्डियाँ होती हैं, जो मिलकर हमारे skeleton को बनाती हैं।",
+      "emotion": "neutral",
+      "intensity": 3
+    },
+    {
+      "id": "l327",
+      "text": "आज हम चिट्ठी लिखने का format देखेंगे: ऊपर पता और तारीख़, फिर संबोधन, और फिर मुख्य बात।",
+      "emotion": "neutral",
+      "intensity": 2
+    },
+    {
+      "id": "l328",
+      "text": "Spreadsheet में हर डिब्बे को cell कहते हैं, और हर cell को उसके column और row से पहचानते हैं।",
+      "emotion": "neutral",
+      "intensity": 1
+    },
+    {
+      "id": "l329",
+      "text": "इस map पर नीली lines नदियों को दिखाती हैं, और भूरे हिस्से पहाड़ों को।",
+      "emotion": "neutral",
+      "intensity": 3
+    },
+    {
+      "id": "l330",
+      "text": "Parent teacher meeting शनिवार को सुबह नौ बजे से दोपहर बारह बजे तक होगी।",
+      "emotion": "neutral",
+      "intensity": 2
+    },
+    {
+      "id": "l331",
+      "text": "एक साल में बारह महीने, बावन हफ़्ते और लगभग तीन सौ पैंसठ दिन होते हैं।",
+      "emotion": "neutral",
+      "intensity": 1
+    },
+    {
+      "id": "l332",
+      "text": "आज के lab में हम पानी में नमक और चीनी घोलकर देखेंगे कि दोनों घोलों में क्या फ़र्क़ है।",
+      "emotion": "neutral",
+      "intensity": 3
+    },
+    {
+      "id": "l333",
+      "text": "Interest निकालने का formula है principal गुणा rate गुणा time, और फिर उसे सौ से भाग देना।",
+      "emotion": "neutral",
+      "intensity": 2
+    },
+    {
+      "id": "l334",
+      "text": "Hindi और English दोनों में कुछ words एक जैसे लगते हैं, पर उनके मतलब अलग होते हैं।",
+      "emotion": "neutral",
+      "intensity": 1
+    },
+    {
+      "id": "l335",
+      "text": "इस हफ़्ते का topic है हमारा environment, और हम plastic के कम इस्तेमाल पर बात करेंगे।",
+      "emotion": "neutral",
+      "intensity": 3
+    },
+    {
+      "id": "l336",
+      "text": "Keyboard पर control और Z दबाने से आख़िरी किया हुआ काम undo हो जाता है।",
+      "emotion": "neutral",
+      "intensity": 2
+    },
+    {
+      "id": "l337",
+      "text": "हमारी school bus दोपहर ढाई बजे निकलती है, तो सारा सामान सवा दो बजे तक pack कर लेना।",
+      "emotion": "neutral",
+      "intensity": 1
+    },
+    {
+      "id": "l338",
+      "text": "महात्मा गांधी का जन्म दो October, अठारह सौ उनहत्तर को पोरबंदर में हुआ था।",
+      "emotion": "neutral",
+      "intensity": 3
+    },
+    {
+      "id": "l339",
+      "text": "Speech देते समय audience की तरफ़ देखना और धीरे-धीरे साफ़ बोलना ज़रूरी होता है।",
+      "emotion": "neutral",
+      "intensity": 2
+    },
+    {
+      "id": "l340",
+      "text": "अगले महीने से हर बुधवार को आधे घंटे की extra coding class होगी।",
+      "emotion": "neutral",
+      "intensity": 1
+    },
+    {
+      "id": "l341",
+      "text": "Budget बनाना ऐसा है जैसे महीने की शुरुआत में ही तय कर लेना कि कौन सा पैसा कहाँ जाएगा, ताकि आख़िर में कमी न पड़े।",
+      "emotion": "explaining",
+      "intensity": 2
+    },
+    {
+      "id": "l342",
+      "text": "मान लो एक shirt पाँच सौ रुपये की है और उस पर बीस percent की छूट है, तो तुम्हें सौ रुपये कम देने होंगे।",
+      "emotion": "explaining",
+      "intensity": 1
+    },
+    {
+      "id": "l343",
+      "text": "जब हम कहते हैं कि पौने चार बजे हैं, तो इसका मतलब है कि चार बजने में पंद्रह minute बाकी हैं।",
+      "emotion": "explaining",
+      "intensity": 3
+    },
+    {
+      "id": "l344",
+      "text": "Vaccine शरीर को पहले से ही बीमारी की पहचान करा देती है, जैसे पुलिस को पहले से चोर की photo दिखा दी गई हो।",
+      "emotion": "explaining",
+      "intensity": 2
+    },
+    {
+      "id": "l345",
+      "text": "Climate और weather में फ़र्क़ है: weather आज का मौसम है, और climate कई सालों का औसत मौसम।",
+      "emotion": "explaining",
+      "intensity": 1
+    },
+    {
+      "id": "l346",
+      "text": "देखो, किसी भी website का address उसका पता है, और browser वो गाड़ी है जो हमें वहाँ तक ले जाती है।",
+      "emotion": "explaining",
+      "intensity": 3
+    },
+    {
+      "id": "l347",
+      "text": "Map का scale हमें बताता है कि काग़ज़ पर एक centimetre असल ज़मीन पर कितने kilometre के बराबर है।",
+      "emotion": "explaining",
+      "intensity": 2
+    },
+    {
+      "id": "l348",
+      "text": "Recycling का मतलब है पुरानी चीज़ों को तोड़कर उनसे नई चीज़ें बनाना, जैसे पुराने काग़ज़ से नई copy।",
+      "emotion": "explaining",
+      "intensity": 1
+    },
+    {
+      "id": "l349",
+      "text": "Simple interest में हर साल ब्याज उतना ही रहता है, जबकि compound interest में ब्याज पर भी ब्याज लगता है।",
+      "emotion": "explaining",
+      "intensity": 3
+    },
+    {
+      "id": "l350",
+      "text": "अगर paragraph के बीच में नई बात शुरू हो, तो उसे नई line से लिखना चाहिए, ताकि पढ़ने वाले को आसानी हो।",
+      "emotion": "explaining",
+      "intensity": 2
+    },
+    {
+      "id": "l351",
+      "text": "Function को एक recipe की तरह समझो: एक बार लिख लो, फिर जब चाहो, बस नाम लेकर उसे दोबारा use कर लो।",
+      "emotion": "explaining",
+      "intensity": 1
+    },
+    {
+      "id": "l352",
+      "text": "हमारा दिल एक pump की तरह काम करता है, जो एक minute में लगभग सत्तर बार धड़ककर पूरे शरीर में खून भेजता है।",
+      "emotion": "explaining",
+      "intensity": 3
+    },
+    {
+      "id": "l353",
+      "text": "Debate में अपनी बात रखने के लिए पहले उसका कारण बताओ, फिर एक example दो, और आख़िर में बात को दोहराओ।",
+      "emotion": "explaining",
+      "intensity": 2
+    },
+    {
+      "id": "l354",
+      "text": "Time zone का मतलब है कि एक ही पल में दुनिया के अलग-अलग देशों में घड़ियाँ अलग-अलग समय दिखाती हैं।",
+      "emotion": "explaining",
+      "intensity": 1
+    },
+    {
+      "id": "l355",
+      "text": "Pie chart एक गोल रोटी की तरह है, जिसका हर टुकड़ा बताता है कि पूरे में से कितना हिस्सा किसका है।",
+      "emotion": "explaining",
+      "intensity": 3
+    },
+    {
+      "id": "l356",
+      "text": "पेड़ ज़मीन के कटाव को रोकते हैं, क्योंकि उनकी जड़ें मिट्टी को कसकर पकड़े रहती हैं।",
+      "emotion": "explaining",
+      "intensity": 2
+    },
+    {
+      "id": "l357",
+      "text": "जब हम किसी file को compress करते हैं, तो उसमें बार-बार आने वाली चीज़ों को छोटे निशानों से बदल देते हैं।",
+      "emotion": "explaining",
+      "intensity": 1
+    },
+    {
+      "id": "l358",
+      "text": "Active voice में काम करने वाला पहले आता है, जैसे राम ने खाना बनाया, और passive voice में काम पहले आता है।",
+      "emotion": "explaining",
+      "intensity": 3
+    },
+    {
+      "id": "l359",
+      "text": "Unit बदलते समय याद रखो, एक kilogram में हज़ार gram होते हैं, और एक metre में सौ centimetre।",
+      "emotion": "explaining",
+      "intensity": 2
+    },
+    {
+      "id": "l360",
+      "text": "Bank में पैसे रखना ऐसा है जैसे उन्हें एक सुरक्षित तिजोरी में रखना, जहाँ वो थोड़ा-थोड़ा बढ़ते भी हैं।",
+      "emotion": "explaining",
+      "intensity": 1
+    },
+    {
+      "id": "l361",
+      "text": "आज की practice में तुमने पिछली बार से दो सवाल ज़्यादा हल किए हैं, यही रफ़्तार बनाए रखो।",
+      "emotion": "encouraging",
+      "intensity": 2
+    },
+    {
+      "id": "l362",
+      "text": "Public speaking एक skill है, जो हर बार बोलने के साथ थोड़ी बेहतर होती जाती है, बस मौका मत छोड़ो।",
+      "emotion": "encouraging",
+      "intensity": 1
+    },
+    {
+      "id": "l363",
+      "text": "अगर पूरा chapter एक साथ भारी लगे, तो उसे छोटे हिस्सों में बाँट लो, और रोज़ बस एक हिस्सा पढ़ो।",
+      "emotion": "encouraging",
+      "intensity": 3
+    },
+    {
+      "id": "l364",
+      "text": "तुम्हारा पहला draft अच्छा है, बस इसमें दो-तीन examples और जोड़ दो, ये और भी शानदार हो जाएगा।",
+      "emotion": "encouraging",
+      "intensity": 2
+    },
+    {
+      "id": "l365",
+      "text": "Coding में हर programmer को errors आते हैं, फ़र्क़ बस इतना है कि अच्छे programmers उनसे सीखते रहते हैं।",
+      "emotion": "encouraging",
+      "intensity": 1
+    },
+    {
+      "id": "l366",
+      "text": "इस बार marks थोड़े कम आए, पर तुम्हारी समझ बढ़ी है, और अगली बार वो marks में भी दिखेगी।",
+      "emotion": "encouraging",
+      "intensity": 3
+    },
+    {
+      "id": "l367",
+      "text": "एक-एक word करके vocabulary बढ़ती है, रोज़ पाँच नए words लिखो, तो एक महीने में डेढ़ सौ हो जाएँगे।",
+      "emotion": "encouraging",
+      "intensity": 2
+    },
+    {
+      "id": "l368",
+      "text": "तुम्हारे पास अच्छे ideas हैं, बस उन्हें लिखने से मत डरो, सुधार तो बाद में भी हो सकता है।",
+      "emotion": "encouraging",
+      "intensity": 1
+    },
+    {
+      "id": "l369",
+      "text": "चलो, आज का goal छोटा रखते हैं, बस ये तीन सवाल, और फिर देखना कितना अच्छा लगेगा।",
+      "emotion": "encouraging",
+      "intensity": 3
+    },
+    {
+      "id": "l370",
+      "text": "याद रखो, पिछले महीने यही topic तुम्हें बिल्कुल समझ नहीं आता था, और आज तुम इसे दूसरों को समझा रहे हो।",
+      "emotion": "encouraging",
+      "intensity": 2
+    },
+    {
+      "id": "l371",
+      "text": "Board exam एक लंबी race है, रोज़ थोड़ा-थोड़ा दौड़ते रहोगे तो finish line तक आराम से पहुँचोगे।",
+      "emotion": "encouraging",
+      "intensity": 1
+    },
+    {
+      "id": "l372",
+      "text": "अगर किसी step पर अटक जाओ, तो वहीं रुककर पिछला step दोबारा पढ़ो, रास्ता वहीं से मिलेगा।",
+      "emotion": "encouraging",
+      "intensity": 3
+    },
+    {
+      "id": "l373",
+      "text": "तुम्हारी आवाज़ बहुत साफ़ है, बस थोड़ा और ज़ोर से बोलो, ताकि पीछे बैठे दोस्त भी सुन सकें।",
+      "emotion": "encouraging",
+      "intensity": 2
+    },
+    {
+      "id": "l374",
+      "text": "Experiment का result उम्मीद से अलग आया, ये भी एक खोज है, चलो समझते हैं कि ऐसा क्यों हुआ।",
+      "emotion": "encouraging",
+      "intensity": 1
+    },
+    {
+      "id": "l375",
+      "text": "हर दिन पंद्रह minute पढ़ने की आदत डाल लो, साल के आख़िर तक तुम अपनी तरक्की देखकर हैरान हो जाओगे।",
+      "emotion": "encouraging",
+      "intensity": 3
+    },
+    {
+      "id": "l376",
+      "text": "तुमने सवाल आधा छोड़ने के बजाय पूरा करने की कोशिश की, यही सोच तुम्हें आगे ले जाएगी।",
+      "emotion": "encouraging",
+      "intensity": 2
+    },
+    {
+      "id": "l377",
+      "text": "नई language सीखना शुरू में मुश्किल लगता है, पर हर नया sentence तुम्हें थोड़ा और आत्मविश्वास देगा।",
+      "emotion": "encouraging",
+      "intensity": 1
+    },
+    {
+      "id": "l378",
+      "text": "Team में तुम्हारा काम भले ही छोटा लगे, पर उसके बिना project पूरा नहीं हो सकता था।",
+      "emotion": "encouraging",
+      "intensity": 3
+    },
+    {
+      "id": "l379",
+      "text": "गलत जवाब से डरो मत, गलत जवाब ही हमें बताते हैं कि हमें अभी क्या सीखना बाकी है।",
+      "emotion": "encouraging",
+      "intensity": 2
+    },
+    {
+      "id": "l380",
+      "text": "तुम बिल्कुल सही रास्ते पर हो, बस इसी तरह सवाल पूछते रहो और जवाब ढूँढते रहो।",
+      "emotion": "encouraging",
+      "intensity": 1
+    },
+    {
+      "id": "l381",
+      "text": "अंदाज़ा लगाओ क्या, हमारी class का बनाया हुआ app अब school की website पर सबके लिए उपलब्ध है!",
+      "emotion": "excited",
+      "intensity": 2
+    },
+    {
+      "id": "l382",
+      "text": "वाह, इस साल हमारे school के सौ में से सौ students पास हुए हैं, ये तो record है!",
+      "emotion": "excited",
+      "intensity": 1
+    },
+    {
+      "id": "l383",
+      "text": "देखो, जैसे ही sensor के पास हाथ लाए, light अपने आप जल गई, और ये हमने खुद बनाया है!",
+      "emotion": "excited",
+      "intensity": 3
+    },
+    {
+      "id": "l384",
+      "text": "आज हम field trip पर चिड़ियाघर जा रहे हैं, और वहाँ हमें सफ़ेद बाघ देखने को मिलेगा!",
+      "emotion": "excited",
+      "intensity": 2
+    },
+    {
+      "id": "l385",
+      "text": "सोचो, light एक second में तीन लाख kilometre चलती है, यानी पलक झपकने से पहले पृथ्वी के कई चक्कर!",
+      "emotion": "excited",
+      "intensity": 1
+    },
+    {
+      "id": "l386",
+      "text": "अरे, तुम्हारे बनाए model ने तो सच में पानी साफ़ कर दिया, ये देखो, एकदम साफ़!",
+      "emotion": "excited",
+      "intensity": 3
+    },
+    {
+      "id": "l387",
+      "text": "Breaking news, कल से हमारे school में नई science lab खुल रही है, जिसमें प्लास्टिक से चीज़ें बनाने वाला printer भी है!",
+      "emotion": "excited",
+      "intensity": 2
+    },
+    {
+      "id": "l388",
+      "text": "ये देखो, हमने जो बीज बोए थे, उनमें से आज सुबह पहली कोंपल निकल आई है!",
+      "emotion": "excited",
+      "intensity": 1
+    },
+    {
+      "id": "l389",
+      "text": "अरे वाह, तुमने ये puzzle सिर्फ़ दो minute में हल कर दिया, ये तो नया record है!",
+      "emotion": "excited",
+      "intensity": 3
+    },
+    {
+      "id": "l390",
+      "text": "आज हम एक ऐसी trick सीखेंगे, जिससे तुम बड़े-बड़े numbers का square मन में ही निकाल सकोगे!",
+      "emotion": "excited",
+      "intensity": 2
+    },
+    {
+      "id": "l391",
+      "text": "वाह, हमारी class magazine का पहला issue छपकर आ गया है, और इसका cover बहुत सुंदर है!",
+      "emotion": "excited",
+      "intensity": 1
+    },
+    {
+      "id": "l392",
+      "text": "पता है, octopus के तीन दिल होते हैं और उसका खून नीला होता है, कितना अजीब और मज़ेदार है!",
+      "emotion": "excited",
+      "intensity": 3
+    },
+    {
+      "id": "l393",
+      "text": "हमारी team inter school coding contest के final में पहुँच गई है, अब बस एक कदम और!",
+      "emotion": "excited",
+      "intensity": 2
+    },
+    {
+      "id": "l394",
+      "text": "देखो, telescope से चाँद के गड्ढे कितने साफ़ दिख रहे हैं, जैसे बिल्कुल पास हों!",
+      "emotion": "excited",
+      "intensity": 1
+    },
+    {
+      "id": "l395",
+      "text": "आज annual day की rehearsal है, और इस बार हमारी class का play सबसे आख़िर में होगा!",
+      "emotion": "excited",
+      "intensity": 3
+    },
+    {
+      "id": "l396",
+      "text": "अरे, ये तो कमाल है, तुम्हारी poem राज्य स्तर की competition के लिए चुन ली गई है!",
+      "emotion": "excited",
+      "intensity": 2
+    },
+    {
+      "id": "l397",
+      "text": "इस हफ़्ते हम काग़ज़ के rocket बनाएँगे और देखेंगे कि किसका rocket सबसे दूर तक उड़ता है!",
+      "emotion": "excited",
+      "intensity": 1
+    },
+    {
+      "id": "l398",
+      "text": "सुनो सब, इस बार summer camp में तैराकी, chess और robotics, तीनों सीखने को मिलेंगे!",
+      "emotion": "excited",
+      "intensity": 3
+    },
+    {
+      "id": "l399",
+      "text": "वाह, आज पहली बार पूरी class ने multiplication tables बिना रुके सुना दिए!",
+      "emotion": "excited",
+      "intensity": 2
+    },
+    {
+      "id": "l400",
+      "text": "देखो, ये पुराना सिक्का करीब दो सौ साल पुराना है, इस पर उस समय के राजा की तस्वीर बनी है!",
+      "emotion": "excited",
+      "intensity": 1
+    },
+    {
+      "id": "l401",
+      "text": "Online form भरते समय कभी भी अपना OTP किसी को मत बताना, bank वाले भी कभी OTP नहीं माँगते।",
+      "emotion": "serious",
+      "intensity": 2
+    },
+    {
+      "id": "l402",
+      "text": "आज से homework देर से जमा करने पर हर दिन के हिसाब से marks कटेंगे, इसे ध्यान में रखना।",
+      "emotion": "serious",
+      "intensity": 1
+    },
+    {
+      "id": "l403",
+      "text": "Bus में खिड़की से हाथ या सिर बाहर निकालना बहुत ख़तरनाक है, ऐसा कभी मत करना।",
+      "emotion": "serious",
+      "intensity": 3
+    },
+    {
+      "id": "l404",
+      "text": "Exam hall में calculator, phone या कोई भी electronic सामान ले जाना सख़्त मना है।",
+      "emotion": "serious",
+      "intensity": 2
+    },
+    {
+      "id": "l405",
+      "text": "ये बात साफ़ समझ लो कि किसी भी दोस्त का मज़ाक उड़ाना या उसे चिढ़ाना यहाँ बर्दाश्त नहीं किया जाएगा।",
+      "emotion": "serious",
+      "intensity": 1
+    },
+    {
+      "id": "l406",
+      "text": "गर्मी के दिनों में दिन भर खूब पानी पीना ज़रूरी है, वरना चक्कर और बुख़ार आ सकता है।",
+      "emotion": "serious",
+      "intensity": 3
+    },
+    {
+      "id": "l407",
+      "text": "Practical file जमा किए बिना practical exam में बैठने की अनुमति नहीं मिलेगी।",
+      "emotion": "serious",
+      "intensity": 2
+    },
+    {
+      "id": "l408",
+      "text": "अगर तुम्हें कहीं से कोई अजीब link या message मिले, तो उस पर click करने से पहले किसी बड़े से ज़रूर पूछो।",
+      "emotion": "serious",
+      "intensity": 1
+    },
+    {
+      "id": "l409",
+      "text": "इस साल का syllabus बड़ा है, अगर अभी से रोज़ पढ़ाई शुरू नहीं की, तो आख़िर में मुश्किल होगी।",
+      "emotion": "serious",
+      "intensity": 3
+    },
+    {
+      "id": "l410",
+      "text": "Gas stove के पास कभी भी अकेले experiment मत करना, आग से जुड़ी गलती बहुत महँगी पड़ सकती है।",
+      "emotion": "serious",
+      "intensity": 2
+    },
+    {
+      "id": "l411",
+      "text": "किसी और की photo उसकी इजाज़त के बिना internet पर डालना गलत भी है और कानूनन अपराध भी।",
+      "emotion": "serious",
+      "intensity": 1
+    },
+    {
+      "id": "l412",
+      "text": "Exam के दिन admit card घर पर भूल गए, तो center में घुसने नहीं दिया जाएगा, इसे रात को ही bag में रख लो।",
+      "emotion": "serious",
+      "intensity": 3
+    },
+    {
+      "id": "l413",
+      "text": "ये दवा सिर्फ़ doctor की सलाह पर ही लेनी चाहिए, अपनी मर्ज़ी से कोई भी दवा लेना ख़तरनाक है।",
+      "emotion": "serious",
+      "intensity": 2
+    },
+    {
+      "id": "l414",
+      "text": "School campus की साफ़-सफ़ाई सबकी ज़िम्मेदारी है, कूड़ा इधर-उधर फेंकने पर कार्रवाई होगी।",
+      "emotion": "serious",
+      "intensity": 1
+    },
+    {
+      "id": "l415",
+      "text": "Swimming pool में lifeguard के बिना उतरना बिल्कुल मना है, चाहे तुम्हें तैरना आता हो।",
+      "emotion": "serious",
+      "intensity": 3
+    },
+    {
+      "id": "l416",
+      "text": "इस semester में तुम्हारी attendance बहुत कम है, इसके बारे में तुम्हारे घरवालों से बात करनी पड़ेगी।",
+      "emotion": "serious",
+      "intensity": 2
+    },
+    {
+      "id": "l417",
+      "text": "Charger को रात भर plug में लगा हुआ मत छोड़ना, इससे आग लगने का ख़तरा रहता है।",
+      "emotion": "serious",
+      "intensity": 1
+    },
+    {
+      "id": "l418",
+      "text": "Group project में सबको बराबर काम करना है, अगर किसी ने काम नहीं किया तो उसका नाम नहीं जाएगा।",
+      "emotion": "serious",
+      "intensity": 3
+    },
+    {
+      "id": "l419",
+      "text": "आँखों को बचाने के लिए हर बीस minute पर screen से नज़र हटाकर कुछ दूर की चीज़ देखो।",
+      "emotion": "serious",
+      "intensity": 2
+    },
+    {
+      "id": "l420",
+      "text": "Board exam के form की आख़िरी तारीख़ तीस नवंबर है, इसके बाद form नहीं भरा जा सकेगा।",
+      "emotion": "serious",
+      "intensity": 1
+    },
+    {
+      "id": "l421",
+      "text": "अगर किसी चीज़ की कीमत चार सौ रुपये है और उस पर पच्चीस percent की छूट है, तो तुम्हें कितने देने होंगे?",
+      "emotion": "questioning",
+      "intensity": 2
+    },
+    {
+      "id": "l422",
+      "text": "तुम्हें क्या लगता है, पेड़ काटने से बारिश पर कोई असर पड़ता है या नहीं?",
+      "emotion": "questioning",
+      "intensity": 1
+    },
+    {
+      "id": "l423",
+      "text": "अगर अभी सुबह के ग्यारह बजकर चालीस minute हुए हैं, तो आधे घंटे बाद कितने बजेंगे?",
+      "emotion": "questioning",
+      "intensity": 3
+    },
+    {
+      "id": "l424",
+      "text": "क्या किसी ने कभी सोचा है कि समुद्र का पानी खारा क्यों होता है, जबकि नदियों का मीठा?",
+      "emotion": "questioning",
+      "intensity": 2
+    },
+    {
+      "id": "l425",
+      "text": "इस कहानी का अंत अगर तुम्हें बदलना हो, तो तुम उसे कैसे बदलोगे?",
+      "emotion": "questioning",
+      "intensity": 1
+    },
+    {
+      "id": "l426",
+      "text": "हमारे घर में बिजली कहाँ से आती है, क्या कोई इसका पूरा रास्ता बता सकता है?",
+      "emotion": "questioning",
+      "intensity": 3
+    },
+    {
+      "id": "l427",
+      "text": "अगर तुम्हारे पास हज़ार रुपये हों, तो तुम उन्हें कैसे खर्च करोगे और कितने बचाओगे?",
+      "emotion": "questioning",
+      "intensity": 2
+    },
+    {
+      "id": "l428",
+      "text": "क्या ये sentence सही है, या इसमें कहीं article छूट गया है?",
+      "emotion": "questioning",
+      "intensity": 1
+    },
+    {
+      "id": "l429",
+      "text": "Computer को कैसे पता चलता है कि हमने keyboard पर कौन सा button दबाया?",
+      "emotion": "questioning",
+      "intensity": 3
+    },
+    {
+      "id": "l430",
+      "text": "तुम्हारे हिसाब से इस chapter का सबसे ज़रूरी सबक क्या है?",
+      "emotion": "questioning",
+      "intensity": 2
+    },
+    {
+      "id": "l431",
+      "text": "एक train दो घंटे में एक सौ बीस kilometre चलती है, तो उसकी speed कितनी हुई?",
+      "emotion": "questioning",
+      "intensity": 1
+    },
+    {
+      "id": "l432",
+      "text": "अगर हमें इस graph को सही से पढ़ना है, तो सबसे पहले हमें क्या देखना चाहिए?",
+      "emotion": "questioning",
+      "intensity": 3
+    },
+    {
+      "id": "l433",
+      "text": "क्या तुम में से किसी ने कभी कोई पुरानी चीज़ फेंकने के बजाय दोबारा इस्तेमाल की है?",
+      "emotion": "questioning",
+      "intensity": 2
+    },
+    {
+      "id": "l434",
+      "text": "हमें रात को सोने से पहले screen क्यों नहीं देखनी चाहिए, कोई अंदाज़ा?",
+      "emotion": "questioning",
+      "intensity": 1
+    },
+    {
+      "id": "l435",
+      "text": "क्या तुम बता सकते हो कि हमारे देश के झंडे में कितने रंग हैं, और बीच में क्या बना है?",
+      "emotion": "questioning",
+      "intensity": 3
+    },
+    {
+      "id": "l436",
+      "text": "ये दोनों words सुनने में एक जैसे लगते हैं, तो इनका मतलब अलग कैसे पहचानेंगे?",
+      "emotion": "questioning",
+      "intensity": 2
+    },
+    {
+      "id": "l437",
+      "text": "अगर एक बोतल में दो litre पानी है और हम चार गिलास बराबर भरें, तो हर गिलास में कितना जाएगा?",
+      "emotion": "questioning",
+      "intensity": 1
+    },
+    {
+      "id": "l438",
+      "text": "तुम्हें इस project का कौन सा हिस्सा करना सबसे अच्छा लगा, और कौन सा सबसे मुश्किल?",
+      "emotion": "questioning",
+      "intensity": 3
+    },
+    {
+      "id": "l439",
+      "text": "क्या हम इस code को और छोटा लिख सकते हैं, बिना उसका काम बदले?",
+      "emotion": "questioning",
+      "intensity": 2
+    },
+    {
+      "id": "l440",
+      "text": "आज हमने जो सीखा, उसे तुम अपने घर में किस काम में इस्तेमाल कर सकते हो?",
+      "emotion": "questioning",
+      "intensity": 1
+    },
+    {
+      "id": "l441",
+      "text": "वाह, तुमने budget इतना अच्छा बनाया कि सारे खर्च भी पूरे हो गए और कुछ पैसे बच भी गए।",
+      "emotion": "praising",
+      "intensity": 2
+    },
+    {
+      "id": "l442",
+      "text": "शाबाश, तुम्हारी speech में confidence भी था और बात भी बिल्कुल साफ़ थी।",
+      "emotion": "praising",
+      "intensity": 1
+    },
+    {
+      "id": "l443",
+      "text": "बहुत बढ़िया, तुमने time zone वाला सवाल बिना किसी की मदद के एकदम सही हल किया।",
+      "emotion": "praising",
+      "intensity": 3
+    },
+    {
+      "id": "l444",
+      "text": "तुम्हारा science model इतना अच्छा बना है कि हम उसे exhibition में भेजने वाले हैं।",
+      "emotion": "praising",
+      "intensity": 2
+    },
+    {
+      "id": "l445",
+      "text": "वाह, इस letter का format भी सही है और भाषा भी बहुत विनम्र है, बहुत अच्छे।",
+      "emotion": "praising",
+      "intensity": 1
+    },
+    {
+      "id": "l446",
+      "text": "कमाल का काम, तुमने पूरी website अकेले बनाई, और वो mobile पर भी अच्छी दिखती है।",
+      "emotion": "praising",
+      "intensity": 3
+    },
+    {
+      "id": "l447",
+      "text": "बहुत खूब, debate में तुमने दूसरी team की हर बात का जवाब तर्क के साथ दिया।",
+      "emotion": "praising",
+      "intensity": 2
+    },
+    {
+      "id": "l448",
+      "text": "शाबाश, इस महीने तुमने एक भी दिन class miss नहीं की, ये लगन सच में तारीफ़ के लायक है।",
+      "emotion": "praising",
+      "intensity": 1
+    },
+    {
+      "id": "l449",
+      "text": "Excellent, तुम्हारी calculation में हर step साफ़-साफ़ लिखा है, इसे पढ़ना बहुत आसान है।",
+      "emotion": "praising",
+      "intensity": 3
+    },
+    {
+      "id": "l450",
+      "text": "बहुत अच्छे, तुमने सवाल के साथ-साथ यह भी समझाया कि ये तरीका काम क्यों करता है।",
+      "emotion": "praising",
+      "intensity": 2
+    },
+    {
+      "id": "l451",
+      "text": "वाह, तुम्हारे बनाए chart से पूरी class को topic एक नज़र में समझ आ गया।",
+      "emotion": "praising",
+      "intensity": 1
+    },
+    {
+      "id": "l452",
+      "text": "शाबाश, तुमने अपने छोटे भाई-बहनों को भी पढ़ाना शुरू किया है, ये बहुत बड़ी बात है।",
+      "emotion": "praising",
+      "intensity": 3
+    },
+    {
+      "id": "l453",
+      "text": "बहुत बढ़िया, तुमने plastic बचाने का जो idea दिया, उसे अब पूरा school अपनाने वाला है।",
+      "emotion": "praising",
+      "intensity": 2
+    },
+    {
+      "id": "l454",
+      "text": "तुम्हारी कहानी की शुरुआत इतनी दिलचस्प है कि आगे पढ़ने का मन अपने आप करता है।",
+      "emotion": "praising",
+      "intensity": 1
+    },
+    {
+      "id": "l455",
+      "text": "Superb, तुम्हारे code में comments भी हैं, जिससे कोई भी उसे आसानी से समझ सकता है।",
+      "emotion": "praising",
+      "intensity": 3
+    },
+    {
+      "id": "l456",
+      "text": "शाबाश, तुमने experiment की हर reading ईमानदारी से लिखी, भले ही वो उम्मीद से अलग थी।",
+      "emotion": "praising",
+      "intensity": 2
+    },
+    {
+      "id": "l457",
+      "text": "बहुत बढ़िया, तुमने अपनी गलती खुद मानी और उसे ठीक भी किया, ये बहुत समझदारी की बात है।",
+      "emotion": "praising",
+      "intensity": 1
+    },
+    {
+      "id": "l458",
+      "text": "वाह, तुम्हारी English reading में इतना सुधार हुआ है कि अब तुम बिना अटके पढ़ लेते हो।",
+      "emotion": "praising",
+      "intensity": 3
+    },
+    {
+      "id": "l459",
+      "text": "कमाल कर दिया, पूरे district में तुम्हारी drawing को पहला स्थान मिला है।",
+      "emotion": "praising",
+      "intensity": 2
+    },
+    {
+      "id": "l460",
+      "text": "बहुत अच्छे, तुमने group में सबसे शांत दोस्त को भी बोलने का मौका दिया, यही अच्छा leader करता है।",
+      "emotion": "praising",
+      "intensity": 1
+    },
+    {
+      "id": "l461",
+      "text": "अगर आज सुबह से मन ठीक नहीं है, तो बता देना, आज तुमसे कोई सवाल ज़बरदस्ती नहीं पूछा जाएगा।",
+      "emotion": "empathetic",
+      "intensity": 2
+    },
+    {
+      "id": "l462",
+      "text": "परिवार में किसी के बीमार होने पर पढ़ाई में ध्यान लगाना मुश्किल होता है, तुम अपना ख़्याल रखो।",
+      "emotion": "empathetic",
+      "intensity": 1
+    },
+    {
+      "id": "l463",
+      "text": "Results के बाद दूसरों से तुलना करना स्वाभाविक है, पर हर किसी की रफ़्तार अलग होती है।",
+      "emotion": "empathetic",
+      "intensity": 3
+    },
+    {
+      "id": "l464",
+      "text": "नई जगह shift होना आसान नहीं होता, पुराने दोस्तों की याद आना बिल्कुल ठीक है।",
+      "emotion": "empathetic",
+      "intensity": 2
+    },
+    {
+      "id": "l465",
+      "text": "अगर तुम्हें लगता है कि कोई बात class में नहीं पूछ सकते, तो बाद में अकेले में पूछ लेना।",
+      "emotion": "empathetic",
+      "intensity": 1
+    },
+    {
+      "id": "l466",
+      "text": "पढ़ाई और घर के काम दोनों साथ में करना सच में थका देने वाला होता है, तुम बहुत कुछ संभाल रहे हो।",
+      "emotion": "empathetic",
+      "intensity": 3
+    },
+    {
+      "id": "l467",
+      "text": "मुझे पता है कि तुमने इस project पर बहुत मेहनत की थी, और उसका ऐसे खराब हो जाना सच में बुरा लगता है।",
+      "emotion": "empathetic",
+      "intensity": 2
+    },
+    {
+      "id": "l468",
+      "text": "Stage पर जाने से पहले घबराहट होना normal है, बड़े-बड़े कलाकारों को भी ऐसा लगता है।",
+      "emotion": "empathetic",
+      "intensity": 1
+    },
+    {
+      "id": "l469",
+      "text": "अगर कोई सवाल बार-बार गलत हो रहा है, तो खुद पर गुस्सा मत करो, चलो साथ में देखते हैं।",
+      "emotion": "empathetic",
+      "intensity": 3
+    },
+    {
+      "id": "l470",
+      "text": "कभी-कभी उम्मीदों का बोझ भारी लगने लगता है, ऐसे में किसी अपने से बात करना बहुत मदद करता है।",
+      "emotion": "empathetic",
+      "intensity": 2
+    },
+    {
+      "id": "l471",
+      "text": "तुम्हारे सवाल पर किसी का हँसना ठीक नहीं था, मुझे खुशी है कि तुमने फिर भी पूछा।",
+      "emotion": "empathetic",
+      "intensity": 1
+    },
+    {
+      "id": "l472",
+      "text": "Online पढ़ाई में अकेलापन महसूस होना समझ में आता है, चलो हफ़्ते में एक group call रखते हैं।",
+      "emotion": "empathetic",
+      "intensity": 3
+    },
+    {
+      "id": "l473",
+      "text": "Spelling की गलतियों से शर्मिंदा होने की ज़रूरत नहीं है, हम सब कभी न कभी ऐसी गलतियाँ करते हैं।",
+      "emotion": "empathetic",
+      "intensity": 2
+    },
+    {
+      "id": "l474",
+      "text": "अगर घर से school आने में देर हो जाती है, तो पहले बता देना, हम कोई रास्ता निकाल लेंगे।",
+      "emotion": "empathetic",
+      "intensity": 1
+    },
+    {
+      "id": "l475",
+      "text": "ये ठीक है कि आज तुम्हारा जवाब पूरा नहीं था, कोशिश करना ही आगे बढ़ने का पहला कदम है।",
+      "emotion": "empathetic",
+      "intensity": 3
+    },
+    {
+      "id": "l476",
+      "text": "दोस्त से झगड़ा होने पर मन उदास रहता है, चाहो तो बाद में दोनों से बात करके सुलझाते हैं।",
+      "emotion": "empathetic",
+      "intensity": 2
+    },
+    {
+      "id": "l477",
+      "text": "Exam के दिनों में नींद पूरी न होना सेहत पर असर डालता है, आज रात जल्दी सो जाना।",
+      "emotion": "empathetic",
+      "intensity": 1
+    },
+    {
+      "id": "l478",
+      "text": "दिख रहा है कि तुम कुछ दिनों से चुप-चुप हो, अगर कुछ परेशान कर रहा है तो बेझिझक बताना।",
+      "emotion": "empathetic",
+      "intensity": 3
+    },
+    {
+      "id": "l479",
+      "text": "अगर ये तरीका तुम्हें समझ नहीं आ रहा, तो गलती तुम्हारी नहीं, हम कोई दूसरा तरीका आज़माएँगे।",
+      "emotion": "empathetic",
+      "intensity": 2
+    },
+    {
+      "id": "l480",
+      "text": "बहुत दिनों बाद class में आए हो, सब कुछ एक साथ पकड़ने की कोशिश मत करो, धीरे-धीरे सब हो जाएगा।",
+      "emotion": "empathetic",
+      "intensity": 1
+    }
+  ]
+}

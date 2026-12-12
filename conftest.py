@@ -9,6 +9,11 @@ import types
 
 import pytest
 
+# Lingo fork: the commercial-only model policy (config/lingo.json) is on in the
+# app but off in tests, so upstream suites keep testing upstream behaviour.
+# Lingo's own tests turn it on explicitly (tests/lingo/).
+os.environ.setdefault("LINGO_COMMERCIAL_ONLY", "0")
+
 
 @pytest.fixture(autouse=True)
 def _clean_model_manager_shutdown_state(request):

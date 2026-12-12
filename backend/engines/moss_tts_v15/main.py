@@ -395,6 +395,10 @@ def _handle_synthesize(msg: dict, stdout) -> None:
 
     max_new_tokens = int(msg.get("max_new_tokens", 4096))
 
+    # Audio tokens are sampled: the same seed gives the same take.
+    if msg.get("seed") is not None:
+        torch.manual_seed(int(msg["seed"]))
+
     conversations = [[processor.build_user_message(**user_kwargs)]]
 
     with torch.no_grad():

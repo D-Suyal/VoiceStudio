@@ -72,10 +72,15 @@ def _ready_other_engine(engines: list[str]) -> bool:
 
 def required_models() -> list[dict]:
     """Required catalogue rows the current engine choice still needs."""
+    from services.model_acceptance import status as licence_status
+
     return [
         model
         for model in KNOWN_MODELS
-        if model.get("required") and not _ready_other_engine(list(model.get("engines") or []))
+        if model.get("required")
+        # Lingo: never wait on a model the commercial-only policy blocks from download.
+        and not licence_status(model["repo_id"]).get("blocked")
+        and not _ready_other_engine(list(model.get("engines") or []))
     ]
 
 

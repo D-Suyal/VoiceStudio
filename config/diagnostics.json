@@ -148,6 +148,7 @@
   "engine_ids": [
     "audiocpp",
     "audiocpp-dots",
+    "chatterbox-hi",
     "confucius4-tts",
     "cosyvoice",
     "cosyvoice-gguf",

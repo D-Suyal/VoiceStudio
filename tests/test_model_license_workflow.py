@@ -376,7 +376,7 @@ class ProductionTests(unittest.TestCase):
 
     def test_production_rows_never_use_synthetic_positive_fixtures(self):
         registry = ml.load_registry()
-        self.assertEqual(len(registry["models"]), 75)
+        self.assertEqual(len(registry["models"]), 77)
         self.assertEqual(len(registry["dynamic_assets"]), 7)
         for row in registry["models"]:
             self.assertEqual(row["component_closure"], "incomplete")
@@ -399,7 +399,7 @@ class ProductionTests(unittest.TestCase):
         expected = {r["id"]: r["runtime_revision"] for r in data["models"]
                     if r["runtime_pin_scope"] == "central"}
         self.assertEqual(CURATED_REVISIONS, expected)
-        self.assertEqual(len(expected), 51)
+        self.assertEqual(len(expected), 53)
         self.assertEqual(expected.pop("OpenMOSS-Team/MOSS-Audio-Tokenizer"),
                          "3cd226ba2947efa357ef453bcad111b6eafba782")
         self.assertEqual(expected.pop("Lourdle/Fun-CosyVoice3-0.5B-2512-GGUF"),
@@ -421,6 +421,11 @@ class ProductionTests(unittest.TestCase):
         # Fish Audio Drama 3 GGUF (#3129, #4361): owner-approved, free app only.
         self.assertEqual(expected.pop("Jmica/Drama-3-GGUF"),
                          "060acc8e5d9e5d16baf647c775dfe1a1438f5f35")
+        # Chatterbox Hindi (Lingo fork): the Hindi pack and the base repo's files.
+        self.assertEqual(expected.pop("ResembleAI/Chatterbox-Multilingual-hi"),
+                         "82ca71273cc2a9ab19efdf8315f865c1a5af0ee7")
+        self.assertEqual(expected.pop("ResembleAI/chatterbox"),
+                         "5bb1f6ee58e50c3b8d408bc82a6d3740c2db6e18")
         # Preserve ALL 42 pre-existing pins from base 06c6e077 unchanged.
         self.assertEqual(ml.digest(expected), "1f4811c855d9f70882aa325ad5cd44f2036cd9fc2e676bac9c1ff23008695816")
         self.assertEqual(expected["openbmb/VoxCPM2"], "bffb3df5a29440629464e5e839f4d214c8714c3d")

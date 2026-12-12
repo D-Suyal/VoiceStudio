@@ -4241,6 +4241,8 @@ _LAZY_REGISTRY: dict[str, tuple[str, str]] = {
     # (MOSS == 5.0.0, dots.tts == 4.57.0). Same dedicated-venv pattern as
     # IndexTTS2. Lazy for the same import-cycle reason as the entries above.
     "moss-tts-v15": ("engines.moss_tts_v15", "MossTTSV15Backend"),
+    # Lingo fork: Chatterbox Multilingual V3 Hindi pack, own venv.
+    "chatterbox-hi": ("engines.chatterbox_hi", "ChatterboxHindiBackend"),
     "dots-tts": ("engines.dots_tts", "DotsTTSBackend"),
     # The resident OmniVoice model in a crash-isolated sidecar (#730/#1190):
     # same model and quality as the in-process "omnivoice" engine, but a wedged
@@ -4378,6 +4380,7 @@ _INSTALL_HINTS: dict[str, str] = {
     "omnivoice-gguf":"Bundled — runs the C++ omnivoice-tts binary in bin/. An installed quant pair is reused; a missing one downloads from Serveurperso/OmniVoice-GGUF (pinned revision) on first generate. Offline hosts: see docs/engines/omnivoice-gguf.md.",
     "supertonic3":   "uv sync --extra supertonic  (CPU-only ONNX, 31 langs, ~400 MB model on first use; OpenRAIL-M model license)",
     "pockettts":     "uv sync --extra pockettts  (Kyutai, CPU-only, ~100 MB model on first use; MIT code + CC-BY-4.0 weights; HF-gated, review terms and set HF_TOKEN)",
+    "chatterbox-hi": "Install from Model Catalogue  (own venv, chatterbox-tts==0.1.7 on torch 2.8; ~3.3 GB weights; CUDA/CPU; MIT)",
     "moss-tts-v15":  "git clone OpenMOSS/MOSS-TTS + set OMNIVOICE_MOSS_TTS_V15_DIR  (own venv, transformers==5.0; 8B, ~16 GB weights; CUDA/ROCm/XPU/NPU/CPU, no MPS; Apache-2.0)",
     "dots-tts":      "git clone rednote-hilab/dots.tts + set OMNIVOICE_DOTS_TTS_DIR  (own venv, transformers==4.57; 2B, ~9 GB weights; CUDA/CPU, Linux/macOS only — on Windows use the audio.cpp dots.tts engine; Apache-2.0)",
     "confucius4-tts":"git clone netease-youdao/Confucius4-TTS + set OMNIVOICE_CONFUCIUS4_TTS_DIR  (own Python 3.10 venv; 14-lang cross-lingual zero-shot clone; ~5 GB weights auto-download; CUDA/ROCm/XPU/NPU/CPU, no MPS; Apache-2.0)",
@@ -4426,6 +4429,7 @@ _ENGINE_DOCS: dict[str, str] = {
     "voxcpm2":              "docs/engines/voxcpm2.md",
     "moss-tts-nano":        "docs/engines/moss-tts-nano.md",
     "moss-tts-v15":         "docs/engines/moss-tts-v15.md",
+    "chatterbox-hi":        "docs/engines/chatterbox-hi.md",
     "dots-tts":             "docs/engines/dots-tts.md",
     "confucius4-tts":       "docs/engines/confucius4-tts.md",
     "ming-tts":             "docs/engines/ming-tts.md",
@@ -4574,10 +4578,14 @@ def list_backends(*, include_hidden: bool = False) -> list[dict]:
     from services.engine_evidence import snapshot as execution_snapshot
     caps = detect_host_caps()
     installable = _sidecar_installable_ids()
+    from services.model_acceptance import engine_blocked
 
     out: list[dict] = []
     for bid, cls in _REGISTRY.items():
         if not include_hidden and caps.family == "mps" and bid == "omnivoice-subprocess":
+            continue
+        # Lingo commercial-only policy: blocked engines are not offered at all.
+        if not include_hidden and engine_blocked(bid):
             continue
         cls = _effective_backend_class(bid, cls, caps.family)
         try:
@@ -5015,8 +5023,10 @@ def gpu_routing_verdict() -> dict:
 def active_backend_id() -> str:
     # Env var > persisted UI choice > default. Env wins so power-users can
     # pin a backend without the Settings picker silently undoing it.
-    from core import prefs
-    return prefs.resolve("tts_backend", env="OMNIVOICE_TTS_BACKEND", default="omnivoice")
+    from core import lingo_policy, prefs
+    return prefs.resolve(
+        "tts_backend", env="OMNIVOICE_TTS_BACKEND", default=lingo_policy.default_tts_engine()
+    )
 
 
 # Cached active backend instance + its id (MM2-01). Without this, every call

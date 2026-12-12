@@ -58,9 +58,12 @@ def offer_status() -> dict:
     from .compute import vulkan_eligible
     from .quants import quant_status
 
+    from services.model_acceptance import engine_blocked
+
     env_engine = _env_engine()
     blocked = env_engine is not None and env_engine != ENGINE_ID
-    eligible = vulkan_eligible() and not blocked
+    # Lingo commercial-only policy: never offer an engine the policy refuses.
+    eligible = not engine_blocked(ENGINE_ID) and vulkan_eligible() and not blocked
     chosen = _engine_chosen()
     answer = _answer()
     status: dict = {

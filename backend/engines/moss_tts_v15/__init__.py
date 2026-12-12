@@ -88,10 +88,14 @@ class MossTTSV15Backend(SubprocessBackend):
         "MOSS-TTS-v1.5 (8B, 31 langs, zero-shot clone, Apache-2.0)"
     )
     supports_voice_design = False  # requires ref audio for timbre cloning
-    # The sidecar reads text/ref_audio/language/tokens only (#3654).
+    # The sidecar reads text/ref_audio/language/tokens/seed only (#3654).
     supports_num_step = False
     supports_guidance_scale = False
     _DEFAULT_SAMPLE_RATE = 24000
+    # MOSS samples its audio tokens (temperature 1.7 upstream), so a take is
+    # only reproducible with a seed. The sidecar seeds its own torch RNG per
+    # request: the parent's torch.manual_seed never reaches that process.
+    supports_generation_seed = True
     # Accelerator routing requires its matching runtime in the isolated venv.
     # MPS remains untested and is deliberately excluded.
     gpu_compat = ("cuda", "rocm", "xpu", "npu", "cpu")
@@ -186,6 +190,7 @@ class MossTTSV15Backend(SubprocessBackend):
                               in the sidecar, omitted (auto-detect) if unknown.
           * ``duration``   — target seconds → ``tokens`` (1 s ≈ 12.5 tokens).
           * ``max_new_tokens`` — generation cap (default 4096).
+          * ``seed``       — per-take seed; the sidecar seeds torch with it.
 
         Returns a tensor of shape (1, n_samples) at :attr:`sample_rate`.
         """
@@ -211,6 +216,10 @@ class MossTTSV15Backend(SubprocessBackend):
         max_new_tokens = kw.get("max_new_tokens")
         if max_new_tokens is not None:
             forwarded["max_new_tokens"] = int(max_new_tokens)
+
+        seed = kw.get("seed")
+        if seed is not None:
+            forwarded["seed"] = int(seed)
 
         return super().generate(text, **forwarded)
 

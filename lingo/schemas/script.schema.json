@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lingo.local/schemas/script.schema.json",
+  "title": "Recording or generation script",
+  "type": "object",
+  "required": [
+    "id",
+    "kind",
+    "language",
+    "lines"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^scr_\\d{4,}$"
+    },
+    "kind": {
+      "enum": [
+        "lesson",
+        "coverage",
+        "generation"
+      ]
+    },
+    "title": {
+      "type": "string"
+    },
+    "language": {
+      "const": "hi-en"
+    },
+    "numbers": {
+      "enum": [
+        "hi",
+        "en"
+      ],
+      "default": "hi"
+    },
+    "coverage_tags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "lines": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "text",
+          "emotion",
+          "intensity"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^l\\d{2,}$"
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1
+          },
+          "emotion": {
+            "type": "string",
+            "pattern": "^[a-z_]+$"
+          },
+          "intensity": {
+            "type": "integer",
+            "enum": [
+              1,
+              2,
+              3
+            ]
+          },
+          "gesture_cue": {
+            "type": "string",
+            "pattern": "^[a-z]+(:[a-z0-9_]+)?$"
+          },
+          "voice": {
+            "type": "string"
+          },
+          "seed": {
+            "type": "integer"
+          }
+        }
+      }
+    }
+  }
+}

@@ -22,7 +22,7 @@ Design rules (load-bearing):
     display name from electron/src/shared/languages.json or an ISO-ish code — both
     resolve via :func:`_num2words_lang`). A language num2words does not
     know may be listed in ``_NATIVE_VERBALIZERS`` and spoken by its own small
-    module (Malayalam today); any other language keeps its digits.
+    module (Malayalam, Urdu and Hindi today); any other language keeps its digits.
     Clock times / ordinals / currency are English and Portuguese (their spoken form is
     language-specific); decimals only for locales whose num2words rendering
     was vetted. CJK scripts pass through the safety filters untouched — no
@@ -84,6 +84,8 @@ _FULL_NAME_TO_CODE = {
     "english": "en",
     "malayalam": "ml",
     "urdu": "ur",
+    "hindi": "hi",
+    "hinglish": "hi",
     "german": "de",
     "spanish": "es",
     "french": "fr",
@@ -974,6 +976,9 @@ def _numbers_to_words(text: str, lang: str, locale: Optional[str] = None) -> str
 _NATIVE_VERBALIZERS = {
     "ml": "services.number_words_ml",
     "ur": "services.number_words_ur",
+    # Hindi and Hinglish: Devanagari number words, Indian grouping, ₹ amounts,
+    # clock times and dates (rewrite_special); Latin-script words are untouched.
+    "hi": "services.number_words_hi",
 }
 
 
@@ -1000,6 +1005,14 @@ def _numbers_to_words_native(text: str, lang: str) -> str:
                 return m.group(0)
 
         return pattern.sub(one, source)
+
+    # A module may read context-dependent forms (money, times, dates) first.
+    special = getattr(words, "rewrite_special", None)
+    if special is not None:
+        try:
+            text = special(text)
+        except Exception:  # noqa: BLE001
+            pass
 
     # Percentages and decimals first, so the integer pass never sees their digits.
     steps = (

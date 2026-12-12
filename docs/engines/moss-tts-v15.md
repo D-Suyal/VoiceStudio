@@ -143,6 +143,19 @@ the audio (no transcript). Without a reference, MOSS synthesizes in its own
 default voice. `duration` (seconds) maps to MOSS's `tokens` argument at
 ~12.5 tokens/second.
 
+## Seed and emotion
+
+MOSS samples its audio tokens, so two runs of the same text differ unless the
+seed is fixed. The request's `seed` is passed to the sidecar, which seeds
+PyTorch before each generation: the same text, reference, seed and GPU give
+the same take.
+
+MOSS-TTS-v1.5 has no documented emotion or style control. Its prompt template
+has an `instruction` field, but the model card neither documents it for this
+model nor shows it in use, so VoiceStudio does not send one. To change the
+delivery, use a reference clip recorded in the wanted emotion: the clip sets
+the tone as well as the voice.
+
 ## Optional env knobs
 
 | Variable | Default | Purpose |

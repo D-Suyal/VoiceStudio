@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lingo.local/schemas/transcript.schema.json",
+  "title": "Timed transcript",
+  "type": "object",
+  "required": [
+    "format",
+    "language",
+    "sentences"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "format": {
+      "const": "lingo.transcript/1"
+    },
+    "language": {
+      "const": "hi-en"
+    },
+    "sentences": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "start",
+          "end",
+          "text",
+          "spoken",
+          "words"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^l\\d{2,}$"
+          },
+          "start": {
+            "type": "number",
+            "minimum": 0
+          },
+          "end": {
+            "type": "number",
+            "minimum": 0
+          },
+          "text": {
+            "type": "string"
+          },
+          "spoken": {
+            "type": "string"
+          },
+          "words": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "w",
+                "start",
+                "end"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "w": {
+                  "type": "string"
+                },
+                "start": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "end": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "lang": {
+                  "enum": [
+                    "hi",
+                    "en"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

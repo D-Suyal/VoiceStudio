@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lingo.local/schemas/speaker.schema.json",
+  "title": "Speaker",
+  "type": "object",
+  "required": [
+    "id",
+    "display_name",
+    "languages",
+    "consent"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^spk_\\d{3,}$"
+    },
+    "display_name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "gender": {
+      "type": "string"
+    },
+    "age_band": {
+      "type": "string"
+    },
+    "languages": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1
+    },
+    "handedness": {
+      "enum": [
+        "left",
+        "right",
+        "both"
+      ]
+    },
+    "consent": {
+      "type": "object",
+      "required": [
+        "file",
+        "covers",
+        "signed"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "file": {
+          "type": "string"
+        },
+        "covers": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "voice",
+              "face",
+              "body_motion",
+              "model_training",
+              "commercial_use_of_outputs"
+            ]
+          },
+          "uniqueItems": true
+        },
+        "signed": {
+          "type": "string",
+          "format": "date"
+        },
+        "withdrawn": {
+          "type": "string",
+          "format": "date"
+        },
+        "withdrawal_contact": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

@@ -856,6 +856,7 @@ def _phase_a_build_inner() -> None:
     from api.routers import telephony_twilio as _telephony_twilio_router  # noqa: E402
     from api.routers import calls as _calls_router  # noqa: E402
     from api.routers import cloud_sync as _cloud_sync_router  # noqa: E402
+    from api.routers import lingo as _lingo_router  # noqa: E402  (Lingo fork)
     _router_modules.extend([
         api_activity,
         system, profiles, profile_images, exports, generation, voice_convert, sfx, dub_core, dub_generate,
@@ -865,7 +866,7 @@ def _phase_a_build_inner() -> None:
         openai_compat, elevenlabs_compat, tts_stream, marketplace, personas, sonitranslate,
         audiobook, longform_jobs, pronunciation, settings_router,
         media_tools_router, auth_router, _mcp_bindings_router,
-        _telephony_twilio_router, _calls_router, _cloud_sync_router,
+        _telephony_twilio_router, _calls_router, _cloud_sync_router, _lingo_router,
     ])
     # Download-acceleration state, once, for triage-from-logs (FDL-03).
     try:

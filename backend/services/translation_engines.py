@@ -277,7 +277,10 @@ def _configured(entry: dict) -> tuple[bool, str | None]:
 def list_engines() -> list[dict]:
     """Return a UI-ready list with per-engine availability stamped in."""
     out = []
+    blocked = _policy_blocked()
     for e in REGISTRY.values():
+        if e.get("id") in blocked:
+            continue
         installed, reason = _probe(e)
         configured, via = _configured(e)
         ready = installed and configured
@@ -357,7 +360,16 @@ def uninstall_blocker(engine_id: str) -> "tuple[int, str] | None":
     return None
 
 
+def _policy_blocked() -> frozenset[str]:
+    """Lingo: providers refused because they are non-commercial or unlicensed."""
+    from core import lingo_policy
+
+    return lingo_policy.blocked_translation_providers()
+
+
 def get_engine(engine_id: str) -> dict | None:
+    if engine_id in _policy_blocked():
+        return None
     return REGISTRY.get(engine_id)
 
 

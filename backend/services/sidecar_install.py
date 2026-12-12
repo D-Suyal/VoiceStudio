@@ -487,6 +487,14 @@ def _in_app_env(module: str) -> Callable[[], bool]:
     return probe
 
 
+# Lingo fork: chatterbox-tts pins torch 2.6.0 (no Blackwell kernels); this
+# override file lifts it to the torch Resemble's Hindi demo runs. A file URI:
+# uv splits --override/-c values at spaces, and an install path may have one.
+_CHATTERBOX_HI_OVERRIDES = (
+    Path(__file__).resolve().parents[1] / "engines" / "chatterbox_hi" / "overrides.txt"
+).as_uri()
+
+
 # The trimmed CosyVoice requirements ship with the app (see that file for
 # what was dropped from upstream's list and why).
 _COSYVOICE_REQUIREMENTS = str(
@@ -761,6 +769,43 @@ SPECS: dict[str, SidecarSpec] = {
         installed_probe=_in_app_env("voxcpm"),
         host_supported=_no_intel_mac(
             "VoxCPM2 needs a PyTorch version that has no Intel Mac build."
+        ),
+    ),
+    # Lingo fork. A PyPI package (retired upstream, pinned for good); weights
+    # download at pinned revisions on first synthesis (engines/chatterbox_hi).
+    "chatterbox-hi": SidecarSpec(
+        engine_id="chatterbox-hi",
+        display_name="Chatterbox Hindi",
+        repo_url="",
+        tarball_url="",
+        checkout_dirname="chatterbox-hi",
+        env_var="OMNIVOICE_CHATTERBOX_HI_DIR",
+        probe_module="chatterbox",
+        # perth hides a failed import of its neural watermarker as None, and
+        # chatterbox then fails on every synthesis: prove it loads here.
+        probe_code=(
+            "import chatterbox.mtl_tts, perth, torch\n"
+            "assert perth.PerthImplicitWatermarker is not None, "
+            "'perth watermarker failed to import'"
+        ),
+        has_source=False,
+        venv_args=("--python", "3.11"),
+        # resemble-perth 1.0.1 imports pkg_resources, which setuptools 81
+        # removed.
+        install_args=(
+            "chatterbox-tts==0.1.7", "setuptools<81", "--override", _CHATTERBOX_HI_OVERRIDES,
+        ),
+        # Installs from before the setuptools pin have a None watermarker.
+        install_revision="perth-setuptools-v1",
+        torch_pins=("torch==2.8.0", "torchaudio==2.8.0"),
+        docs_path="docs/engines/chatterbox-hi.md",
+        # CUDA torch (~5 GB unpacked) + ~3.3 GB of weights on first synthesis.
+        required_bytes=10 * _GIB,
+        weights_bytes=4 * _GIB,
+        dependency_bytes=6 * _GIB,
+        disk_confidence="estimated",
+        host_supported=_no_intel_mac(
+            "Chatterbox Hindi needs a PyTorch version that has no Intel Mac build."
         ),
     ),
     # Upstream is unpinned and its entry point has moved before (#1287), so the
@@ -2231,10 +2276,20 @@ def _step_verify(spec: SidecarSpec, job: dict) -> None:
             if spec.probe_code
             else f"import {spec.probe_module}"
         )
-        proc = subprocess.run(
-            [str(py), "-c", probe],
-            capture_output=True, timeout=_IMPORT_PROBE_TIMEOUT_S,
-        )
+        try:
+            proc = subprocess.run(
+                [str(py), "-c", probe],
+                capture_output=True, timeout=_IMPORT_PROBE_TIMEOUT_S,
+            )
+        except subprocess.TimeoutExpired:
+            # The first import of gigabytes of freshly installed packages can
+            # outrun the limit (Windows scans every new file once); the second
+            # is warm and typically takes seconds.
+            _log(job, "The first import was slow; trying once more …")
+            proc = subprocess.run(
+                [str(py), "-c", probe],
+                capture_output=True, timeout=_IMPORT_PROBE_TIMEOUT_S,
+            )
     except (subprocess.TimeoutExpired, OSError) as exc:
         raise _StepError(
             f"Import probe failed to run: {exc}",

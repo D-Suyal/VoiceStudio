@@ -208,6 +208,11 @@ export default {
       to: 'omnivoice',
       filter: ['**/*', '!**/__pycache__/**', '!**/*.pyc'],
     },
+    {
+      from: '../lingo',
+      to: 'lingo',
+      filter: ['**/*', '!**/__pycache__/**', '!**/*.pyc'],
+    },
     { from: '../pyproject.toml', to: 'pyproject.toml' },
     { from: '../uv.lock', to: 'uv.lock' },
     // Wheels for packages PyPI ships only as source; uv.lock points at them (#4253).
@@ -218,6 +223,7 @@ export default {
     { from: '../LICENSE', to: 'LICENSE' },
     { from: '../LICENSE-NOTICE.md', to: 'LICENSE-NOTICE.md' },
     { from: '../config/app.json', to: 'config/app.json' },
+    { from: '../config/lingo.json', to: 'config/lingo.json' },
     { from: '../config/analytics.json', to: 'config/analytics.json' },
     { from: '../config/diagnostics.json', to: 'config/diagnostics.json' },
     { from: '../config/supermetry-app.generated.json', to: 'config/supermetry-app.generated.json' },

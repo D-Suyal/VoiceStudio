@@ -1,0 +1,17 @@
+{
+  "id": "spk_001",
+  "display_name": "Teacher name",
+  "languages": [
+    "hi",
+    "en"
+  ],
+  "consent": {
+    "file": "consent.pdf",
+    "signed": "YYYY-MM-DD",
+    "covers": [
+      "voice",
+      "model_training",
+      "commercial_use_of_outputs"
+    ]
+  }
+}

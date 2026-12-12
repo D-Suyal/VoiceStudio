@@ -48,6 +48,9 @@ class VoxCPM2SubprocessBackend(SubprocessBackend):
     num_step_range: tuple[int, int] = (1, 64)
     # Controllable cloning: instruct becomes the "(control)text" prefix.
     instruct_directs_delivery = True
+    # Lingo (fork): a trained LoRA adapter (lingo.train) arrives as ``adapter``,
+    # the adapter's folder, and the sidecar applies it per request.
+    supports_adapters = True
     applies_own_mastering = True  # Its finished 48 kHz output bypasses apply_mastering().
     gpu_compat = ("cuda", "rocm", "mps", "cpu")
     _DEFAULT_SAMPLE_RATE = 48_000

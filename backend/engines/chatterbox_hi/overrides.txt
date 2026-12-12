@@ -1,0 +1,5 @@
+# uv overrides for the chatterbox-hi venv (see services/sidecar_install.py).
+# chatterbox-tts 0.1.7 pins torch==2.6.0, which has no kernels for RTX 50-series
+# (Blackwell) GPUs. Resemble's own Hindi demo runs torch 2.8.0 on CUDA 12.8.
+torch==2.8.0
+torchaudio==2.8.0

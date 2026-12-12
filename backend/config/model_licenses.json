@@ -2558,6 +2558,101 @@
       ]
     },
     {
+      "id": "ResembleAI/Chatterbox-Multilingual-hi",
+      "license": "mit",
+      "commercial_use": false,
+      "review_status": "unreviewed",
+      "credit": "ResembleAI/Chatterbox-Multilingual-hi",
+      "source_url": "https://huggingface.co/ResembleAI/Chatterbox-Multilingual-hi",
+      "evidence_url": "https://huggingface.co/ResembleAI/Chatterbox-Multilingual-hi/blob/82ca71273cc2a9ab19efdf8315f865c1a5af0ee7/README.md",
+      "revision": "82ca71273cc2a9ab19efdf8315f865c1a5af0ee7",
+      "engines": [
+        "chatterbox-hi"
+      ],
+      "configured_at": "backend/engines/chatterbox_hi/main.py:42",
+      "notes": "Chatterbox Multilingual V3 Hindi single-language pack. Lingo fork. Licence identifier is upstream model-card metadata (MIT; card asks not to misuse the model), not verified permission for this distribution. Upstream is retired research (August 2026). Outputs carry the Perth watermark unless the Lingo setting turns it off.",
+      "runtime_revision": "82ca71273cc2a9ab19efdf8315f865c1a5af0ee7",
+      "runtime_pin_scope": "central",
+      "runtime_pin_source": "backend/services/hf_revisions.py",
+      "component_closure": "incomplete",
+      "commercial_inference": "unknown",
+      "commercial_outputs": "unknown",
+      "documents": [],
+      "artifacts": [],
+      "required_components": [
+        "ResembleAI/chatterbox"
+      ],
+      "upstream_access": "unknown",
+      "audit_observations": {
+        "commercial_inference": {
+          "status": "unreviewed",
+          "scope": "Selected weight/component only; not complete workflow clearance."
+        },
+        "output_terms": {
+          "status": "not_assessed",
+          "ownership_or_all_rights_cleared": false
+        },
+        "sources": [],
+        "open_questions": [
+          "Governing terms at installed revision and relevant required components",
+          "Attribution/NOTICE/redistribution duties",
+          "Reference voice and input rights, consent, training-provenance scope"
+        ],
+        "identified_components": [
+          "t3_hi.safetensors (Hindi T3 finetune, step 131000)",
+          "s3gen_v3.pt",
+          "ResembleAI/chatterbox at 5bb1f6ee58e50c3b8d408bc82a6d3740c2db6e18 (ve.pt, tokenizer, built-in voice)",
+          "chatterbox-tts 0.1.7 and resemble-perth 1.0.1 (MIT)"
+        ]
+      }
+    },
+    {
+      "id": "ResembleAI/chatterbox",
+      "license": "mit",
+      "commercial_use": false,
+      "review_status": "unreviewed",
+      "credit": "ResembleAI/chatterbox",
+      "source_url": "https://huggingface.co/ResembleAI/chatterbox",
+      "evidence_url": "https://huggingface.co/ResembleAI/chatterbox/blob/5bb1f6ee58e50c3b8d408bc82a6d3740c2db6e18/README.md",
+      "revision": "5bb1f6ee58e50c3b8d408bc82a6d3740c2db6e18",
+      "engines": [
+        "chatterbox-hi"
+      ],
+      "configured_at": "backend/engines/chatterbox_hi/main.py:39",
+      "notes": "Base Chatterbox repository: voice encoder, multilingual text tokenizer and built-in voice for the Hindi pack. Lingo fork. Licence identifier is upstream model-card metadata (MIT; card asks not to misuse the model), not verified permission for this distribution. Upstream is retired research (August 2026). Outputs carry the Perth watermark unless the Lingo setting turns it off.",
+      "runtime_revision": "5bb1f6ee58e50c3b8d408bc82a6d3740c2db6e18",
+      "runtime_pin_scope": "central",
+      "runtime_pin_source": "backend/services/hf_revisions.py",
+      "component_closure": "incomplete",
+      "commercial_inference": "unknown",
+      "commercial_outputs": "unknown",
+      "documents": [],
+      "artifacts": [],
+      "required_components": [],
+      "upstream_access": "unknown",
+      "audit_observations": {
+        "commercial_inference": {
+          "status": "unreviewed",
+          "scope": "Selected weight/component only; not complete workflow clearance."
+        },
+        "output_terms": {
+          "status": "not_assessed",
+          "ownership_or_all_rights_cleared": false
+        },
+        "sources": [],
+        "open_questions": [
+          "Governing terms at installed revision and relevant required components",
+          "Attribution/NOTICE/redistribution duties",
+          "Reference voice and input rights, consent, training-provenance scope"
+        ],
+        "identified_components": [
+          "ve.pt",
+          "grapheme_mtl_merged_expanded_v1.json",
+          "conds.pt"
+        ]
+      }
+    },
+    {
       "id": "OpenMOSS-Team/MOSS-TTS-v1.5",
       "license": "apache-2.0",
       "commercial_use": false,

@@ -21,6 +21,7 @@ import threading
 from pathlib import Path
 from typing import Iterable
 
+from core import lingo_policy
 from services import model_licenses
 
 logger = logging.getLogger(__name__)
@@ -52,6 +53,36 @@ class ModelLicenceNotAccepted(RuntimeError):
 
     def detail(self) -> dict:
         return {"code": ERROR_CODE, "message": str(self), "models": self.models}
+
+
+BLOCKED_ERROR_CODE = "model_licence_blocked"
+
+
+class ModelLicenceBlocked(ModelLicenceNotAccepted):
+    """Lingo commercial-only policy: the model cannot be accepted or used at all.
+
+    Subclasses ``ModelLicenceNotAccepted`` so every existing handler still turns
+    it into the typed 403 instead of a crash.
+    """
+
+    def __init__(self, models: list[dict], reason: str = "commercial_only"):
+        super().__init__(models, reason=reason)
+        names = ", ".join(m["repo_id"] for m in models)
+        self.args = (
+            f"{names} cannot be used: this build allows only models whose licence "
+            "permits commercial use."
+            if models
+            else "This engine has no licence record, so this build cannot verify "
+            "that it permits commercial use.",
+        )
+
+    def detail(self) -> dict:
+        return {
+            "code": BLOCKED_ERROR_CODE,
+            "message": str(self),
+            "models": self.models,
+            "reason": self.reason,
+        }
 
 
 def _registry() -> dict:
@@ -243,11 +274,15 @@ def _evaluate(repo_id: str) -> tuple[dict, object]:
     info = _disclosure(repo_id)
     category = info.get("license_category") or "unknown"
     required = category != "commercial"
+    blocked = required and lingo_policy.commercial_only()
     current_terms = terms(info, repo_id)
     current = fingerprint(info, repo_id)
     record = _record(repo_id)  # one read; an unreadable store never counts as absent
     last = record.get("last") if isinstance(record, dict) else None
-    if not required:
+    if blocked:
+        # Lingo: acceptance cannot open a non-commercial or unreviewed model.
+        state = "blocked"
+    elif not required:
         state = "not_required"
     elif record is _UNREADABLE:
         state = "not_accepted"
@@ -265,6 +300,7 @@ def _evaluate(repo_id: str) -> tuple[dict, object]:
         "category": category,
         "required": required,
         "accepted": state in ("accepted", "not_required"),
+        "blocked": blocked,
         "state": state,
         "fingerprint": current,
         "last_action": last if isinstance(last, dict) else None,
@@ -293,6 +329,8 @@ def details(repo_id: str) -> dict:
 def accept(repo_id: str, expected_fingerprint: str) -> dict:
     """Record acceptance of exactly the terms the user was shown."""
     result, (current_terms, _info, _record_) = _evaluate(repo_id)
+    if result["blocked"]:
+        raise ModelLicenceBlocked([_missing_entry(result)])
     if expected_fingerprint != result["fingerprint"]:
         raise ValueError("terms_changed")
     _write(repo_id, "accepted", result["fingerprint"], current_terms)
@@ -309,13 +347,21 @@ def revoke(repo_id: str) -> dict:
 
 def ensure_accepted(repo_ids: Iterable[str]) -> None:
     """Raise ``ModelLicenceNotAccepted`` listing every unaccepted gated model."""
-    missing = []
+    missing, blocked = [], []
     for repo_id in dict.fromkeys(r for r in repo_ids if r):
         state = status(repo_id)
-        if state["required"] and not state["accepted"]:
-            missing.append({k: state[k] for k in ("repo_id", "license", "category", "fingerprint")})
+        if state["blocked"]:
+            blocked.append(_missing_entry(state))
+        elif state["required"] and not state["accepted"]:
+            missing.append(_missing_entry(state))
+    if blocked:
+        raise ModelLicenceBlocked(blocked)
     if missing:
         raise ModelLicenceNotAccepted(missing)
+
+
+def _missing_entry(state: dict) -> dict:
+    return {k: state[k] for k in ("repo_id", "license", "category", "fingerprint")}
 
 
 def repos_for_engine(engine_id: str, identity: str | None = None) -> list[str]:
@@ -394,4 +440,26 @@ def ensure_engine_accepted(engine_id: str, identity: str | None = None) -> None:
     except Exception as exc:  # noqa: BLE001 — an unreadable registry must not open the gate
         logger.warning("model licence registry unreadable", exc_info=True)
         raise ModelLicenceNotAccepted([], reason="registry_unreadable") from exc
+    if not repos and lingo_policy.commercial_only():
+        # No licence record means no commercial clearance: fail closed.
+        raise ModelLicenceBlocked([], reason="no_licence_record")
     ensure_accepted(repos)
+
+
+def engine_blocked(engine_id: str, identity: str | None = None) -> bool:
+    """Whether the Lingo commercial-only policy refuses this engine.
+
+    Never raises: anything unreadable counts as blocked while the policy is on.
+    """
+    if not lingo_policy.commercial_only():
+        return False
+    try:
+        ensure_engine_accepted(engine_id, identity)
+    except ModelLicenceBlocked:
+        return True
+    except ModelLicenceNotAccepted:
+        return False  # not blocked; ordinary acceptance would still apply
+    except Exception:  # noqa: BLE001 — fail closed
+        logger.warning("engine policy check failed for %s", engine_id, exc_info=True)
+        return True
+    return False

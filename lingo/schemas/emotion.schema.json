@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lingo.local/schemas/emotion.schema.json",
+  "title": "Emotion track",
+  "type": "object",
+  "required": [
+    "format",
+    "taxonomy",
+    "segments"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "format": {
+      "const": "lingo.emotion/1"
+    },
+    "taxonomy": {
+      "type": "string",
+      "pattern": "^emotions\\.v\\d+$"
+    },
+    "segments": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "sentence",
+          "start",
+          "end",
+          "emotion",
+          "intensity",
+          "source"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "sentence": {
+            "type": "string",
+            "pattern": "^l\\d{2,}$"
+          },
+          "start": {
+            "type": "number",
+            "minimum": 0
+          },
+          "end": {
+            "type": "number",
+            "minimum": 0
+          },
+          "emotion": {
+            "type": "string",
+            "pattern": "^[a-z_]+$"
+          },
+          "intensity": {
+            "type": "integer",
+            "enum": [
+              1,
+              2,
+              3
+            ]
+          },
+          "source": {
+            "enum": [
+              "directed",
+              "tagger",
+              "annotator"
+            ]
+          },
+          "review": {
+            "enum": [
+              "pending",
+              "confirmed",
+              "changed"
+            ]
+          },
+          "was": {
+            "type": "object"
+          },
+          "reviewed_by": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

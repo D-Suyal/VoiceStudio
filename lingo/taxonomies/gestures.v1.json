@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "gestures": [
+    { "id": "beat",       "note": "Small rhythmic hand movement on stressed words" },
+    { "id": "pointing",   "note": "Points at board, self, student or object", "fields": ["target"] },
+    { "id": "counting",   "note": "Shows numbers with fingers",               "fields": ["count"] },
+    { "id": "iconic",     "note": "Shows a shape, size or action ('this big', 'goes up')" },
+    { "id": "metaphoric", "note": "Abstract idea ('on one hand... on the other')" },
+    { "id": "emblem",     "note": "Fixed sign: thumbs up, namaste, OK", "fields": ["sign"] },
+    { "id": "rest",       "note": "Hands at rest or idle" }
+  ],
+  "hands": ["left", "right", "both"],
+  "pointing_targets": ["board", "self", "viewer", "left", "right", "down"],
+  "emblem_signs": ["namaste", "thumbs_up", "ok", "wave", "stop"]
+}

@@ -1394,6 +1394,30 @@ def test_torch_index_matches_the_apps_own_pytorch_cuda_index():
     assert PYTORCH_CU128_INDEX_URL == cuda["url"] == _PYTORCH_INDEX
 
 
+def test_verify_retries_a_cold_import_once(monkeypatch):
+    """A first import of a fresh multi-GB venv can outrun the probe limit on a
+    cold disk cache; the warm second import decides. Two timeouts still fail."""
+    spec = si.get_spec("voxcpm2")
+    si.managed_checkout(spec).mkdir(parents=True)
+    outcomes = [subprocess.TimeoutExpired("python", 120),
+                SimpleNamespace(returncode=0, stderr=b"", stdout=b"")]
+
+    def fake_run(argv, **kwargs):
+        outcome = outcomes.pop(0)
+        if isinstance(outcome, Exception):
+            raise outcome
+        return outcome
+
+    _mock_subprocess_run(monkeypatch, fake_run)
+    job = si._new_job("voxcpm2")
+    si._step_verify(spec, job)
+    assert not outcomes and any("trying once more" in line for line in job["log"])
+
+    outcomes[:] = [subprocess.TimeoutExpired("python", 120)] * 2
+    with pytest.raises(si._StepError, match="Import probe failed to run"):
+        si._step_verify(spec, si._new_job("voxcpm2"))
+
+
 @pytest.mark.parametrize("engine_id", _ALL_SPEC_IDS)
 def test_verify_probe_runs_in_the_engines_venv_and_compiles(monkeypatch, engine_id):
     spec = si.get_spec(engine_id)
@@ -1424,10 +1448,10 @@ def test_verify_probe_runs_in_the_engines_venv_and_compiles(monkeypatch, engine_
 @pytest.mark.parametrize(
     ("family", "platform", "machine", "expected"),
     [
-        ("cuda", "linux", "x86_64", {"moss-tts-v15", "ming-tts", "dots-tts", "pockettts", "voxcpm2", "moss-tts-nano", "cosyvoice"}),
-        ("cuda", "win32", "AMD64", {"moss-tts-v15", "pockettts", "voxcpm2", "moss-tts-nano", "cosyvoice"}),
-        ("cpu", "win32", "AMD64", {"pockettts", "voxcpm2", "moss-tts-nano", "cosyvoice"}),
-        ("mps", "darwin", "arm64", {"dots-tts", "pockettts", "voxcpm2", "moss-tts-nano", "cosyvoice"}),
+        ("cuda", "linux", "x86_64", {"chatterbox-hi", "moss-tts-v15", "ming-tts", "dots-tts", "pockettts", "voxcpm2", "moss-tts-nano", "cosyvoice"}),
+        ("cuda", "win32", "AMD64", {"chatterbox-hi", "moss-tts-v15", "pockettts", "voxcpm2", "moss-tts-nano", "cosyvoice"}),
+        ("cpu", "win32", "AMD64", {"chatterbox-hi", "pockettts", "voxcpm2", "moss-tts-nano", "cosyvoice"}),
+        ("mps", "darwin", "arm64", {"chatterbox-hi", "dots-tts", "pockettts", "voxcpm2", "moss-tts-nano", "cosyvoice"}),
         # Intel Mac: PyTorch publishes no build PocketTTS, VoxCPM2,
         # MOSS-TTS-Nano or CosyVoice can use.
         ("cpu", "darwin", "x86_64", {"dots-tts"}),

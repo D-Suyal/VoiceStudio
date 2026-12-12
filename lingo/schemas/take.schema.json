@@ -1,0 +1,122 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lingo.local/schemas/take.schema.json",
+  "title": "Take index",
+  "type": "object",
+  "required": [
+    "id",
+    "session",
+    "speaker",
+    "script",
+    "lines",
+    "raw",
+    "status"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^tk_\\d{4,}$"
+    },
+    "session": {
+      "type": "string",
+      "pattern": "^ses_\\d{8}_spk\\d{3,}$"
+    },
+    "speaker": {
+      "type": "string",
+      "pattern": "^spk_\\d{3,}$"
+    },
+    "script": {
+      "type": "string",
+      "pattern": "^scr_\\d{4,}$"
+    },
+    "lines": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^l\\d{2,}$"
+      },
+      "minItems": 1
+    },
+    "attempt": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "raw": {
+      "type": "object",
+      "required": [
+        "audio"
+      ],
+      "properties": {
+        "audio": {
+          "type": "string"
+        },
+        "face_csv": {
+          "type": "string"
+        },
+        "face_video": {
+          "type": "string"
+        },
+        "cameras": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "checksums": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+      }
+    },
+    "sync": {
+      "type": "object",
+      "required": [
+        "method",
+        "reference",
+        "offsets_s",
+        "max_error_ms"
+      ],
+      "properties": {
+        "method": {
+          "type": "string"
+        },
+        "reference": {
+          "type": "string"
+        },
+        "offsets_s": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number"
+          }
+        },
+        "max_error_ms": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "duration_s": {
+      "type": "number",
+      "minimum": 0
+    },
+    "status": {
+      "enum": [
+        "recorded",
+        "processed",
+        "labelled",
+        "approved",
+        "rejected"
+      ]
+    },
+    "pipeline_version": {
+      "type": "string"
+    },
+    "notes": {
+      "type": "string"
+    }
+  }
+}

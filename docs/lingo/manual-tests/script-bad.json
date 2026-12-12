@@ -1,0 +1,22 @@
+{
+  "engine": "voxcpm2",
+  "script": {
+    "id": "scr_9003",
+    "kind": "generation",
+    "language": "hi-en",
+    "lines": [
+      {
+        "id": "l01",
+        "text": "नमस्ते",
+        "emotion": "furious",
+        "intensity": 2
+      },
+      {
+        "id": "l01",
+        "text": "फिर से",
+        "emotion": "neutral",
+        "intensity": 2
+      }
+    ]
+  }
+}

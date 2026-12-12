@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "intensity": { "1": "low", "2": "medium", "3": "high" },
+  "emotions": [
+    { "id": "neutral",     "label": "Neutral",     "note": "Plain delivery, no colour" },
+    { "id": "explaining",  "label": "Explaining",  "note": "Calm, clear, steady teaching voice" },
+    { "id": "encouraging", "label": "Encouraging", "note": "Warm, supportive: 'you can do this'" },
+    { "id": "excited",     "label": "Excited",     "note": "High energy: 'look at this!'" },
+    { "id": "serious",     "label": "Serious",     "note": "Emphatic, important point, warning" },
+    { "id": "questioning", "label": "Questioning", "note": "Curious, asking, inviting a reply" },
+    { "id": "praising",    "label": "Praising",    "note": "Happy, congratulating" },
+    { "id": "empathetic",  "label": "Empathetic",  "note": "Gentle, concerned: 'it's okay to get it wrong'" }
+  ]
+}

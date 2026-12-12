@@ -207,6 +207,7 @@ RUN --mount=type=cache,target=/root/.cache/uv,sharing=locked \
 # Copy application source
 COPY backend/ ./backend/
 COPY omnivoice/ ./omnivoice/
+COPY lingo/ ./lingo/
 COPY config/ ./config/
 # Alembic config so schema migrations run natively on existing volumes
 # (without it the backend fell back to the additive-column self-heal —

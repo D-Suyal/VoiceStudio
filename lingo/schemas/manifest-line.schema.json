@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lingo.local/schemas/manifest-line.schema.json",
+  "title": "One manifest line (tts/face/gesture/emotion_text)",
+  "type": "object",
+  "required": [
+    "split"
+  ],
+  "properties": {
+    "split": {
+      "enum": [
+        "train",
+        "val",
+        "test"
+      ]
+    },
+    "take": {
+      "type": "string",
+      "pattern": "^tk_\\d{4,}$"
+    },
+    "speaker": {
+      "type": "string",
+      "pattern": "^spk_\\d{3,}$"
+    },
+    "audio": {
+      "type": "string"
+    },
+    "text": {
+      "type": "string"
+    },
+    "emotion": {
+      "type": [
+        "string",
+        "object"
+      ]
+    },
+    "intensity": {
+      "type": "integer",
+      "enum": [
+        1,
+        2,
+        3
+      ]
+    },
+    "duration": {
+      "type": "number",
+      "minimum": 0
+    }
+  }
+}

@@ -171,6 +171,9 @@ def accept_model_licence(body: AcceptRequest) -> dict:
         raise HTTPException(status_code=400, detail={"code": "acceptance_required"})
     try:
         return model_acceptance.accept(body.repo_id, body.fingerprint)
+    except model_acceptance.ModelLicenceBlocked as exc:
+        # Lingo commercial-only policy: acceptance cannot open this model.
+        raise HTTPException(status_code=403, detail=exc.detail()) from exc
     except ValueError as exc:
         # The terms changed since the user saw them: show the new terms first.
         raise HTTPException(status_code=409, detail={"code": "terms_changed"}) from exc
