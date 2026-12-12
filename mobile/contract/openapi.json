@@ -20717,6 +20717,110 @@
     ]
    }
   },
+  "/lingo/eval/bakeoff/{run_id}/pack": {
+   "post": {
+    "description": "The listeners' blind rating pack: a folder that opens in any browser, offline.",
+    "operationId": "build_rating_pack_lingo_eval_bakeoff__run_id__pack_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "run_id",
+      "required": true,
+      "schema": {
+       "title": "Run Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Build Rating Pack",
+    "tags": [
+     "lingo"
+    ]
+   }
+  },
+  "/lingo/eval/bakeoff/{run_id}/ratings": {
+   "post": {
+    "description": "Keep one listener's returned ratings file and refresh the run's report.",
+    "operationId": "import_ratings_lingo_eval_bakeoff__run_id__ratings_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "run_id",
+      "required": true,
+      "schema": {
+       "title": "Run Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "replace",
+      "required": false,
+      "schema": {
+       "default": false,
+       "title": "Replace",
+       "type": "boolean"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "additionalProperties": true,
+        "title": "Results",
+        "type": "object"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Import Ratings",
+    "tags": [
+     "lingo"
+    ]
+   }
+  },
   "/lingo/eval/install": {
    "post": {
     "description": "Download Whisper large-v3, WeSpeaker and DNSMOS at their pinned versions.",

@@ -299,6 +299,8 @@ def summarize(run: Run) -> dict:
                 out[value] = {"engines": by_engine, "leader": leader(by_engine)}
         return out
 
+    from lingo.eval import rating_pack  # imports this module
+
     emotions = list(dict.fromkeys(line["emotion"] for line in data["script"]["lines"]))
     overall = {engine: aggregate([r for r in rows if r["engine"] == engine]) for engine in run.engines}
     return {
@@ -307,6 +309,7 @@ def summarize(run: Run) -> dict:
         "by_emotion": grouped("emotion", emotions),
         "by_kind": grouped("kind", list(data["tag_names"])),
         "takes": rows,
+        "listening": rating_pack.summarize(run),
     }
 
 
@@ -379,6 +382,8 @@ def report_markdown(summary: dict) -> str:
             out.append(f"| {names.get(value, value)} | " + " | ".join(cells) + f" | {best} |")
         out.append("")
 
+    out += _listening_markdown(summary)
+
     failed = [r for r in summary["takes"] if not r["generated"] or r.get("problems")]
     out += ["## Takes with a problem", ""]
     if not failed:
@@ -394,6 +399,70 @@ def report_markdown(summary: dict) -> str:
             out.append(f"| {_name(row['engine'])} | {row['line_id']} | {problem} | {heard} |")
         out.append("")
     return "\n".join(out)
+
+
+#: Pass marks from docs/lingo/requirements.md (QR-1, QR-2).
+PASS_NATURAL = 4.0
+PASS_VOICE = 4.0
+
+
+def _choice_cell(choice: dict) -> str:
+    if not choice.get("engine"):
+        return "–"
+    if choice.get("close"):
+        return f"{_name(choice['engine'])} (too close to call with {_name(choice['runner_up'])})"
+    return _name(choice["engine"])
+
+
+def recognised(heard: dict[str, int], intended: str) -> bool | None:
+    """QR-4: the intended feeling was named more often than any other one."""
+    if not heard:
+        return None
+    others = [count for emotion, count in heard.items() if emotion != intended]
+    return heard.get(intended, 0) > max(others, default=0)
+
+
+def _listening_markdown(summary: dict) -> list[str]:
+    listening = summary.get("listening")
+    out = ["## Listener ratings", ""]
+    if not listening:
+        return out + ["No listener ratings yet. Build the rating pack, send it to the listeners, and "
+                      "import their results files.", ""]
+    engines = summary["run"]["engines"]
+    stats = listening["overall"]["engines"]
+    out += [f"{len(listening['listeners'])} listeners ({len(listening['complete_listeners'])} finished every line). "
+            "Naturalness and voice match are from 1 to 5; the pass mark is 4.", "",
+            "| | " + " | ".join(_name(e) for e in engines) + " |", "|---|" + "---|" * len(engines)]
+    rows = [
+        ("Ratings", lambda s: str(s["ratings"])),
+        ("Naturalness (QR-1)", lambda s: _fmt(s["natural"], "", 2) + (" ✓" if (s["natural"] or 0) >= PASS_NATURAL else "")),
+        ("Sounds like the teacher (QR-2)", lambda s: _fmt(s["voice"], "", 2) + (" ✓" if (s["voice"] or 0) >= PASS_VOICE else "")),
+        ("Feeling heard as intended", lambda s: _fmt(s["emotion_heard_pct"], "%", 0)),
+    ]
+    for label, cell in rows:
+        out.append(f"| {label} | " + " | ".join(cell(stats[e]) for e in engines) + " |")
+    out += ["", f"**Most natural overall:** {_choice_cell(listening['overall']['choice'])}.", ""]
+
+    out += ["### By emotion: the engine to use", "",
+            "Naturalness, then whether listeners recognised the feeling (QR-4: named more often than any other).",
+            "",
+            "| | " + " | ".join(_name(e) for e in engines) + " | Use |", "|---|" + "---|" * (len(engines) + 1)]
+    for emotion, group in listening["by_emotion"].items():
+        cells = []
+        for engine in engines:
+            ok = recognised(listening["emotion_heard"][engine].get(emotion, {}), emotion)
+            mark = {True: "recognised", False: "not recognised", None: "–"}[ok]
+            cells.append(f"{_fmt(group['engines'][engine]['natural'], '', 2)} · {mark}")
+        out.append(f"| {emotion} | " + " | ".join(cells) + f" | {_choice_cell(group['choice'])} |")
+    names = line_set()["tag_names"]
+    out += ["", "### By kind of line", "", "Naturalness per engine.", "",
+            "| | " + " | ".join(_name(e) for e in engines) + " | Most natural |",
+            "|---|" + "---|" * (len(engines) + 1)]
+    for kind, group in listening["by_kind"].items():
+        cells = [_fmt(group["engines"][e]["natural"], "", 2) for e in engines]
+        out.append(f"| {names.get(kind, kind)} | " + " | ".join(cells) + f" | {_choice_cell(group['choice'])} |")
+    out.append("")
+    return out
 
 
 def write_report(run: Run) -> dict:

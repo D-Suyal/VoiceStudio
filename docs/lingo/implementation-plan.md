@@ -182,8 +182,12 @@ default after Lingo setup; the CI test suites pass.
    - **Built (2026-12-12):** generating and scoring (`lingo/eval/bakeoff.py`,
      `POST /lingo/eval/bakeoff`): one take per line and engine with the line's
      seed, each engine in its own folder, resumable, then the summary and
-     `report.md` per engine, emotion and kind of line. The listeners' rating
-     pack is next.
+     `report.md` per engine, emotion and kind of line.
+   - **Built (2026-12-12):** the listeners' rating pack
+     (`lingo/eval/rating_pack.py`, `rating_page.html`): a blind offline page,
+     shuffled per listener, progress kept in the browser, results imported
+     with `POST /lingo/eval/bakeoff/{run_id}/ratings` into the report's
+     listener section with the engine to use per emotion.
    - A 48-line Hinglish test set (6 per emotion), run through VoxCPM2, IndicF5
      and Chatterbox Hindi using the same consented voice. MOSS-TTS v1.5 joins
      only on a 24 GB or larger GPU: its 16 GB of bf16 weights don't fit the

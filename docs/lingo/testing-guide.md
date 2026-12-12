@@ -315,6 +315,42 @@ only the missing takes are generated and scored.
 **Listen:** open a few takes of each engine for the same line, and compare
 them with the report's problem list.
 
+## Step 10d: The listeners' rating pack (about 1 min, then the listening)
+
+Build the pack for a finished run (from step 10c):
+
+```powershell
+$p = curl.exe -s -X POST "$B/lingo/eval/bakeoff/$($r.run_id)/pack" | ConvertFrom-Json
+explorer $p.folder
+```
+
+**Pass:**
+- The folder has `index.html` and `audio\` with one WAV per take (random names)
+  plus `reference.wav`. No file name and nothing in `index.html` names an
+  engine; the key is `rating_key.json` in the run folder, outside the pack.
+- Open `index.html` in a browser, type listener number `1`, start:
+  - each line shows its sentence, the real clip and 3 recordings A, B, C;
+  - a recording's questions stay locked until it has played to the end;
+  - **Next line** works only when all 3 are answered;
+  - closing the browser and starting again with number `1` continues on the
+    same line, with the answers kept; number `2` gets a different order;
+  - **Save results** downloads `lingo-ratings-listener-1.json`.
+
+Import the file:
+
+```powershell
+curl.exe -s -X POST "$B/lingo/eval/bakeoff/$($r.run_id)/ratings" -H "Content-Type: application/json" --data-binary "@$HOME\Downloads\lingo-ratings-listener-1.json"
+```
+
+**Pass:** the answer gives the listener and how many ratings were kept, and
+the run's `report.md` gains a "Listener ratings" section: naturalness, voice
+match and feelings heard per engine, and the engine to use per emotion.
+Importing the same listener again is refused (HTTP 409) unless the URL ends
+with `?replace=true`; a file for another pack is refused (HTTP 422).
+
+Building the pack again replaces it, and ratings for the old pack no longer
+count, so build it once before sending it out.
+
 ## Step 11: The Chatterbox watermark setting
 
 ```powershell

@@ -7,7 +7,7 @@ import json
 import os
 from pathlib import Path
 
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, Body, HTTPException, Request
 from pydantic import BaseModel, Field
 
 from . import _jobs
@@ -188,3 +188,44 @@ async def bakeoff_summary(run_id: str):
     except bakeoff.UnknownRun as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
     return await asyncio.to_thread(bakeoff.summarize, run)
+
+
+def _run_or_404(run_id: str):
+    from lingo.eval import bakeoff
+
+    try:
+        return bakeoff.load(run_id)
+    except bakeoff.UnknownRun as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+
+@router.post("/bakeoff/{run_id}/pack")
+async def build_rating_pack(run_id: str):
+    """The listeners' blind rating pack: a folder that opens in any browser, offline."""
+    from lingo.eval import rating_pack
+
+    run = _run_or_404(run_id)
+    reference = (await asyncio.to_thread(_reference_clips, run.profile_id))[0]
+    try:
+        folder = await asyncio.to_thread(rating_pack.build, run, reference)
+    except ValueError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+    key = await asyncio.to_thread(rating_pack.load_key, run)
+    return {"run_id": run.run_id, "pack_id": key["pack_id"], "folder": str(folder),
+            "takes": len(key["takes"])}
+
+
+@router.post("/bakeoff/{run_id}/ratings")
+async def import_ratings(run_id: str, results: dict = Body(...), replace: bool = False):
+    """Keep one listener's returned ratings file and refresh the run's report."""
+    from lingo.eval import bakeoff, rating_pack
+
+    run = _run_or_404(run_id)
+    try:
+        imported = await asyncio.to_thread(rating_pack.import_results, run, results, replace=replace)
+    except rating_pack.InvalidResults as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except FileExistsError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+    await asyncio.to_thread(bakeoff.write_report, run)
+    return {**imported, "report": str(run.folder / "report.md")}

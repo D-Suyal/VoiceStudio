@@ -125,16 +125,31 @@ This reviewer can also be one of the listeners, but not the teacher.
 
 **How it works:**
 
-1. You give each listener a **listening pack**: one folder that opens in their
-   browser.
-2. For each line they see the text and can play the teacher's real clip. Then
-   they hear 3 takes, labelled A, B and C in random order, and answer for each
-   take:
-   - **How natural is it?** 1 (robotic) to 5 (a real person).
-   - **How much does it sound like the teacher?** 1 to 5.
-   - **Which emotion do you hear?** Pick one of 8.
-3. At the end they click **Save results**. This saves one small file, which
-   they send back to you.
+1. The development team gives you the **listening pack**: a folder called
+   `listening-pack` (about 70 MB). Zip it and share it with each listener
+   through a private company channel.
+2. Give each listener a **different listener number**: 1, 2, 3, 4, 5. Write
+   down who has which number; the results file holds only the number.
+3. The listener unzips the folder and opens `index.html` in Chrome, Edge or
+   Firefox. They type their number and click **Start or continue**.
+4. For each of the 48 lines they see the sentence and can play the teacher's
+   real clip. Then 3 recordings, A, B and C, each from a different engine in
+   a random order. The questions for a recording open once it has played to
+   the end:
+   - **How natural does it sound?** 1 (robotic) to 5 (a real person).
+   - **How much does it sound like the teacher?** 1 (not at all) to 5
+     (exactly).
+   - **Which feeling do you hear?** One of the 8 feelings, or "Can't tell".
+5. Answers are saved in the browser as they go. Closing it is fine: opening
+   `index.html` again on the same computer and typing the same number
+   continues where they stopped.
+6. At the end they click **Save results**, which saves
+   `lingo-ratings-listener-<number>.json`. They send that file back to you,
+   and you pass it to the development team.
+
+Each listener hears the lines and the recordings in their own order, so no
+engine benefits from always being first. Nothing in the pack says which engine
+made which recording.
 
 **Privacy:** the pack contains the teacher's synthetic voice. Share it only
 with the listeners, and ask them to delete it when they are done. The results

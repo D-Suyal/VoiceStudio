@@ -21,7 +21,7 @@ change.
 | Track | Status |
 |---|---|
 | 0. Foundation | 🟡 Built; the legal review (0.4) is not done |
-| 1. Text-to-speech | 🟡 Items 1–6 built; 1.7 listening test: generation and automatic scores built, rating pack next |
+| 1. Text-to-speech | 🟡 Items 1–6 built; 1.7 listening test built, waiting for the teacher's voice and the listeners |
 | 2. Audio to face | ⬜ |
 | 3. Expression and gestures | ⬜ |
 | 4. Data preparation | ⬜ |
@@ -53,7 +53,7 @@ change.
 | 1.6a | Chatterbox Hindi engine | ✅ | |
 | 1.6b | IndicF5 engine | ✅ | Tested on the GPU: about 2.3 s for a 4 s line, 3 GB of graphics memory ([indicf5.md](../engines/indicf5.md)) |
 | 1.6c | English words respelled in Hindi letters for IndicF5 | 🟡 | Built: 564-word list, spelling rules, flags for unreviewed words, review spreadsheet with import. **Waiting on a native speaker** to review the list ([hinglish-words.md](hinglish-words.md)) |
-| 1.7 | Listening test (bake-off) | 🔵 | **Done:** the 48 test lines, the reviewer's spreadsheets (`D:\Lingo\review\listening-test-v1\`), and generating and scoring every engine's takes with a report (`POST /lingo/eval/bakeoff`, [testing guide step 10c](testing-guide.md#step-10c-listening-test-bake-off-about-25-min-for-all-48-lines)). Practice run with the hindi-female voice: see "Practice run" below. **Next for the dev team:** the listeners' rating pack and the final report. **Waiting on you:** consent, clips, reviewer, 5 listeners ([listening-test.md](listening-test.md)) |
+| 1.7 | Listening test (bake-off) | 🔵 | **Done:** the 48 test lines, the reviewer's spreadsheets (`D:\Lingo\review\listening-test-v1\`), and generating and scoring every engine's takes with a report (`POST /lingo/eval/bakeoff`, [testing guide step 10c](testing-guide.md#step-10c-listening-test-bake-off-about-25-min-for-all-48-lines)). Practice run with the hindi-female voice: see "Practice run" below. Also built: the listeners' blind rating pack and the report's listener section (`POST /lingo/eval/bakeoff/<run>/pack` and `/ratings`, [step 10d](testing-guide.md#step-10d-the-listeners-rating-pack-about-1-min-then-the-listening)). A practice pack is ready: `%APPDATA%\OmniVoice\lingo\bakeoff\bo_20261212_183302\listening-pack\`. **Next for the dev team:** rerun with the teacher's voice once the clips arrive, then set the winners as defaults. **Waiting on you:** consent, clips, reviewer, 5 listeners ([listening-test.md](listening-test.md)) |
 
 ## Track 2: Audio to face (lip sync)
 
@@ -151,6 +151,10 @@ listeners.
 
 | Date | Decision | Why |
 |---|---|---|
+| 2026-12-12 | The rating pack is blind and shuffled per listener | Random file names and no engine names in the pack; each listener's own line and A/B/C order, so no engine always comes first |
+| 2026-12-12 | A recording's questions open only after it played to the end, and the intended feeling isn't shown | Ratings are based on hearing the whole take, and the feeling question tests whether it comes across |
+| 2026-12-12 | The engine for each emotion is the most natural one, then the one whose feeling was recognised, then the best voice match; a lead within the noise is marked "too close to call" | Naturalness is QR-1, the main bar. With 5 listeners a small lead can be chance (95 % rule) |
+| 2026-12-12 | The pack's audio is lossless 16-bit WAV (about 70 MB) | Compression must not affect what listeners judge |
 | 2026-12-12 | The listening test uses one take per line with the line's fixed seed | Every engine gets exactly the same input; lessons later use the best of 3 takes for every engine alike |
 | 2026-12-12 | A take whose transcript lost whole phrases is transcribed again with the language detected, then as English | The speech recogniser, told "Hindi", drops English sentences. Garbled words get no retry, so real mistakes still fail |
 | 2026-12-12 | Every engine process writes its output as UTF-8 | On Windows, IndicF5 failed on every line: its library prints the Hindi transcript, which the Windows code page can't hold. Fixed for all engines |

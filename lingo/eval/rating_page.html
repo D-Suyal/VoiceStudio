@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lingo listening test</title>
+<style>
+  :root {
+    --ink: #1d232b; --muted: #5b6573; --line: #d9dee5; --paper: #ffffff;
+    --wash: #f4f6f8; --accent: #2457c5; --accent-ink: #ffffff; --ok: #1f7a45;
+    --warn: #9a5b00; --radius: 10px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--wash); color: var(--ink);
+    font: 16px/1.5 system-ui, -apple-system, "Segoe UI", "Noto Sans", "Noto Sans Devanagari", sans-serif;
+  }
+  main { max-width: 860px; margin: 0 auto; padding: 24px 16px 64px; }
+  h1 { font-size: 1.5rem; margin: 0 0 4px; }
+  h2 { font-size: 1.1rem; margin: 0 0 12px; }
+  p { margin: 0 0 12px; }
+  .muted { color: var(--muted); }
+  .panel { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; margin-bottom: 16px; }
+  .line-text { font-size: 1.35rem; line-height: 1.6; margin: 4px 0 12px; }
+  .bar { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; margin: 8px 0 16px; }
+  .bar > span { display: block; height: 100%; background: var(--accent); }
+  button {
+    font: inherit; border-radius: 8px; border: 1px solid var(--line); background: var(--paper);
+    color: var(--ink); padding: 10px 18px; min-height: 44px; cursor: pointer;
+  }
+  button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+  .spread { justify-content: space-between; }
+  .take { border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; margin-bottom: 12px; background: var(--paper); }
+  .take h3 { margin: 0 0 8px; font-size: 1.05rem; }
+  .take.locked fieldset { opacity: .45; }
+  audio { width: 100%; margin: 4px 0 8px; }
+  fieldset { border: 0; padding: 0; margin: 10px 0 0; }
+  legend { font-weight: 600; margin-bottom: 6px; }
+  .scale { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .scale label {
+    display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px;
+    border: 1px solid var(--line); border-radius: 8px; cursor: pointer; user-select: none;
+  }
+  .scale input { position: absolute; opacity: 0; pointer-events: none; }
+  .scale input:checked + span { font-weight: 700; }
+  .scale label:has(input:checked) { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  .scale label:has(input:focus-visible) { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .ends { font-size: .85rem; color: var(--muted); }
+  select { font: inherit; min-height: 44px; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--line); max-width: 100%; }
+  input[type=number] { font: inherit; width: 6rem; min-height: 44px; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--line); }
+  .hint { font-size: .9rem; color: var(--warn); margin-top: 6px; }
+  .done { color: var(--ok); font-weight: 600; }
+  ul { margin: 0 0 12px 1.2rem; padding: 0; }
+  footer { font-size: .85rem; color: var(--muted); margin-top: 24px; }
+</style>
+</head>
+<body>
+<main id="app" aria-live="polite"></main>
+<script>
+const PACK = /*PACK_DATA*/null;
+
+// ── Storage: progress stays in this browser between sittings ────────────────
+const storeKey = (listener) => `lingo-rating-${PACK.pack_id}-listener-${listener}`;
+let state = null;
+
+function load(listener) {
+  try { return JSON.parse(localStorage.getItem(storeKey(listener))); } catch (_) { return null; }
+}
+function save() {
+  try { localStorage.setItem(storeKey(state.listener), JSON.stringify(state)); } catch (_) { /* private mode */ }
+}
+
+// ── A listener's own order: seeded, so a reload keeps it ────────────────────
+function rng(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6D2B79F5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function shuffled(list, random) {
+  const out = list.slice();
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
+}
+function newState(listener) {
+  const random = rng(PACK.seed * 1000003 + listener * 7919);
+  const order = shuffled(PACK.items.map((item) => item.id), random);
+  const takes = {};
+  for (const item of PACK.items) takes[item.id] = shuffled(item.takes, random);
+  return { listener, order, takes, answers: {}, played: {}, position: 0, started_at: new Date().toISOString() };
+}
+
+// ── Helpers ─────────────────────────────────────────────────────────────────
+const LETTERS = "ABCDEFGH";
+const itemById = Object.fromEntries(PACK.items.map((item) => [item.id, item]));
+const el = (tag, attrs = {}, ...children) => {
+  const node = document.createElement(tag);
+  for (const [key, value] of Object.entries(attrs)) {
+    if (key === "class") node.className = value;
+    else if (key.startsWith("on")) node.addEventListener(key.slice(2), value);
+    else if (value !== false && value != null) node.setAttribute(key, value === true ? "" : value);
+  }
+  for (const child of children.flat()) node.append(child instanceof Node ? child : document.createTextNode(child));
+  return node;
+};
+const app = document.getElementById("app");
+const answered = (take) => {
+  const a = state.answers[take];
+  return a && a.natural && a.voice && a.emotion;
+};
+const itemDone = (id) => state.takes[id].every(answered);
+const doneCount = () => state.order.filter(itemDone).length;
+
+// ── Screens ─────────────────────────────────────────────────────────────────
+function startScreen(message) {
+  const input = el("input", { type: "number", min: "1", max: "99", id: "listener", inputmode: "numeric" });
+  const go = () => {
+    const listener = parseInt(input.value, 10);
+    if (!(listener >= 1 && listener <= 99)) { input.focus(); return; }
+    state = load(listener) || newState(listener);
+    save();
+    state.position >= state.order.length ? endScreen() : itemScreen();
+  };
+  input.addEventListener("keydown", (event) => { if (event.key === "Enter") go(); });
+  app.replaceChildren(
+    el("h1", {}, "Lingo listening test"),
+    el("p", { class: "muted" }, `${PACK.items.length} lines · about an hour · you can stop and continue later`),
+    el("div", { class: "panel" },
+      el("h2", {}, "Before you start"),
+      el("ul", {},
+        el("li", {}, "Use headphones or good earphones, in a quiet room."),
+        el("li", {}, "Each line has several recordings of the same sentence. Listen to each one to the end; then its questions open."),
+        el("li", {}, "Rate how natural each one sounds, how much it sounds like the teacher, and which feeling you hear."),
+        el("li", {}, "There are no right answers. Go with your first impression."),
+        el("li", {}, "Your answers are saved in this browser. Close it any time and continue later on the same computer.")),
+      el("p", {}, "When you finish, click ", el("strong", {}, "Save results"), " and send the file to the person who gave you this test."),
+      el("label", { for: "listener" }, el("strong", {}, "Your listener number "), el("span", { class: "muted" }, "(you were given it with this test)")),
+      el("div", { class: "row" }, input, el("button", { class: "primary", onclick: go }, "Start or continue")),
+      message ? el("p", { class: "hint" }, message) : ""),
+    el("footer", {}, "This folder contains a teacher's voice. Please don't share it, and delete it when you are done."));
+  input.focus();
+}
+
+function scale(name, take, value, low, high, locked) {
+  const group = el("div", { class: "scale", role: "radiogroup" });
+  group.append(el("span", { class: "ends" }, low));
+  for (let n = 1; n <= 5; n++) {
+    const input = el("input", { type: "radio", name: `${name}-${take}`, value: String(n), checked: value === n, disabled: locked,
+      onchange: () => { state.answers[take] = { ...(state.answers[take] || {}), [name]: n }; save(); refreshNav(); } });
+    group.append(el("label", {}, input, el("span", {}, String(n))));
+  }
+  group.append(el("span", { class: "ends" }, high));
+  return group;
+}
+
+let navNext = null;
+function refreshNav() {
+  if (navNext) navNext.disabled = !itemDone(state.order[state.position]);
+}
+
+function takeCard(take, index) {
+  const locked = !state.played[take];
+  const answer = state.answers[take] || {};
+  const card = el("section", { class: "take" + (locked ? " locked" : ""), "aria-label": `Recording ${LETTERS[index]}` });
+  const audio = el("audio", { controls: true, preload: "none", src: `audio/${take}.wav` });
+  audio.addEventListener("ended", () => {
+    if (!state.played[take]) { state.played[take] = true; save(); itemScreen(false); }
+  });
+  const emotion = el("select", { id: `emotion-${take}`, disabled: locked,
+    onchange: (event) => { state.answers[take] = { ...(state.answers[take] || {}), emotion: event.target.value }; save(); refreshNav(); } },
+    el("option", { value: "", selected: !answer.emotion }, "Choose…"),
+    PACK.emotions.map((e) => el("option", { value: e.id, selected: answer.emotion === e.id }, `${e.label}: ${e.note}`)),
+    el("option", { value: "unsure", selected: answer.emotion === "unsure" }, "Can't tell"));
+  card.append(
+    el("h3", {}, `Recording ${LETTERS[index]}`),
+    audio,
+    locked ? el("p", { class: "hint" }, "Listen to the end to answer.") : "",
+    el("fieldset", { disabled: locked }, el("legend", {}, "How natural does it sound?"),
+      scale("natural", take, answer.natural, "1 robotic", "5 a real person", locked)),
+    el("fieldset", { disabled: locked }, el("legend", {}, "How much does it sound like the teacher?"),
+      scale("voice", take, answer.voice, "1 not at all", "5 exactly", locked)),
+    el("fieldset", { disabled: locked }, el("legend", {}, el("label", { for: `emotion-${take}` }, "Which feeling do you hear?")), emotion));
+  return card;
+}
+
+function itemScreen(toTop = true) {
+  const id = state.order[state.position];
+  const item = itemById[id];
+  const total = state.order.length;
+  const halfway = state.position === Math.floor(total / 2);
+  navNext = el("button", { class: "primary", onclick: () => { state.position += 1; save(); state.position >= total ? endScreen() : itemScreen(); } },
+    state.position + 1 === total ? "Finish" : "Next line");
+  const back = el("button", { disabled: state.position === 0, onclick: () => { state.position -= 1; save(); itemScreen(); } }, "Back");
+  app.replaceChildren(
+    el("div", { class: "row spread" },
+      el("span", { class: "muted" }, `Listener ${state.listener} · line ${state.position + 1} of ${total}`),
+      el("button", { onclick: download }, "Save results")),
+    el("div", { class: "bar", role: "progressbar", "aria-valuemin": "0", "aria-valuemax": String(total), "aria-valuenow": String(doneCount()) },
+      el("span", { style: `width:${(100 * doneCount() / total).toFixed(1)}%` })),
+    halfway ? el("p", { class: "hint" }, "Halfway. A good moment for a break: your answers are saved.") : "",
+    el("div", { class: "panel" },
+      el("p", { class: "muted" }, "The sentence"),
+      el("p", { class: "line-text", lang: "hi" }, item.text),
+      el("p", { class: "muted" }, "The teacher's real voice, for comparison"),
+      el("audio", { controls: true, preload: "none", src: PACK.reference })),
+    ...state.takes[id].map(takeCard),
+    el("div", { class: "row spread" }, back, navNext));
+  refreshNav();
+  if (toTop) window.scrollTo(0, 0);
+}
+
+function endScreen() {
+  const missing = state.order.length - doneCount();
+  app.replaceChildren(
+    el("h1", {}, missing ? "Almost done" : "Thank you!"),
+    el("div", { class: "panel" },
+      missing ? el("p", { class: "hint" }, `${missing} line${missing === 1 ? " is" : "s are"} not fully answered. You can go back, or save what you have.`)
+              : el("p", { class: "done" }, "Every line is answered."),
+      el("p", {}, "Click Save results and send the file to the person who gave you this test."),
+      el("div", { class: "row" },
+        el("button", { class: "primary", onclick: download }, "Save results"),
+        el("button", { onclick: () => { state.position = Math.max(0, state.order.length - 1); save(); itemScreen(); } }, "Back to the lines"))),
+    el("footer", {}, "Please delete this folder when you are done."));
+}
+
+function download() {
+  const ratings = [];
+  for (const id of state.order) {
+    for (const take of state.takes[id]) {
+      const a = state.answers[take];
+      if (a && a.natural && a.voice && a.emotion) ratings.push({ item: id, take, natural: a.natural, voice: a.voice, emotion: a.emotion });
+    }
+  }
+  const result = {
+    format: "lingo-ratings", version: 1, pack_id: PACK.pack_id, listener: state.listener,
+    started_at: state.started_at, saved_at: new Date().toISOString(),
+    complete: doneCount() === state.order.length, ratings,
+  };
+  const blob = new Blob([JSON.stringify(result, null, 2)], { type: "application/json" });
+  const link = el("a", { href: URL.createObjectURL(blob), download: `lingo-ratings-listener-${state.listener}.json` });
+  document.body.append(link);
+  link.click();
+  link.remove();
+}
+
+if (!PACK) app.textContent = "This page has no test data. Open the index.html of a listening pack.";
+else startScreen();
+</script>
+</body>
+</html>

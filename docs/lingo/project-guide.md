@@ -39,7 +39,7 @@ Tracked item by item, with what each one is waiting on, in
 ```
 Electron UI  ──HTTP──▶  FastAPI backend (backend/main.py)
                          ├─ /generate            upstream TTS route (+ our adapter and GPU hooks)
-                         ├─ /lingo/...           our 29 routes (admin-only)
+                         ├─ /lingo/...           our 34 routes (admin-only)
                          └─ engine registry ─▶ sidecar processes, one Python venv per engine
                                                 (VoxCPM2, Chatterbox-hi, MOSS-TTS …)
 lingo/ package  ◀── imported by the backend; the trainer runs as a child process
@@ -78,6 +78,7 @@ lingo/ package  ◀── imported by the backend; the trainer runs as a child p
 | Scripts → audio | `POST /lingo/scripts/validate`, `POST /lingo/scripts/run`, `GET .../outputs`, `GET .../lines/{id}/audio` ([tts.py](../../backend/api/routers/lingo/tts.py)) |
 | Emotion clips per voice | `GET/PUT/DELETE /lingo/voices/{voice}/emotion-refs/{emotion}` ([voices.py](../../backend/api/routers/lingo/voices.py)) |
 | Quality checkers | `GET /lingo/eval/status`, `POST /lingo/eval/install` ([eval.py](../../backend/api/routers/lingo/eval.py)) |
+| Listening test | `POST /lingo/eval/bakeoff` (generate and score), `GET /lingo/eval/bakeoff[/{run_id}]`, `POST /lingo/eval/bakeoff/{run_id}/pack` (listeners' rating pack), `POST /lingo/eval/bakeoff/{run_id}/ratings` (import a listener's results) ([eval.py](../../backend/api/routers/lingo/eval.py), [bakeoff.py](../../lingo/eval/bakeoff.py), [rating_pack.py](../../lingo/eval/rating_pack.py), [listening-test.md](listening-test.md)) |
 | English words for IndicF5 | `GET /lingo/hinglish-words`, `PUT/DELETE /lingo/hinglish-words/{word}` ([words.py](../../backend/api/routers/lingo/words.py), [hinglish-words.md](hinglish-words.md)) |
 | Training | `POST /lingo/train/{engine}/check`, `POST /lingo/train/{engine}`, `.../runs/{id}/resume`, `.../grpo` ([train.py:78-124](../../backend/api/routers/lingo/train.py#L78)) |
 | Adapters and listening | list, activate, deactivate, delete; start a blind test, play A/B audio, vote, verdict ([train.py:144-249](../../backend/api/routers/lingo/train.py#L144)) |
@@ -134,7 +135,7 @@ downloaded, selected or used.
    - **Electron notice:** shows only engines the policy allows
      ([engine-notice.tsx:112](../../electron/src/renderer/src/components/engine-notice.tsx#L112)).
    - **Quality-check models** (Whisper and WeSpeaker) go through the same gate
-     before they download ([scorers.py:87](../../lingo/eval/scorers.py#L87)).
+     before they download ([scorers.py:102](../../lingo/eval/scorers.py#L102)).
 
 > **Important limitation.** The gate trusts the licence *string* in the record.
 > All 77 records still say `"review_status": "unreviewed"` and
@@ -225,7 +226,7 @@ through the code, starting at `POST /lingo/train/voxcpm2` →
 | 4. Manifests | Train/validation split. Each line's text gets its emotion direction. 40% of lines get a same-emotion reference clip. Content-hashed | [dataset.py:274](../../lingo/train/dataset.py#L274) `write_manifests()` |
 | 5. Trainer | A child process in the **VoxCPM2 venv**: LoRA r 32 on the LM and DiT, base model frozen in bf16, batch 2 × 8 accumulation | [voxcpm_lora.py:48](../../lingo/train/voxcpm_lora.py#L48), sidecar [train.py:68](../../lingo/sidecars/train_voxcpm/train.py#L68) |
 | 6. Talk back | The trainer prints JSON events and asks the app to score audio through `Channel.request` | [common.py:31](../../lingo/sidecars/train_voxcpm/common.py#L31), [jobrun.py:142](../../lingo/train/jobrun.py#L142) `drive()` |
-| 7. Evaluate | The untrained model cloning the voice (baseline) and every checkpoint each read 32 held-out lines from [eval_set.v1.json](../../lingo/train/eval_set.v1.json). Scores: error rate, similarity, DNSMOS, prosody | [jobrun.py:77](../../lingo/train/jobrun.py#L77) `Bridge`, [scorers.py:171](../../lingo/eval/scorers.py#L171) `score()` |
+| 7. Evaluate | The untrained model cloning the voice (baseline) and every checkpoint each read 32 held-out lines from [eval_set.v1.json](../../lingo/train/eval_set.v1.json). Scores: error rate, similarity, DNSMOS, prosody | [jobrun.py:77](../../lingo/train/jobrun.py#L77) `Bridge`, [scorers.py:192](../../lingo/eval/scorers.py#L192) `score()` |
 | 8. Early stop | Stop after 2 checkpoints without improvement | [jobrun.py:28](../../lingo/train/jobrun.py#L28) `PATIENCE`, `keep_going()` :51 |
 | 9. Choose | Keep the best checkpoint that is **no worse than the baseline** within tolerances: error rate +0.02, fail rate +0.04, similarity −0.01, DNSMOS −0.15, prosody −0.05 | [gate.py:18](../../lingo/eval/gate.py#L18) `TOLERANCE`, [jobrun.py:58](../../lingo/train/jobrun.py#L58) `choose()` |
 | 10. Register | `<voice>/vNNN/` with the weights, a model card (base model and licence, data hash, scores) and before/after listening clips | [registry.py:102](../../lingo/train/registry.py#L102) |

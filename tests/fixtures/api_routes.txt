@@ -351,6 +351,8 @@ POST /glossary/{project_id}/auto-extract
 POST /lingo/adapters/{engine}/{voice_id}/{version}/listening
 POST /lingo/adapters/{engine}/{voice_id}/{version}/listening/{session_id}/votes
 POST /lingo/eval/bakeoff
+POST /lingo/eval/bakeoff/{run_id}/pack
+POST /lingo/eval/bakeoff/{run_id}/ratings
 POST /lingo/eval/install
 POST /lingo/tasks/cancel/{task_id}
 POST /lingo/train/{engine}
