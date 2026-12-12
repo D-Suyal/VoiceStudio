@@ -55,6 +55,28 @@ Read from [recording-kit/lines.md](recording-kit/lines.md). Each line lists an
 emotion and a strength (slightly, normal, strongly). Record set 1 first; you
 can train on it and add sets 2 and 3 later.
 
+**The recording sheet** keeps track of the files. From the repository folder:
+
+```powershell
+uv run --no-sync python -m lingo.train.recording_sheet D:\Lingo\datasets\teacher1
+```
+
+The first run creates the dataset's `audio` folder and copies the kit's
+`script.json` into it if they are missing. It writes `recording-sheet.csv`:
+one row per line with its set, emotion, strength, the sentence, the file name
+to save it as, a **Play** link once the file exists, and a status from the
+same checks training uses (not recorded, done, or re-record with the reason).
+Open it in Excel or LibreOffice.
+
+Run the command again after each session: the status and Play columns
+refresh, and it prints how many lines are usable and how many minutes that
+makes. The **Notes** column is kept. Two rules:
+
+- To change a line's wording, change it in `script.json`; the sheet shows,
+  but doesn't change, the text.
+- If you save the sheet from Excel, choose **CSV UTF-8**. Plain "CSV" loses
+  the Hindi text, and the next run then asks you to fix or delete the file.
+
 - **Act it.** The adapter learns exactly what it hears. Flat recordings teach
   flat delivery.
 - **One file per line**, named by its id: `audio/l001.wav`. WAV, mono,

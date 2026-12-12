@@ -92,7 +92,7 @@ change.
 
 | # | Item | Status | Notes |
 |---|---|---|---|
-| 6.1 | VoxCPM2 voice training (LoRA, GRPO, best of 3) | 🟡 | Built and tested on the GPU with a synthetic voice. **Waiting on real recordings**: at least set 1 of the [recording kit](recording-kit/lines.md) ([voice-training.md](voice-training.md)) |
+| 6.1 | VoxCPM2 voice training (LoRA, GRPO, best of 3) | 🟡 | Built and tested on the GPU with a synthetic voice. **Waiting on real recordings**: at least set 1 of the [recording kit](recording-kit/lines.md) ([voice-training.md](voice-training.md)). A recording sheet tracks every line's file and status: `D:\Lingo\datasets\teacher1\recording-sheet.csv` |
 | 6.2 | IndicF5 voice training | ⬜ | |
 | 6.3 | Emotion tagger | ⬜ | |
 | 6.4 | `lingo-face` | ⬜ | |
@@ -151,6 +151,7 @@ listeners.
 
 | Date | Decision | Why |
 |---|---|---|
+| 2026-12-12 | Recordings are tracked in a CSV sheet next to the audio folder, refreshed by a command | Excel can't hold audio, but it can link to each file and show whether it passes the training checks; the files stay named by line id, which training needs |
 | 2026-12-12 | The rating pack is blind and shuffled per listener | Random file names and no engine names in the pack; each listener's own line and A/B/C order, so no engine always comes first |
 | 2026-12-12 | A recording's questions open only after it played to the end, and the intended feeling isn't shown | Ratings are based on hearing the whole take, and the feeling question tests whether it comes across |
 | 2026-12-12 | The engine for each emotion is the most natural one, then the one whose feeling was recognised, then the best voice match; a lead within the noise is marked "too close to call" | Naturalness is QR-1, the main bar. With 5 listeners a small lead can be chance (95 % rule) |

@@ -42,6 +42,8 @@ RECOMMENDED_MINUTES = 10.0
 CLIP_LEVEL = 0.999
 #: Below this RMS (dBFS) a recording is treated as silent.
 SILENCE_DBFS = -50.0
+#: More clipped samples than this ask for a re-record.
+MAX_CLIPPED_SAMPLES = 10
 
 Normalize = Callable[[str, str], str]
 
@@ -128,33 +130,50 @@ def _check_speaker(folder: Path, report: Report) -> None:
         report.errors.append(f"The signed consent form {consent['file']!r} is not in the dataset folder.")
 
 
-def _check_recording(line: script_mod.Line, path: Path, report: Report) -> None:
+def recording_status(path: Path) -> dict:
+    """One recording against the training rules: ``state`` is one of
+
+    * ``ok``: used for training (``clipped`` may still ask for a re-record);
+    * ``unreadable``, ``low_rate``, ``silent``: an error that blocks training;
+    * ``length``: outside 1–20 s, so the line is skipped.
+
+    ``message`` says what is wrong, without the line id.
+    """
     import numpy as np
     import soundfile as sf
 
     try:
         audio, rate = sf.read(path, dtype="float32", always_2d=True)
     except Exception as exc:  # noqa: BLE001 — any decode failure is the file's fault
-        report.errors.append(f"{line.id}: audio/{path.name} can't be read ({exc}).")
-        return
+        return {"state": "unreadable", "message": f"audio/{path.name} can't be read ({exc})."}
     seconds = len(audio) / rate if rate else 0.0
+    status = {"seconds": seconds, "rate": rate, "clipped": 0}
     if rate < MIN_SAMPLE_RATE:
-        report.errors.append(f"{line.id}: sample rate {rate} Hz is below {MIN_SAMPLE_RATE} Hz.")
-        return
+        return {**status, "state": "low_rate", "message": f"sample rate {rate} Hz is below {MIN_SAMPLE_RATE} Hz."}
     if not MIN_LINE_S <= seconds <= MAX_LINE_S:
-        report.warnings.append(
-            f"{line.id}: {seconds:.1f} s is outside {MIN_LINE_S:g}-{MAX_LINE_S:g} s; the line is skipped."
-        )
-        return
+        return {**status, "state": "length",
+                "message": f"{seconds:.1f} s is outside {MIN_LINE_S:g}-{MAX_LINE_S:g} s; the line is skipped."}
     mono = audio.mean(axis=1)
     rms = float(np.sqrt(np.mean(mono**2))) if len(mono) else 0.0
     if rms <= 0 or 20 * np.log10(rms) < SILENCE_DBFS:
-        report.errors.append(f"{line.id}: the recording is silent or nearly silent.")
-        return
+        return {**status, "state": "silent", "message": "the recording is silent or nearly silent."}
     clipped = int(np.count_nonzero(np.abs(audio) >= CLIP_LEVEL))
-    if clipped > 10:
-        report.warnings.append(f"{line.id}: {clipped} clipped samples; re-record it quieter if you can.")
-    report.usable.append(Recording(line, path, seconds))
+    status["clipped"] = clipped
+    message = f"{clipped} clipped samples; re-record it quieter if you can." if clipped > MAX_CLIPPED_SAMPLES else ""
+    return {**status, "state": "ok", "message": message}
+
+
+def _check_recording(line: script_mod.Line, path: Path, report: Report) -> None:
+    status = recording_status(path)
+    if status["state"] == "length":
+        report.warnings.append(f"{line.id}: {status['message']}")
+        return
+    if status["state"] != "ok":
+        report.errors.append(f"{line.id}: {status['message']}")
+        return
+    if status["message"]:
+        report.warnings.append(f"{line.id}: {status['message']}")
+    report.usable.append(Recording(line, path, status["seconds"]))
 
 
 def check(folder: Path) -> Report:
