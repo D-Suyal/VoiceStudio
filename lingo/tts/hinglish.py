@@ -103,8 +103,16 @@ def listing() -> list[dict]:
     return sorted(out.values(), key=lambda item: item["word"])
 
 
-def spell(word: str, custom: dict[str, tuple[str, bool]] | None = None) -> dict:
-    """How one Latin-script word is written for the engine, and where that came from."""
+def spell(word: str, custom: dict[str, tuple[str, bool]] | None = None, *,
+          before_english: bool = False) -> dict:
+    """How one Latin-script word is written for the engine, and where that came from.
+
+    ``before_english`` says the next word is English too. A capital "A" then
+    starts an English phrase ("A function is ...") and is the article, not the
+    letter of "option A".
+    """
+    if word == "A" and before_english:
+        word = "a"
     k = key(word)
     custom = _custom() if custom is None else custom
     if k in custom:
@@ -132,11 +140,20 @@ def convert(text: str) -> tuple[str, list[dict]]:
     found: list[dict] = []
 
     def one(match: re.Match) -> str:
-        entry = spell(match.group(0), custom)
+        entry = spell_at(match, custom)
         found.append(entry)
         return entry["spelling"]
 
     return LATIN_WORD.sub(one, text), found
+
+
+_NEXT_IS_ENGLISH = re.compile(r"\s+[A-Za-z]")
+
+
+def spell_at(match: re.Match, custom: dict[str, tuple[str, bool]] | None = None) -> dict:
+    """:func:`spell` for one match of :data:`LATIN_WORD`, using the word after it."""
+    return spell(match.group(0), custom,
+                 before_english=bool(_NEXT_IS_ENGLISH.match(match.string, match.end())))
 
 
 def unreviewed(text: str) -> list[dict]:

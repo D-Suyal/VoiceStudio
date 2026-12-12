@@ -1,0 +1,88 @@
+{
+  "version": 1,
+  "note": "Listening-test (bake-off) lines: 6 per emotion, one of each content tag per emotion. Every engine uses the same seed per line. First-person teacher lines avoid gendered verbs, because the teacher is not chosen yet. See docs/lingo/listening-test.md.",
+  "engines": ["voxcpm2", "indicf5", "chatterbox-hi"],
+  "tag_names": {
+    "light_mix": "Mostly Hindi with one or two English words",
+    "heavy_mix": "Many English technical words",
+    "numbers": "Numbers, money, dates, times or percentages",
+    "english_clause": "A whole English phrase or sentence, then Hindi",
+    "long": "A long sentence (25 words or more)",
+    "short": "A very short line"
+  },
+  "script": {
+    "id": "scr_7001",
+    "kind": "generation",
+    "title": "Listening test v1: 48 Hinglish teaching lines",
+    "language": "hi-en",
+    "numbers": "hi",
+    "coverage_tags": ["light_mix", "heavy_mix", "numbers", "english_clause", "long", "short"],
+    "lines": [
+      {"id": "l01", "emotion": "neutral", "intensity": 2, "seed": 1001, "text": "आज हम सीखेंगे कि computer किसी भी काम को छोटे-छोटे हिस्सों में कैसे करता है।"},
+      {"id": "l02", "emotion": "neutral", "intensity": 2, "seed": 1002, "text": "इस function में हम list को sort करके उसका पहला element return करेंगे।"},
+      {"id": "l03", "emotion": "neutral", "intensity": 2, "seed": 1003, "text": "यह course 12 हफ़्तों का है, और हर class 4:30 बजे शुरू होगी।"},
+      {"id": "l04", "emotion": "neutral", "intensity": 1, "seed": 1004, "text": "Today's topic is conditions, यानी program अपने आप फ़ैसला कैसे लेता है।"},
+      {"id": "l05", "emotion": "neutral", "intensity": 2, "seed": 1005, "text": "पिछले हफ़्ते हमने variables और data types के बारे में पढ़ा था, और आज हम उसी से आगे बढ़कर देखेंगे कि इन values को आपस में compare कैसे करते हैं।"},
+      {"id": "l06", "emotion": "neutral", "intensity": 2, "seed": 1006, "text": "चलिए, शुरू करते हैं।"},
+
+      {"id": "l07", "emotion": "explaining", "intensity": 2, "seed": 1007, "text": "सोचो कि तुम्हारे पास एक पेटी है जिस पर उसका नाम लिखा है, बस यही variable है।"},
+      {"id": "l08", "emotion": "explaining", "intensity": 2, "seed": 1008, "text": "जब loop चलता है, तो हर iteration में counter की value एक से बढ़ जाती है।"},
+      {"id": "l09", "emotion": "explaining", "intensity": 2, "seed": 1009, "text": "अगर एक pizza के 8 टुकड़े हों और तुम 3 खा लो, तो 5 टुकड़े बचेंगे।"},
+      {"id": "l10", "emotion": "explaining", "intensity": 1, "seed": 1010, "text": "A function is like a recipe, एक बार लिख दो, फिर जितनी बार चाहो use करो।"},
+      {"id": "l11", "emotion": "explaining", "intensity": 2, "seed": 1011, "text": "देखो, computer हमारी तरह सोच नहीं सकता, इसलिए हमें उसे हर बात साफ़-साफ़ बतानी पड़ती है, कि पहले क्या करना है, फिर क्या करना है, और आख़िर में क्या दिखाना है।"},
+      {"id": "l12", "emotion": "explaining", "intensity": 3, "seed": 1012, "text": "इसे ऐसे समझो।"},
+
+      {"id": "l13", "emotion": "encouraging", "intensity": 2, "seed": 1013, "text": "घबराओ मत, पहली बार में किसी का भी code perfect नहीं होता।"},
+      {"id": "l14", "emotion": "encouraging", "intensity": 2, "seed": 1014, "text": "बस यह एक bug fix कर दो, फिर तुम्हारा पूरा program smoothly run करेगा।"},
+      {"id": "l15", "emotion": "encouraging", "intensity": 2, "seed": 1015, "text": "तुम 7 में से 5 questions पहले ही सही कर चुके हो, बस 2 और बाकी हैं।"},
+      {"id": "l16", "emotion": "encouraging", "intensity": 1, "seed": 1016, "text": "You are almost there, बस थोड़ा सा और ध्यान दो।"},
+      {"id": "l17", "emotion": "encouraging", "intensity": 2, "seed": 1017, "text": "मुझे पता है कि ये topic शुरू में थोड़ा मुश्किल लगता है, लेकिन अगर तुम रोज़ सिर्फ़ बीस मिनट practice करोगे, तो एक हफ़्ते में ही सब आसान लगने लगेगा।"},
+      {"id": "l18", "emotion": "encouraging", "intensity": 3, "seed": 1018, "text": "तुम कर सकते हो!"},
+
+      {"id": "l19", "emotion": "excited", "intensity": 2, "seed": 1019, "text": "अरे वाह, देखो तो, हमारा पहला game तैयार हो गया!"},
+      {"id": "l20", "emotion": "excited", "intensity": 2, "seed": 1020, "text": "Button click करते ही screen पर animation चल पड़ा, और score भी update हो गया!"},
+      {"id": "l21", "emotion": "excited", "intensity": 2, "seed": 1021, "text": "सिर्फ़ 10 lines के code से CPU ने 1,000 numbers एक second में जोड़ दिए!"},
+      {"id": "l22", "emotion": "excited", "intensity": 1, "seed": 1022, "text": "This is so cool, अब हमारा AI robot अपने आप रास्ता ढूंढ लेगा!"},
+      {"id": "l23", "emotion": "excited", "intensity": 2, "seed": 1023, "text": "आज के बाद तुम सिर्फ़ code पढ़ोगे नहीं, बल्कि अपनी ख़ुद की website बनाओगे, उसे अपने दोस्तों को दिखाओगे, और वो भी इसी हफ़्ते के अंदर!"},
+      {"id": "l24", "emotion": "excited", "intensity": 3, "seed": 1024, "text": "चल गया, चल गया!"},
+
+      {"id": "l25", "emotion": "serious", "intensity": 2, "seed": 1025, "text": "याद रखना, अपना password कभी किसी के साथ share मत करना।"},
+      {"id": "l26", "emotion": "serious", "intensity": 2, "seed": 1026, "text": "अगर indentation गलत हुई, तो Python तुरंत error देगा और program वहीं रुक जाएगा।"},
+      {"id": "l27", "emotion": "serious", "intensity": 2, "seed": 1027, "text": "Assignment जमा करने की आख़िरी तारीख़ 15/08/2026 है, उसके बाद कोई extension नहीं मिलेगा।"},
+      {"id": "l28", "emotion": "serious", "intensity": 1, "seed": 1028, "text": "Never delete a file without a backup, ये बात हमेशा याद रखना।"},
+      {"id": "l29", "emotion": "serious", "intensity": 2, "seed": 1029, "text": "Exam में नकल करते पकड़े गए तो पूरा paper cancel हो जाएगा, इसलिए जो भी लिखो, अपनी समझ से लिखो, चाहे answer पूरा हो या अधूरा।"},
+      {"id": "l30", "emotion": "serious", "intensity": 3, "seed": 1030, "text": "इसे ध्यान से note करो।"},
+
+      {"id": "l31", "emotion": "questioning", "intensity": 2, "seed": 1031, "text": "अच्छा बताओ, अगर बारिश हो रही हो तो छाता लेना है, ये बात program में कैसे लिखेंगे?"},
+      {"id": "l32", "emotion": "questioning", "intensity": 2, "seed": 1032, "text": "अगर इस loop में break statement न हो, तो output क्या आएगा?"},
+      {"id": "l33", "emotion": "questioning", "intensity": 2, "seed": 1033, "text": "अगर एक pen ₹12.50 का है, तो 4 pens कितने के होंगे?"},
+      {"id": "l34", "emotion": "questioning", "intensity": 1, "seed": 1034, "text": "What do you think, यह condition true होगी या false?"},
+      {"id": "l35", "emotion": "questioning", "intensity": 2, "seed": 1035, "text": "मान लो हमारे पास पूरी class के marks की एक list है, तो तुम सबसे ज़्यादा marks वाले student को कैसे ढूंढोगे, बिना हर एक को हाथ से देखे?"},
+      {"id": "l36", "emotion": "questioning", "intensity": 3, "seed": 1036, "text": "समझ आया?"},
+
+      {"id": "l37", "emotion": "praising", "intensity": 2, "seed": 1037, "text": "बहुत बढ़िया, तुमने बिल्कुल सही जगह पर bug पकड़ा।"},
+      {"id": "l38", "emotion": "praising", "intensity": 2, "seed": 1038, "text": "Great job, तुम्हारा logic clean है और code भी बहुत readable है।"},
+      {"id": "l39", "emotion": "praising", "intensity": 2, "seed": 1039, "text": "Quiz में 20 में से 19, यानी 95% marks, शाबाश!"},
+      {"id": "l40", "emotion": "praising", "intensity": 1, "seed": 1040, "text": "That was a brilliant answer, आज तुमने सबको पीछे छोड़ दिया।"},
+      {"id": "l41", "emotion": "praising", "intensity": 2, "seed": 1041, "text": "तुमने न सिर्फ़ सवाल सही हल किया, बल्कि उसे इतने आसान तरीके से समझाया कि बाकी सबको भी तुरंत समझ आ गया, यही एक अच्छे programmer की पहचान है।"},
+      {"id": "l42", "emotion": "praising", "intensity": 3, "seed": 1042, "text": "वाह, क्या बात है!"},
+
+      {"id": "l43", "emotion": "empathetic", "intensity": 2, "seed": 1043, "text": "अगर आज ये concept समझ नहीं आया, तो परेशान मत हो, कल हम इसे फिर से देखेंगे।"},
+      {"id": "l44", "emotion": "empathetic", "intensity": 2, "seed": 1044, "text": "मुझे पता है error message देखकर डर लगता है, पर हर programmer को रोज़ errors मिलते हैं।"},
+      {"id": "l45", "emotion": "empathetic", "intensity": 2, "seed": 1045, "text": "पिछले test में 40% आए तो क्या हुआ, अगले 2 tests में हम मिलकर सुधार करेंगे।"},
+      {"id": "l46", "emotion": "empathetic", "intensity": 1, "seed": 1046, "text": "It's okay to feel stuck, सबके साथ ऐसा होता है।"},
+      {"id": "l47", "emotion": "empathetic", "intensity": 2, "seed": 1047, "text": "अगर घर पर practice के लिए computer नहीं है, तो चिंता मत करो, हम हर शनिवार school के lab में एक extra class रखेंगे, जहाँ तुम आराम से सीख सकते हो।"},
+      {"id": "l48", "emotion": "empathetic", "intensity": 3, "seed": 1048, "text": "धीरे-धीरे, कोई जल्दी नहीं है।"}
+    ]
+  },
+  "tags": {
+    "l01": ["light_mix"], "l02": ["heavy_mix"], "l03": ["numbers"], "l04": ["english_clause"], "l05": ["long"], "l06": ["short"],
+    "l07": ["light_mix"], "l08": ["heavy_mix"], "l09": ["numbers"], "l10": ["english_clause"], "l11": ["long"], "l12": ["short"],
+    "l13": ["light_mix"], "l14": ["heavy_mix"], "l15": ["numbers"], "l16": ["english_clause"], "l17": ["long"], "l18": ["short"],
+    "l19": ["light_mix"], "l20": ["heavy_mix"], "l21": ["numbers"], "l22": ["english_clause"], "l23": ["long"], "l24": ["short"],
+    "l25": ["light_mix"], "l26": ["heavy_mix"], "l27": ["numbers"], "l28": ["english_clause"], "l29": ["long"], "l30": ["short"],
+    "l31": ["light_mix"], "l32": ["heavy_mix"], "l33": ["numbers"], "l34": ["english_clause"], "l35": ["long"], "l36": ["short"],
+    "l37": ["light_mix"], "l38": ["heavy_mix"], "l39": ["numbers"], "l40": ["english_clause"], "l41": ["long"], "l42": ["short"],
+    "l43": ["light_mix"], "l44": ["heavy_mix"], "l45": ["numbers"], "l46": ["english_clause"], "l47": ["long"], "l48": ["short"]
+  }
+}

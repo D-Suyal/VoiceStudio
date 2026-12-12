@@ -52,8 +52,8 @@ change.
 | 1.5 | MOSS-TTS emotion and seed | 🟡 | Covered by automated tests only. MOSS doesn't fit this PC's 16 GB graphics card |
 | 1.6a | Chatterbox Hindi engine | ✅ | |
 | 1.6b | IndicF5 engine | ✅ | Tested on the GPU: about 2.3 s for a 4 s line, 3 GB of graphics memory ([indicf5.md](../engines/indicf5.md)) |
-| 1.6c | English words respelled in Hindi letters for IndicF5 | 🟡 | Built: 534-word list, spelling rules, flags for unreviewed words. **Waiting on a native speaker** to review the list ([hinglish-words.md](hinglish-words.md)) |
-| 1.7 | Listening test (bake-off) | 🔵 | **Next for the dev team:** 48 test lines, reviewer spreadsheets, scoring, rating pack, report. **Waiting on you:** consent, clips, reviewer, 5 listeners ([listening-test.md](listening-test.md)) |
+| 1.6c | English words respelled in Hindi letters for IndicF5 | 🟡 | Built: 564-word list, spelling rules, flags for unreviewed words, review spreadsheet with import. **Waiting on a native speaker** to review the list ([hinglish-words.md](hinglish-words.md)) |
+| 1.7 | Listening test (bake-off) | 🔵 | **Done:** the 48 test lines (`lingo/eval/bakeoff_set.v1.json`) and the reviewer's spreadsheets (`D:\Lingo\review\listening-test-v1\`). **Next for the dev team:** generating and scoring the takes, rating pack, report. **Waiting on you:** consent, clips, reviewer, 5 listeners ([listening-test.md](listening-test.md)) |
 
 ## Track 2: Audio to face (lip sync)
 
@@ -116,7 +116,7 @@ change.
 | A lawyer to review the licence records and the consent form | 0.4, and every real recording | [project-guide.md § 9](project-guide.md#9-open-items-before-commercial-launch) |
 | A teacher and their signed consent | 1.3, 1.7, 6.1 | [listening-test.md § 1](listening-test.md#1-teacher-and-consent) |
 | 8 emotion clips from the teacher | 1.3, 1.7 | [emotion-clips.md](emotion-clips.md) |
-| A native speaker to review the number readings, test lines and English words | 1.1, 1.6c, 1.7 | [listening-test.md § 3](listening-test.md#3-language-review-one-native-hindi-speaker) |
+| A native speaker to review the number readings, test lines and English words: send them the 2 files in `D:\Lingo\review\listening-test-v1\` | 1.1, 1.6c, 1.7 | [listening-test.md § 3](listening-test.md#3-language-review-one-native-hindi-speaker) |
 | 5 listeners | 1.7 | [listening-test.md § 4](listening-test.md#4-listeners) |
 | Recordings for voice training (set 1: about 15 minutes) | 6.1 | [voice-training.md](voice-training.md) |
 | A computer with a 24 GB or larger graphics card (optional) | MOSS-TTS in 1.7 | |
@@ -127,6 +127,8 @@ change.
 
 | Date | Decision | Why |
 |---|---|---|
+| 2026-12-12 | The teacher's own lines in the test avoid gendered verbs ("सकता/सकती") | The teacher isn't chosen yet; lines are made gender-specific once they are |
+| 2026-12-12 | A capital "A" before an English word is read as the article | "A function is …" was read as the letter "ए"; "option A" still reads as a letter |
 | 2026-12-12 | MOSS-TTS is left out of the listening test | It needs more graphics memory than this PC's card has, and nothing shows it handles Hindi well. Its code stays in case it's needed later |
 | 2026-12-12 | The listening test has 48 lines, 6 per emotion, and 5 listeners | Every emotion gets the same number of lines |
 | 2026-12-12 | Listeners use an offline rating page in their browser | Works on any laptop, with no installation and no internet |
@@ -136,8 +138,7 @@ change.
 
 ---
 
-## Code changes not yet committed
+## Commits
 
-The IndicF5 engine, the English-words handling, and the listening-test,
-project-guide and status docs are in the working tree but not committed yet.
-Everything before them is in commit `14ecaa46f`.
+Everything above is committed on `lingo/p0-foundation` (not pushed). Nothing
+is waiting to be committed.

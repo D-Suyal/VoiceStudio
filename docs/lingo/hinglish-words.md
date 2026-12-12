@@ -16,8 +16,8 @@ The first match wins:
 | Order | Source | Reviewed? |
 |---|---|---|
 | 1 | **custom**: a spelling corrected or confirmed in the app (stored in `lingo.db`) | As saved; a correction counts as reviewed |
-| 2 | **list**: the bundled word list `lingo/tts/hinglish_words.v1.json` (about 530 words from the recording kit, the evaluation set and the manual tests) | Only the words in its `reviewed` list |
-| 3 | **letters**: abbreviations and single letters, read letter by letter (OTP → ओटीपी, x → एक्स) | Yes |
+| 2 | **list**: the bundled word list `lingo/tts/hinglish_words.v1.json` (564 words from the recording kit, the evaluation set, the listening-test lines and the manual tests) | Only the words in its `reviewed` list |
+| 3 | **letters**: abbreviations and single letters, read letter by letter (OTP → ओटीपी, x → एक्स). A capital "A" followed by an English word is the article instead ("A function is …"), while "option A" stays a letter | Yes |
 | 4 | **rules**: English spelling rules, for any other word | No. Only an approximation |
 
 Every line's `meta.json` lists the words that were replaced (`english_words`)
@@ -35,7 +35,25 @@ that would be used and its source.
 
 ## Reviewing and correcting spellings
 
-A native speaker reads the list once and confirms or corrects each word.
+A native speaker reads the list once and confirms or corrects each word. The
+easiest way is a spreadsheet, opened in Excel or LibreOffice:
+
+```powershell
+uv run --no-sync python -m lingo.eval.review_sheets export D:\Lingo\review\words-all --all-words
+```
+
+`words.csv` has one row per word with its current spelling. The reviewer writes
+**OK** next to a correct spelling, or the right spelling in "Correct spelling".
+Store the returned file as reviewed custom spellings with:
+
+```powershell
+uv run --no-sync python -m lingo.eval.review_sheets import-words D:\Lingo\review\words-all\words.csv
+```
+
+Rows left blank are not changed. A bad row (for example a spelling with English
+letters) is reported with its row number, and the other rows are still saved.
+
+The same can be done one word at a time through the API:
 
 | Task | Request |
 |---|---|

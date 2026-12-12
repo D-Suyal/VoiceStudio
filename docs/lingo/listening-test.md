@@ -87,15 +87,19 @@ that open in Excel or LibreOffice:
 
 Mark each line OK, or write a better version.
 
-**b. Hindi spellings of English words** (about 1 hour for the words in the test
-lines). The engines read Devanagari best, so English words are respelled the
+**b. Hindi spellings of English words** (about 1 hour for the 110 words in the
+test lines). The engines read Devanagari best, so English words are respelled the
 way an Indian teacher says them, for example "answer" becomes आंसर and "pizza"
 becomes पिज़्ज़ा. Mark each spelling OK, or write the spelling that matches how
 the word is actually said. Only the words used in the test lines must be done
 before the test.
 
-The full list has 534 words. The rest can be reviewed later, and must be done
+The full list has 564 words. The rest can be reviewed later, and must be done
 before lessons ship. See [hinglish-words.md](hinglish-words.md).
+
+The two files are `lines.csv` and `words.csv`. The reviewer fills in the empty
+columns (write **OK**, or the better version) and sends both files back. The
+first version is ready in `D:\Lingo\review\listening-test-v1\`.
 
 This reviewer can also be one of the listeners, but not the teacher.
 

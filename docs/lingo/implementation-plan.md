@@ -176,6 +176,9 @@ default after Lingo setup; the CI test suites pass.
        ([docs/lingo/hinglish-words.md](hinglish-words.md)).
 7. **Listening test (bake-off) harness.** What the team prepares (consent,
    clips, review, listeners) is in [listening-test.md](listening-test.md).
+   - **Built (2026-12-12):** the 48 lines (`lingo/eval/bakeoff_set.v1.json`,
+     one of each kind of line per emotion, a fixed seed per line) and the
+     native speaker's review spreadsheets (`lingo/eval/review_sheets.py`).
    - A 48-line Hinglish test set (6 per emotion), run through VoxCPM2, IndicF5
      and Chatterbox Hindi using the same consented voice. MOSS-TTS v1.5 joins
      only on a 24 GB or larger GPU: its 16 GB of bf16 weights don't fit the

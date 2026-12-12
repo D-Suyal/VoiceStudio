@@ -36,6 +36,7 @@ def client(lingo_dir):
 
 def _kit_words() -> set[str]:
     sources = [ROOT / "docs/lingo/recording-kit/script.json", ROOT / "lingo/train/eval_set.v1.json",
+               ROOT / "lingo/eval/bakeoff_set.v1.json",
                *map(Path, glob.glob(str(ROOT / "docs/lingo/manual-tests/*.json")))]
     words = set()
     for source in sources:
@@ -159,3 +160,10 @@ def test_db_has_the_word_table(lingo_dir):
         names = {r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type='table'")}
         version = conn.execute("PRAGMA user_version").fetchone()[0]
     assert "hinglish_words" in names and version == db.SCHEMA_VERSION >= 5
+
+
+def test_capital_a_before_an_english_word_is_the_article(lingo_dir):
+    article, letter = hinglish.bundled()[0]["a"], hinglish.LETTER_NAMES["a"]
+    assert hinglish.convert("A function is like a recipe")[0].split()[0] == article
+    assert hinglish.convert("option A चुनो")[0].split()[1] == letter
+    assert hinglish.convert("Answer A.")[0].split()[1] == letter + "."
