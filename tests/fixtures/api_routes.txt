@@ -21,6 +21,7 @@ DELETE /history
 DELETE /history/{history_id}
 DELETE /lingo/adapters/{engine}/{voice_id}/active
 DELETE /lingo/adapters/{engine}/{voice_id}/{version}
+DELETE /lingo/hinglish-words/{word}
 DELETE /lingo/voices/{voice_id}/emotion-refs/{emotion}
 DELETE /longform/jobs/{job_id}
 DELETE /marketplace/{filename}
@@ -169,6 +170,7 @@ GET /lingo/adapters
 GET /lingo/adapters/{engine}/{voice_id}/{version}/listening
 GET /lingo/adapters/{engine}/{voice_id}/{version}/listening/{session_id}/{pair_id}/{slot}
 GET /lingo/eval/status
+GET /lingo/hinglish-words
 GET /lingo/settings
 GET /lingo/status
 GET /lingo/tasks/stream/{task_id}
@@ -446,6 +448,7 @@ PUT /dub/clip-takes/{job_id}/{lang}/{cue}
 PUT /glossary/{project_id}/{term_id}
 PUT /history/{history_id}/starred
 PUT /lingo/adapters/{engine}/{voice_id}/active
+PUT /lingo/hinglish-words/{word}
 PUT /lingo/settings
 PUT /lingo/voices/{voice_id}/emotion-refs/{emotion}
 PUT /profiles/{profile_id}

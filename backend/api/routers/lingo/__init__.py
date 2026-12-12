@@ -17,6 +17,7 @@ from .voices import router as _voices_router
 from .settings import router as _settings_router
 from .train import router as _train_router
 from .eval import router as _eval_router
+from .words import router as _words_router
 
 router = APIRouter(prefix="/lingo", tags=["lingo"], dependencies=[Depends(require_admin)])
 router.include_router(_status_router)
@@ -26,3 +27,4 @@ router.include_router(_voices_router)
 router.include_router(_settings_router)
 router.include_router(_train_router)
 router.include_router(_eval_router)
+router.include_router(_words_router)

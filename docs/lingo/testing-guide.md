@@ -17,6 +17,7 @@ the steps use are in `docs/lingo/manual-tests/`.
 | 1.4 | **Mastering**: 48 kHz, 24-bit, −16 LUFS, ≤ −1 dBTP | `audio.wav` and `meta.json` → `loudness` |
 | 1.5 | **MOSS-TTS seed** | Not testable yet: MOSS isn't installed (16 GB) |
 | 1.6a | **Chatterbox Hindi engine**, graded emotion, watermark setting | Engine list, script runs, `/lingo/settings` |
+| 1.6b | **IndicF5 engine**: voice cloning in 11 Indian languages, emotion from the voice's clips, English words given to it in Devanagari | Model Catalogue, engine list, script runs, `/lingo/hinglish-words`, [indicf5.md](../engines/indicf5.md), [hinglish-words.md](hinglish-words.md) |
 | 6.1 | **Voice training (VoxCPM2)**: check a recorded dataset, train an emotion-aware adapter per voice, choose which version a voice uses | `/lingo/train/*`, `/lingo/adapters`, [voice-training.md](voice-training.md) |
 | 6.1b | **Training reliability**: recordings cleaned and checked (Whisper, WeSpeaker, DNSMOS), automatic evaluation with early stop and a quality gate, resume after a crash, blind A/B listening, GRPO, best-of-3 takes per line | `/lingo/eval/*`, `/lingo/train/*/runs/*/resume`, `/lingo/train/*/grpo`, `/lingo/adapters/*/listening`, [voice-training.md](voice-training.md) |
 
@@ -258,6 +259,33 @@ explorer "$env:APPDATA\OmniVoice\lingo\outputs\scr_9002"
 - Compare with VoxCPM2's files from step 6: same lines, same voice.
 - Is l02 clearly livelier than l01?
 
+## Step 10b: IndicF5 (about 2 min, plus a 1.4 GB download the first time)
+
+Install **IndicF5** from **Model Catalogue** first. It needs the Hugging Face
+token in Settings → Credentials and the model's terms accepted on
+huggingface.co.
+
+```powershell
+$t = curl.exe -s -X POST "$B/lingo/tts/scripts/run" -H "Content-Type: application/json" --data-binary "@script-indicf5.json" | ConvertFrom-Json
+curl.exe -sN "$B/lingo/tasks/stream/$($t.task_id)"
+explorer "$env:APPDATA\OmniVoice\lingo\outputs\scr_9003"
+```
+
+**Pass:**
+- `"generated": 3`.
+- In each `meta.json`:
+  - `engine` is `indicf5` and `emotion_method` is `emotion_reference`.
+  - `spoken_text` has the English words in Devanagari: फ्रैक्शन्स, पिज़्ज़ा.
+  - `english_words` lists them with `"source": "list"`.
+  - `unreviewed_words` lists them until a native speaker confirms them.
+  - The `loudness` rules from step 6 hold.
+
+**Listen:**
+- "fractions" and "pizza" should sound like the English words.
+- The numbers should be read as Hindi words.
+- The voice should match the demo voice, which has no emotion clips, so the
+  delivery follows its clip.
+
 ## Step 11: The Chatterbox watermark setting
 
 ```powershell
@@ -292,7 +320,7 @@ curl.exe -s -X DELETE "$B/lingo/voices/teacher_test/emotion-refs/neutral"
 4. The delete returns `{"deleted":true}`.
 5. The second delete says `No clip for that emotion.`
 
-These clips are used once IndicF5 is added.
+IndicF5 and MOSS-TTS speak every line in the delivery of its emotion's clip.
 
 ## Step 13: The desktop app (a quick look)
 
@@ -358,7 +386,6 @@ that prefer it.
 
 - **MOSS-TTS seed:** needs MOSS installed (8B model, about 16 GB). Covered by
   automated tests only.
-- **IndicF5:** not built yet. It needs your Hugging Face token first.
 - **Lingo screens:** come in Track 7.
 
 ## Reporting a problem

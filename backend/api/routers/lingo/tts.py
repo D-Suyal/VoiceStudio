@@ -12,6 +12,7 @@ from core import lingo_policy
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
+from starlette.concurrency import run_in_threadpool
 
 from . import _jobs
 
@@ -25,6 +26,9 @@ LINE_TIMEOUT_S = 900.0
 
 class ScriptBody(BaseModel):
     script: dict[str, Any]
+    # The engine the script is for: one that reads only Indian scripts also
+    # gets the English words whose Devanagari spelling nobody reviewed yet.
+    engine: str | None = Field(None, max_length=64)
 
 
 class RunBody(BaseModel):
@@ -46,7 +50,26 @@ def _problems(document: dict) -> list[str]:
 @router.post("/scripts/validate")
 async def validate_script(body: ScriptBody):
     found = _problems(body.script)
-    return {"ok": not found, "problems": found}
+    result: dict[str, Any] = {"ok": not found, "problems": found}
+    from lingo.tts import hinglish
+
+    if not found and body.engine in hinglish.ENGINES:
+        result["unreviewed_words"] = await run_in_threadpool(_unreviewed_words, body.script)
+    return result
+
+
+def _unreviewed_words(document: dict) -> list[dict]:
+    from lingo.tts import hinglish, runner, script
+    from services.text_normalization import normalize_text
+
+    parsed = script.parse(document)
+    out = []
+    for line in parsed.lines:
+        spoken = runner.spoken_text(parsed, line, normalize_text)
+        for entry in hinglish.unreviewed(spoken):
+            out.append({"line_id": line.id, "word": entry["word"], "spelling": entry["spelling"],
+                        "source": entry["source"]})
+    return out
 
 
 def _synthesizer(app):

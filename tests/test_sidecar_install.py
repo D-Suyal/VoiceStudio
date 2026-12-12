@@ -1448,10 +1448,10 @@ def test_verify_probe_runs_in_the_engines_venv_and_compiles(monkeypatch, engine_
 @pytest.mark.parametrize(
     ("family", "platform", "machine", "expected"),
     [
-        ("cuda", "linux", "x86_64", {"chatterbox-hi", "moss-tts-v15", "ming-tts", "dots-tts", "pockettts", "voxcpm2", "moss-tts-nano", "cosyvoice"}),
-        ("cuda", "win32", "AMD64", {"chatterbox-hi", "moss-tts-v15", "pockettts", "voxcpm2", "moss-tts-nano", "cosyvoice"}),
-        ("cpu", "win32", "AMD64", {"chatterbox-hi", "pockettts", "voxcpm2", "moss-tts-nano", "cosyvoice"}),
-        ("mps", "darwin", "arm64", {"chatterbox-hi", "dots-tts", "pockettts", "voxcpm2", "moss-tts-nano", "cosyvoice"}),
+        ("cuda", "linux", "x86_64", {"chatterbox-hi", "indicf5", "moss-tts-v15", "ming-tts", "dots-tts", "pockettts", "voxcpm2", "moss-tts-nano", "cosyvoice"}),
+        ("cuda", "win32", "AMD64", {"chatterbox-hi", "indicf5", "moss-tts-v15", "pockettts", "voxcpm2", "moss-tts-nano", "cosyvoice"}),
+        ("cpu", "win32", "AMD64", {"chatterbox-hi", "indicf5", "pockettts", "voxcpm2", "moss-tts-nano", "cosyvoice"}),
+        ("mps", "darwin", "arm64", {"chatterbox-hi", "indicf5", "dots-tts", "pockettts", "voxcpm2", "moss-tts-nano", "cosyvoice"}),
         # Intel Mac: PyTorch publishes no build PocketTTS, VoxCPM2,
         # MOSS-TTS-Nano or CosyVoice can use.
         ("cpu", "darwin", "x86_64", {"dots-tts"}),

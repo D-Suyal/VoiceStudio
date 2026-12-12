@@ -495,6 +495,13 @@ _CHATTERBOX_HI_OVERRIDES = (
 ).as_uri()
 
 
+# Lingo fork: f5-tts leaves its dependencies unpinned and caps numpy at 1.26;
+# these are the versions verified together (a file URI, as above).
+_INDICF5_CONSTRAINTS = (
+    Path(__file__).resolve().parents[1] / "engines" / "indicf5" / "constraints.txt"
+).as_uri()
+
+
 # The trimmed CosyVoice requirements ship with the app (see that file for
 # what was dropped from upstream's list and why).
 _COSYVOICE_REQUIREMENTS = str(
@@ -806,6 +813,36 @@ SPECS: dict[str, SidecarSpec] = {
         disk_confidence="estimated",
         host_supported=_no_intel_mac(
             "Chatterbox Hindi needs a PyTorch version that has no Intel Mac build."
+        ),
+    ),
+    # Lingo fork. IndicF5 (AI4Bharat, MIT weights) on the MIT f5-tts package:
+    # 0.3.4 is the oldest release on PyPI and its model code matches the one
+    # IndicF5 was trained with. The model card's own copy of F5-TTS has no
+    # licence file and is not installed (engines/indicf5/main.py).
+    "indicf5": SidecarSpec(
+        engine_id="indicf5",
+        display_name="IndicF5",
+        repo_url="",
+        tarball_url="",
+        checkout_dirname="indicf5",
+        env_var="OMNIVOICE_INDICF5_DIR",
+        probe_module="f5_tts",
+        probe_code=(
+            "import f5_tts.infer.utils_infer, f5_tts.model, vocos, pydub, safetensors, torch"
+        ),
+        has_source=False,
+        venv_args=("--python", "3.11"),
+        install_args=("f5-tts==0.3.4", "-c", _INDICF5_CONSTRAINTS),
+        # Blackwell (RTX 50) needs CUDA 12.8 kernels: torch 2.7 or later.
+        torch_pins=("torch==2.8.0", "torchaudio==2.8.0"),
+        docs_path="docs/engines/indicf5.md",
+        # CUDA torch (~5 GB unpacked) + ~1.4 GB of weights on first synthesis.
+        required_bytes=9 * _GIB,
+        weights_bytes=2 * _GIB,
+        dependency_bytes=7 * _GIB,
+        disk_confidence="estimated",
+        host_supported=_no_intel_mac(
+            "IndicF5 needs a PyTorch version that has no Intel Mac build."
         ),
     ),
     # Upstream is unpinned and its entry point has moved before (#1287), so the

@@ -1,0 +1,30 @@
+{
+  "engine": "indicf5",
+  "profile_id": "demo0001",
+  "script": {
+    "id": "scr_9003",
+    "kind": "generation",
+    "title": "Manual test: IndicF5",
+    "language": "hi-en",
+    "lines": [
+      {
+        "id": "l01",
+        "text": "नमस्ते बच्चों! आज हम fractions के बारे में सीखेंगे।",
+        "emotion": "explaining",
+        "intensity": 2
+      },
+      {
+        "id": "l02",
+        "text": "बहुत बढ़िया! तुमने 10 में से 9 सवाल सही किए।",
+        "emotion": "praising",
+        "intensity": 3
+      },
+      {
+        "id": "l03",
+        "text": "अगर एक pizza के 8 टुकड़े हों, तो आधा pizza कितने टुकड़े होगा?",
+        "emotion": "questioning",
+        "intensity": 2
+      }
+    ]
+  }
+}

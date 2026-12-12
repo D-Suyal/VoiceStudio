@@ -29,6 +29,21 @@
     "title": "AcceptRequest",
     "type": "object"
    },
+   "ActivateBody": {
+    "properties": {
+     "version": {
+      "maxLength": 16,
+      "minLength": 1,
+      "title": "Version",
+      "type": "string"
+     }
+    },
+    "required": [
+     "version"
+    ],
+    "title": "ActivateBody",
+    "type": "object"
+   },
    "AgentFitRequest": {
     "description": "Revise only rendered lines that missed their exact timeline slot.",
     "properties": {
@@ -1381,6 +1396,18 @@
    },
    "Body_generate_speech_generate_post": {
     "properties": {
+     "adapter": {
+      "anyOf": [
+       {
+        "maxLength": 200,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Adapter"
+     },
      "class_temperature": {
       "anyOf": [
        {
@@ -1782,6 +1809,26 @@
      "video"
     ],
     "title": "Body_preview_upload_preview_upload_post",
+    "type": "object"
+   },
+   "Body_put_emotion_ref_lingo_voices__voice_id__emotion_refs__emotion__put": {
+    "properties": {
+     "audio": {
+      "contentMediaType": "application/octet-stream",
+      "title": "Audio",
+      "type": "string"
+     },
+     "transcript": {
+      "maxLength": 2000,
+      "title": "Transcript",
+      "type": "string"
+     }
+    },
+    "required": [
+     "audio",
+     "transcript"
+    ],
+    "title": "Body_put_emotion_ref_lingo_voices__voice_id__emotion_refs__emotion__put",
     "type": "object"
    },
    "Body_record_consent_profiles__profile_id__consent_post": {
@@ -2508,6 +2555,21 @@
      "authorization"
     ],
     "title": "CustomPathRequest",
+    "type": "object"
+   },
+   "DatasetBody": {
+    "properties": {
+     "dataset_dir": {
+      "maxLength": 1024,
+      "minLength": 1,
+      "title": "Dataset Dir",
+      "type": "string"
+     }
+    },
+    "required": [
+     "dataset_dir"
+    ],
+    "title": "DatasetBody",
     "type": "object"
    },
    "DescribeRequest": {
@@ -3345,6 +3407,41 @@
      }
     },
     "title": "GpuRouting",
+    "type": "object"
+   },
+   "GrpoBody": {
+    "properties": {
+     "steps": {
+      "anyOf": [
+       {
+        "maximum": 1000.0,
+        "minimum": 5.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Steps"
+     },
+     "version": {
+      "maxLength": 16,
+      "minLength": 1,
+      "title": "Version",
+      "type": "string"
+     },
+     "voice_id": {
+      "maxLength": 64,
+      "minLength": 1,
+      "title": "Voice Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "voice_id",
+     "version"
+    ],
+    "title": "GrpoBody",
     "type": "object"
    },
    "HTTPValidationError": {
@@ -4568,6 +4665,91 @@
      "repo_id"
     ],
     "title": "RevokeRequest",
+    "type": "object"
+   },
+   "RunBody": {
+    "properties": {
+     "engine": {
+      "anyOf": [
+       {
+        "maxLength": 64,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Engine"
+     },
+     "line_ids": {
+      "items": {
+       "type": "string"
+      },
+      "maxItems": 2000,
+      "title": "Line Ids",
+      "type": "array"
+     },
+     "profile_id": {
+      "anyOf": [
+       {
+        "maxLength": 128,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Profile Id"
+     },
+     "script": {
+      "additionalProperties": true,
+      "title": "Script",
+      "type": "object"
+     },
+     "takes": {
+      "anyOf": [
+       {
+        "maximum": 5.0,
+        "minimum": 1.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Takes"
+     }
+    },
+    "required": [
+     "script"
+    ],
+    "title": "RunBody",
+    "type": "object"
+   },
+   "ScriptBody": {
+    "properties": {
+     "engine": {
+      "anyOf": [
+       {
+        "maxLength": 64,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Engine"
+     },
+     "script": {
+      "additionalProperties": true,
+      "title": "Script",
+      "type": "object"
+     }
+    },
+    "required": [
+     "script"
+    ],
+    "title": "ScriptBody",
     "type": "object"
    },
    "SegmentPreviewRequest": {
@@ -5819,6 +6001,41 @@
     "title": "TextToSpeechRequest",
     "type": "object"
    },
+   "TrainBody": {
+    "properties": {
+     "dataset_dir": {
+      "maxLength": 1024,
+      "minLength": 1,
+      "title": "Dataset Dir",
+      "type": "string"
+     },
+     "steps": {
+      "anyOf": [
+       {
+        "maximum": 3000.0,
+        "minimum": 10.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Steps"
+     },
+     "voice_id": {
+      "maxLength": 64,
+      "minLength": 1,
+      "title": "Voice Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "dataset_dir",
+     "voice_id"
+    ],
+    "title": "TrainBody",
+    "type": "object"
+   },
    "TranscriptSegment": {
     "properties": {
      "cue_source_id": {
@@ -6233,6 +6450,27 @@
     "title": "VoiceSettings",
     "type": "object"
    },
+   "VoteBody": {
+    "properties": {
+     "choice": {
+      "pattern": "^(a|b|same)$",
+      "title": "Choice",
+      "type": "string"
+     },
+     "pair_id": {
+      "maxLength": 16,
+      "minLength": 1,
+      "title": "Pair Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "pair_id",
+     "choice"
+    ],
+    "title": "VoteBody",
+    "type": "object"
+   },
    "WebSocketTicketRequest": {
     "properties": {
      "path": {
@@ -6244,6 +6482,26 @@
      "path"
     ],
     "title": "WebSocketTicketRequest",
+    "type": "object"
+   },
+   "WordBody": {
+    "properties": {
+     "reviewed": {
+      "default": true,
+      "title": "Reviewed",
+      "type": "boolean"
+     },
+     "spelling": {
+      "maxLength": 160,
+      "minLength": 1,
+      "title": "Spelling",
+      "type": "string"
+     }
+    },
+    "required": [
+     "spelling"
+    ],
+    "title": "WordBody",
     "type": "object"
    },
    "_ASROpenAICompatBody": {
@@ -19810,6 +20068,1336 @@
      }
     },
     "summary": "List Job Events"
+   }
+  },
+  "/lingo/adapters": {
+   "get": {
+    "operationId": "list_adapters_lingo_adapters_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "engine",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Engine"
+      }
+     },
+     {
+      "in": "query",
+      "name": "voice_id",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Voice Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "List Adapters",
+    "tags": [
+     "lingo"
+    ]
+   }
+  },
+  "/lingo/adapters/{engine}/{voice_id}/active": {
+   "delete": {
+    "operationId": "deactivate_adapter_lingo_adapters__engine___voice_id__active_delete",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "engine",
+      "required": true,
+      "schema": {
+       "title": "Engine",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "voice_id",
+      "required": true,
+      "schema": {
+       "title": "Voice Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Deactivate Adapter",
+    "tags": [
+     "lingo"
+    ]
+   },
+   "put": {
+    "operationId": "activate_adapter_lingo_adapters__engine___voice_id__active_put",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "engine",
+      "required": true,
+      "schema": {
+       "title": "Engine",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "voice_id",
+      "required": true,
+      "schema": {
+       "title": "Voice Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ActivateBody"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Activate Adapter",
+    "tags": [
+     "lingo"
+    ]
+   }
+  },
+  "/lingo/adapters/{engine}/{voice_id}/{version}": {
+   "delete": {
+    "operationId": "delete_adapter_lingo_adapters__engine___voice_id___version__delete",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "engine",
+      "required": true,
+      "schema": {
+       "title": "Engine",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "voice_id",
+      "required": true,
+      "schema": {
+       "title": "Voice Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "version",
+      "required": true,
+      "schema": {
+       "title": "Version",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Delete Adapter",
+    "tags": [
+     "lingo"
+    ]
+   }
+  },
+  "/lingo/adapters/{engine}/{voice_id}/{version}/listening": {
+   "get": {
+    "operationId": "listening_verdict_lingo_adapters__engine___voice_id___version__listening_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "engine",
+      "required": true,
+      "schema": {
+       "title": "Engine",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "voice_id",
+      "required": true,
+      "schema": {
+       "title": "Voice Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "version",
+      "required": true,
+      "schema": {
+       "title": "Version",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Listening Verdict",
+    "tags": [
+     "lingo"
+    ]
+   },
+   "post": {
+    "description": "A new blind session: pairs of the same line, old and new voice in random order.",
+    "operationId": "start_listening_lingo_adapters__engine___voice_id___version__listening_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "engine",
+      "required": true,
+      "schema": {
+       "title": "Engine",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "voice_id",
+      "required": true,
+      "schema": {
+       "title": "Voice Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "version",
+      "required": true,
+      "schema": {
+       "title": "Version",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Start Listening",
+    "tags": [
+     "lingo"
+    ]
+   }
+  },
+  "/lingo/adapters/{engine}/{voice_id}/{version}/listening/{session_id}/votes": {
+   "post": {
+    "operationId": "listening_vote_lingo_adapters__engine___voice_id___version__listening__session_id__votes_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "engine",
+      "required": true,
+      "schema": {
+       "title": "Engine",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "voice_id",
+      "required": true,
+      "schema": {
+       "title": "Voice Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "version",
+      "required": true,
+      "schema": {
+       "title": "Version",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "session_id",
+      "required": true,
+      "schema": {
+       "title": "Session Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/VoteBody"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Listening Vote",
+    "tags": [
+     "lingo"
+    ]
+   }
+  },
+  "/lingo/adapters/{engine}/{voice_id}/{version}/listening/{session_id}/{pair_id}/{slot}": {
+   "get": {
+    "operationId": "listening_audio_lingo_adapters__engine___voice_id___version__listening__session_id___pair_id___slot__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "engine",
+      "required": true,
+      "schema": {
+       "title": "Engine",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "voice_id",
+      "required": true,
+      "schema": {
+       "title": "Voice Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "version",
+      "required": true,
+      "schema": {
+       "title": "Version",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "session_id",
+      "required": true,
+      "schema": {
+       "title": "Session Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "pair_id",
+      "required": true,
+      "schema": {
+       "title": "Pair Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "slot",
+      "required": true,
+      "schema": {
+       "title": "Slot",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Listening Audio",
+    "tags": [
+     "lingo"
+    ]
+   }
+  },
+  "/lingo/eval/install": {
+   "post": {
+    "description": "Download Whisper large-v3, WeSpeaker and DNSMOS at their pinned versions.",
+    "operationId": "install_scorers_lingo_eval_install_post",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Install Scorers",
+    "tags": [
+     "lingo"
+    ]
+   }
+  },
+  "/lingo/eval/status": {
+   "get": {
+    "operationId": "scorer_status_lingo_eval_status_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Scorer Status",
+    "tags": [
+     "lingo"
+    ]
+   }
+  },
+  "/lingo/hinglish-words": {
+   "get": {
+    "operationId": "list_words_lingo_hinglish_words_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "List Words",
+    "tags": [
+     "lingo"
+    ]
+   }
+  },
+  "/lingo/hinglish-words/{word}": {
+   "delete": {
+    "operationId": "delete_word_lingo_hinglish_words__word__delete",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "word",
+      "required": true,
+      "schema": {
+       "title": "Word",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Delete Word",
+    "tags": [
+     "lingo"
+    ]
+   },
+   "put": {
+    "operationId": "put_word_lingo_hinglish_words__word__put",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "word",
+      "required": true,
+      "schema": {
+       "title": "Word",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/WordBody"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Put Word",
+    "tags": [
+     "lingo"
+    ]
+   }
+  },
+  "/lingo/settings": {
+   "get": {
+    "operationId": "get_settings_lingo_settings_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Get Settings",
+    "tags": [
+     "lingo"
+    ]
+   },
+   "put": {
+    "operationId": "put_settings_lingo_settings_put",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "additionalProperties": true,
+        "title": "Changes",
+        "type": "object"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Put Settings",
+    "tags": [
+     "lingo"
+    ]
+   }
+  },
+  "/lingo/status": {
+   "get": {
+    "operationId": "status_lingo_status_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Status",
+    "tags": [
+     "lingo"
+    ]
+   }
+  },
+  "/lingo/tasks/cancel/{task_id}": {
+   "post": {
+    "operationId": "cancel_task_lingo_tasks_cancel__task_id__post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "task_id",
+      "required": true,
+      "schema": {
+       "title": "Task Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Cancel Task",
+    "tags": [
+     "lingo"
+    ]
+   }
+  },
+  "/lingo/tasks/stream/{task_id}": {
+   "get": {
+    "description": "Replay persisted events after ``after_seq``, then follow live updates.",
+    "operationId": "stream_task_lingo_tasks_stream__task_id__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "task_id",
+      "required": true,
+      "schema": {
+       "title": "Task Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "after_seq",
+      "required": false,
+      "schema": {
+       "default": 0,
+       "title": "After Seq",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Stream Task",
+    "tags": [
+     "lingo"
+    ]
+   }
+  },
+  "/lingo/train/{engine}": {
+   "post": {
+    "operationId": "train_lingo_train__engine__post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "engine",
+      "required": true,
+      "schema": {
+       "title": "Engine",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/TrainBody"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Train",
+    "tags": [
+     "lingo"
+    ]
+   }
+  },
+  "/lingo/train/{engine}/check": {
+   "post": {
+    "operationId": "check_dataset_lingo_train__engine__check_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "engine",
+      "required": true,
+      "schema": {
+       "title": "Engine",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/DatasetBody"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Check Dataset",
+    "tags": [
+     "lingo"
+    ]
+   }
+  },
+  "/lingo/train/{engine}/grpo": {
+   "post": {
+    "operationId": "train_grpo_lingo_train__engine__grpo_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "engine",
+      "required": true,
+      "schema": {
+       "title": "Engine",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/GrpoBody"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Train Grpo",
+    "tags": [
+     "lingo"
+    ]
+   }
+  },
+  "/lingo/train/{engine}/runs/{run_id}/resume": {
+   "post": {
+    "operationId": "resume_training_lingo_train__engine__runs__run_id__resume_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "engine",
+      "required": true,
+      "schema": {
+       "title": "Engine",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "run_id",
+      "required": true,
+      "schema": {
+       "title": "Run Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Resume Training",
+    "tags": [
+     "lingo"
+    ]
+   }
+  },
+  "/lingo/tts/scripts/run": {
+   "post": {
+    "operationId": "run_script_lingo_tts_scripts_run_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/RunBody"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Run Script",
+    "tags": [
+     "lingo"
+    ]
+   }
+  },
+  "/lingo/tts/scripts/validate": {
+   "post": {
+    "operationId": "validate_script_lingo_tts_scripts_validate_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ScriptBody"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Validate Script",
+    "tags": [
+     "lingo"
+    ]
+   }
+  },
+  "/lingo/tts/scripts/{script_id}/lines/{line_id}/audio": {
+   "get": {
+    "operationId": "line_audio_lingo_tts_scripts__script_id__lines__line_id__audio_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "script_id",
+      "required": true,
+      "schema": {
+       "title": "Script Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "line_id",
+      "required": true,
+      "schema": {
+       "title": "Line Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Line Audio",
+    "tags": [
+     "lingo"
+    ]
+   }
+  },
+  "/lingo/tts/scripts/{script_id}/outputs": {
+   "get": {
+    "operationId": "script_outputs_lingo_tts_scripts__script_id__outputs_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "script_id",
+      "required": true,
+      "schema": {
+       "title": "Script Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Script Outputs",
+    "tags": [
+     "lingo"
+    ]
+   }
+  },
+  "/lingo/voices/{voice_id}/emotion-refs": {
+   "get": {
+    "operationId": "list_emotion_refs_lingo_voices__voice_id__emotion_refs_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "voice_id",
+      "required": true,
+      "schema": {
+       "title": "Voice Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "List Emotion Refs",
+    "tags": [
+     "lingo"
+    ]
+   }
+  },
+  "/lingo/voices/{voice_id}/emotion-refs/{emotion}": {
+   "delete": {
+    "operationId": "delete_emotion_ref_lingo_voices__voice_id__emotion_refs__emotion__delete",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "voice_id",
+      "required": true,
+      "schema": {
+       "title": "Voice Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "emotion",
+      "required": true,
+      "schema": {
+       "title": "Emotion",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Delete Emotion Ref",
+    "tags": [
+     "lingo"
+    ]
+   },
+   "put": {
+    "operationId": "put_emotion_ref_lingo_voices__voice_id__emotion_refs__emotion__put",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "voice_id",
+      "required": true,
+      "schema": {
+       "title": "Voice Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "emotion",
+      "required": true,
+      "schema": {
+       "title": "Emotion",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "multipart/form-data": {
+       "schema": {
+        "$ref": "#/components/schemas/Body_put_emotion_ref_lingo_voices__voice_id__emotion_refs__emotion__put"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Put Emotion Ref",
+    "tags": [
+     "lingo"
+    ]
    }
   },
   "/longform/jobs": {

@@ -2653,6 +2653,54 @@
       }
     },
     {
+      "id": "ai4bharat/IndicF5",
+      "license": "mit",
+      "commercial_use": false,
+      "review_status": "unreviewed",
+      "credit": "AI4Bharat (IIT Madras), ai4bharat/IndicF5",
+      "source_url": "https://huggingface.co/ai4bharat/IndicF5",
+      "evidence_url": "https://huggingface.co/ai4bharat/IndicF5/blob/fb652a96e508091045890dae5bb99fe511facbcf/README.md",
+      "revision": "fb652a96e508091045890dae5bb99fe511facbcf",
+      "engines": [
+        "indicf5"
+      ],
+      "configured_at": "backend/engines/indicf5/main.py:45",
+      "notes": "IndicF5, an F5-TTS model for 11 Indian languages. Lingo fork. Licence identifier is upstream model-card metadata (MIT), not verified permission for this distribution. Gated: the model card's terms of use allow cloning only voices with explicit permission. Trained on Rasa, IndicTTS, LIMMITS and IndicVoices-R, whose terms are not assessed. model.safetensors also holds the Vocos vocoder weights (charactr/vocos-mel-24khz, MIT). Run with the f5-tts 0.3.4 package (MIT); the model card's own F5-TTS copy has no licence file and is not used.",
+      "runtime_revision": "fb652a96e508091045890dae5bb99fe511facbcf",
+      "runtime_pin_scope": "central",
+      "runtime_pin_source": "backend/services/hf_revisions.py",
+      "component_closure": "incomplete",
+      "commercial_inference": "unknown",
+      "commercial_outputs": "unknown",
+      "documents": [],
+      "artifacts": [],
+      "required_components": [],
+      "upstream_access": "unknown",
+      "audit_observations": {
+        "commercial_inference": {
+          "status": "unreviewed",
+          "scope": "Selected weight/component only; not complete workflow clearance."
+        },
+        "output_terms": {
+          "status": "not_assessed",
+          "ownership_or_all_rights_cleared": false
+        },
+        "sources": [],
+        "open_questions": [
+          "Governing terms at installed revision and relevant required components",
+          "Attribution/NOTICE/redistribution duties",
+          "Training-data terms (Rasa, IndicTTS, LIMMITS, IndicVoices-R)",
+          "Reference voice and input rights, consent, training-provenance scope"
+        ],
+        "identified_components": [
+          "model.safetensors (IndicF5 DiT EMA weights and Vocos vocoder weights)",
+          "checkpoints/vocab.txt",
+          "f5-tts 0.3.4 (MIT, PyPI)",
+          "vocos (MIT, PyPI); vocoder config from charactr/vocos-mel-24khz at 0feb3fdd929bcd6649e0e7c5a688cf7dd012ef21"
+        ]
+      }
+    },
+    {
       "id": "OpenMOSS-Team/MOSS-TTS-v1.5",
       "license": "apache-2.0",
       "commercial_use": false,

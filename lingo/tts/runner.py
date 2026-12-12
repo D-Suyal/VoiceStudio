@@ -32,6 +32,7 @@ from pathlib import Path
 
 from lingo.core import db, paths
 from lingo.tts import emotion as emotion_map
+from lingo.tts import hinglish
 from lingo.tts.script import Line, Script
 
 #: Spoken language sent to the engine. Hinglish is Hindi with English words.
@@ -104,6 +105,10 @@ def build_form(request: RunRequest, line: Line, normalize: Normalize) -> tuple[d
     """The ``/generate`` form, its file uploads and the metadata to record."""
     script = request.script
     spoken = spoken_text(script, line, normalize)
+    english: list[dict] = []
+    if request.engine in hinglish.ENGINES:
+        # This engine reads only Indian scripts: English words in Devanagari.
+        spoken, english = hinglish.convert(spoken)
     voice = line.voice or request.profile_id
     form = {
         "text": spoken,
@@ -168,6 +173,9 @@ def build_form(request: RunRequest, line: Line, normalize: Normalize) -> tuple[d
             meta["cfg_weight"] = cfg_weight_for(exaggeration)
             meta["watermark"] = _chatterbox_watermark()
     meta["spoken_text"] = spoken
+    if english:
+        meta["english_words"] = english
+        meta["unreviewed_words"] = sorted({e["word"] for e in english if not e["reviewed"]})
     return form, files, meta
 
 

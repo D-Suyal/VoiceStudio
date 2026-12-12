@@ -164,15 +164,30 @@ default after Lingo setup; the CI test suites pass.
      Windows installs a CPU-only build.
    - Engine capabilities: IndicF5 needs the reference transcript and has no
      native emotion. Chatterbox has graded emotion.
-7. **Listening test (bake-off) harness.**
-   - A 50-line Hinglish test set, run through the 4 engines using the same
-     consented voice.
+   - **Built (2026-12-12):** Chatterbox Hindi and IndicF5
+     ([docs/engines/indicf5.md](../engines/indicf5.md)).
+     - IndicF5 runs on the MIT `f5-tts` 0.3.4 package, with every dependency
+       constrained. The model card's unlicensed F5-TTS copy is not used.
+     - Smoke-tested on the RTX 5060 Ti: about 2.3 s for a 4 s line, 3 GB of
+       GPU memory.
+     - In Latin script IndicF5 mispronounces English words, so Lingo gives it
+       every English word in Devanagari: a reviewed word list, spelling
+       rules for new words, and a list of unreviewed words per line
+       ([docs/lingo/hinglish-words.md](hinglish-words.md)).
+7. **Listening test (bake-off) harness.** What the team prepares (consent,
+   clips, review, listeners) is in [listening-test.md](listening-test.md).
+   - A 48-line Hinglish test set (6 per emotion), run through VoxCPM2, IndicF5
+     and Chatterbox Hindi using the same consented voice. MOSS-TTS v1.5 joins
+     only on a 24 GB or larger GPU: its 16 GB of bf16 weights don't fit the
+     16 GB RTX 5060 Ti.
    - Automatic scores:
      - transcription error rate (Whisper on the output),
      - speaker similarity,
      - loudness and true peak,
      - generation speed.
-   - A blind A/B rating page in the app, plus a report. The winner per emotion
+   - A blind rating pack (an offline browser page; each listener rates
+     naturalness, voice match and heard emotion per take and returns a
+     results file the app imports), plus a report. The winner per emotion
      and content type becomes the default in `emotion_map`.
 
 **Done when:** a 5-line script generates 5 WAV files with the correct

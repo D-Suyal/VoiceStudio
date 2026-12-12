@@ -71,6 +71,17 @@ _MIGRATIONS: tuple[str, ...] = (
     );
     CREATE INDEX listening_votes_adapter ON listening_votes (adapter_id);
     """,
+    # v5: Devanagari spellings of English words the team corrected or
+    # confirmed (lingo/tts/hinglish.py); they take precedence over the
+    # bundled word list.
+    """
+    CREATE TABLE hinglish_words (
+        word        TEXT PRIMARY KEY,
+        spelling    TEXT NOT NULL,
+        reviewed    INTEGER NOT NULL CHECK (reviewed IN (0, 1)),
+        updated_at  REAL NOT NULL
+    );
+    """,
 )
 
 SCHEMA_VERSION = len(_MIGRATIONS)

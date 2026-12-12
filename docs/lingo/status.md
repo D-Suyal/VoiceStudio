@@ -1,0 +1,143 @@
+# Lingo: status
+
+The single place to see what has been built, what's next, and what is waiting
+on someone. It follows the numbering of the
+[implementation plan](implementation-plan.md), and is updated with every
+change.
+
+**Last updated:** 2026-12-12 · **Branch:** `lingo/p0-foundation` (not pushed)
+
+**Legend:**
+
+- ✅ Built and tested
+- 🟡 Built, but waiting on something before it counts as done
+- 🔵 Next
+- ⬜ Not started
+
+---
+
+## Summary
+
+| Track | Status |
+|---|---|
+| 0. Foundation | 🟡 Built; the legal review (0.4) is not done |
+| 1. Text-to-speech | 🟡 Items 1–6 built; 1.7 listening test is next |
+| 2. Audio to face | ⬜ |
+| 3. Expression and gestures | ⬜ |
+| 4. Data preparation | ⬜ |
+| 5. Data validation | 🟡 Schema checks for each file exist as code; the rest not started |
+| 6. Training | 🟡 6.1 VoxCPM2 voice training built; waiting for real recordings. 6.2–6.6 not started |
+| 7. App screens and Unity | ⬜ For now Lingo runs through its HTTP API only ([how to use it](testing-guide.md)) |
+
+---
+
+## Track 0: Foundation
+
+| # | Item | Status | Notes |
+|---|---|---|---|
+| 0.1 | Commercial-only policy | ✅ | Models without a commercial licence are hidden and refused, OmniVoice included |
+| 0.2 | Translation limited to commercial engines | ✅ | NLLB, Google and MyMemory removed |
+| 0.3 | VoxCPM2 as default | ✅ | The OmniVoice GGUF offer is off |
+| 0.4 | Legal review of licence records | 🟡 | **Waiting on a lawyer.** All records are still marked "unreviewed" |
+| 0.5 | Scaffolding: `lingo/` package, `lingo.db`, task manager, schemas, taxonomies | ✅ | |
+
+## Track 1: Text-to-speech
+
+| # | Item | Status | Notes |
+|---|---|---|---|
+| 1.1 | Hindi number reading (₹, lakh and crore, dates, times, %) | 🟡 | Built. **Waiting on a native speaker** to review `manual-tests/numbers-result.txt` |
+| 1.2 | Script runner (seed, regenerate one line, cancel) | ✅ | |
+| 1.3 | Emotion per line, and an emotion clip for each teacher | 🟡 | Built. **Waiting on the teacher's 8 clips** ([emotion-clips.md](emotion-clips.md)) |
+| 1.4 | Mastering: 48 kHz, 24-bit, −16 LUFS, −1 dBTP or quieter | ✅ | |
+| 1.5 | MOSS-TTS emotion and seed | 🟡 | Covered by automated tests only. MOSS doesn't fit this PC's 16 GB graphics card |
+| 1.6a | Chatterbox Hindi engine | ✅ | |
+| 1.6b | IndicF5 engine | ✅ | Tested on the GPU: about 2.3 s for a 4 s line, 3 GB of graphics memory ([indicf5.md](../engines/indicf5.md)) |
+| 1.6c | English words respelled in Hindi letters for IndicF5 | 🟡 | Built: 534-word list, spelling rules, flags for unreviewed words. **Waiting on a native speaker** to review the list ([hinglish-words.md](hinglish-words.md)) |
+| 1.7 | Listening test (bake-off) | 🔵 | **Next for the dev team:** 48 test lines, reviewer spreadsheets, scoring, rating pack, report. **Waiting on you:** consent, clips, reviewer, 5 listeners ([listening-test.md](listening-test.md)) |
+
+## Track 2: Audio to face (lip sync)
+
+| # | Item | Status | Notes |
+|---|---|---|---|
+| 2.1 | Audio2Face check on our hardware (go/no-go) | ⬜ | |
+| 2.2 | Audio2Face integration | ⬜ | |
+| 2.3 | Our own face model `lingo-face` | ⬜ | Trained in 6.4 |
+| 2.4 | Face-model comparison | ⬜ | |
+| 2.5 | Rhubarb fallback | ⬜ | Only if 2.1 is no-go |
+
+## Track 3: Expression and gestures
+
+| # | Item | Status | Notes |
+|---|---|---|---|
+| 3.1 | Emotion track | ⬜ | |
+| 3.2 | Speech features (word timings, pitch, stress) | ⬜ | |
+| 3.3 | Eyes, brows and head (rules) | ⬜ | |
+| 3.4 | Gesture library | ⬜ | Needs pilot recordings |
+| 3.5 | Trained gesture model | ⬜ | |
+
+## Track 4: Data preparation
+
+| # | Item | Status | Notes |
+|---|---|---|---|
+| 4.1–4.10 | Import, sync, audio, transcript, face, body, retarget, labelling, gesture library, coverage | ⬜ | Needs the pilot recording (plan phase P2b) |
+
+## Track 5: Data validation
+
+| # | Item | Status | Notes |
+|---|---|---|---|
+| 5.1 | Schema checks | 🟡 | Checks built for 12 file types (`lingo/core/schemas.py`); no command or in-app check yet |
+| 5.2–5.8 | Cross-checks, signal quality, label quality, consent gate, coverage, approval, test fixtures | ⬜ | |
+
+## Track 6: Training
+
+| # | Item | Status | Notes |
+|---|---|---|---|
+| 6.1 | VoxCPM2 voice training (LoRA, GRPO, best of 3) | 🟡 | Built and tested on the GPU with a synthetic voice. **Waiting on real recordings**: at least set 1 of the [recording kit](recording-kit/lines.md) ([voice-training.md](voice-training.md)) |
+| 6.2 | IndicF5 voice training | ⬜ | |
+| 6.3 | Emotion tagger | ⬜ | |
+| 6.4 | `lingo-face` | ⬜ | |
+| 6.5 | Audio2Face fine-tune | ⬜ | |
+| 6.6 | Gesture model | ⬜ | |
+
+## Track 7: App screens and Unity
+
+| # | Item | Status | Notes |
+|---|---|---|---|
+| 7.1 | Lingo screens: Studio, Data, Review, Validate, Train, Compare | ⬜ | |
+| 7.2 | Output bundle | ⬜ | |
+| 7.3 | Unity importer | ⬜ | Needs the Unity character (FBX with ARKit 52 shapes) |
+
+---
+
+## Waiting on you
+
+| What | Unblocks | Guide |
+|---|---|---|
+| A lawyer to review the licence records and the consent form | 0.4, and every real recording | [project-guide.md § 9](project-guide.md#9-open-items-before-commercial-launch) |
+| A teacher and their signed consent | 1.3, 1.7, 6.1 | [listening-test.md § 1](listening-test.md#1-teacher-and-consent) |
+| 8 emotion clips from the teacher | 1.3, 1.7 | [emotion-clips.md](emotion-clips.md) |
+| A native speaker to review the number readings, test lines and English words | 1.1, 1.6c, 1.7 | [listening-test.md § 3](listening-test.md#3-language-review-one-native-hindi-speaker) |
+| 5 listeners | 1.7 | [listening-test.md § 4](listening-test.md#4-listeners) |
+| Recordings for voice training (set 1: about 15 minutes) | 6.1 | [voice-training.md](voice-training.md) |
+| A computer with a 24 GB or larger graphics card (optional) | MOSS-TTS in 1.7 | |
+
+---
+
+## Recent decisions
+
+| Date | Decision | Why |
+|---|---|---|
+| 2026-12-12 | MOSS-TTS is left out of the listening test | It needs more graphics memory than this PC's card has, and nothing shows it handles Hindi well. Its code stays in case it's needed later |
+| 2026-12-12 | The listening test has 48 lines, 6 per emotion, and 5 listeners | Every emotion gets the same number of lines |
+| 2026-12-12 | Listeners use an offline rating page in their browser | Works on any laptop, with no installation and no internet |
+| 2026-12-12 | IndicF5 gets English words respelled in Hindi letters | It mispronounces English words written in English letters |
+| 2026-12-12 | Indic-Speak is not used | It can't clone a voice, and its licence is custom and includes Llama 3.2 |
+| 2026-12-12 | IndicF5 runs on the MIT `f5-tts` package, not the model card's code | The model card's copy has no licence |
+
+---
+
+## Code changes not yet committed
+
+The IndicF5 engine, the English-words handling, and the listening-test,
+project-guide and status docs are in the working tree but not committed yet.
+Everything before them is in commit `14ecaa46f`.

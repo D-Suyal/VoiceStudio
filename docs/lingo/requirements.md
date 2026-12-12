@@ -127,8 +127,8 @@ conflicting "proprietary" tag on its card. [Indic Parler-TTS](https://huggingfac
 | Role | Engine | Licence | In VoiceStudio today? |
 |---|---|---|---|
 | **Main (default)** | VoxCPM2 | Apache-2.0 | Yes |
-| Alternative | IndicF5 | MIT | No, to be added |
-| Alternative | Chatterbox Multilingual V3 + Hindi pack | MIT | No, to be added (CUDA build) |
+| Alternative | IndicF5 | MIT | Yes (Lingo fork) |
+| Alternative | Chatterbox Multilingual V3 + Hindi pack | MIT | Yes (Lingo fork, CUDA build) |
 | Alternative | MOSS-TTS v1.5 | Apache-2.0 | Yes |
 
 All other speech engines are out of scope for our generated audio. The four
@@ -243,4 +243,6 @@ single speaker.
 
 1. Which compressed export format and bitrate does the app need?
 2. Confirm the loudness target in QR-5.
-3. Who are the listeners for QR-1, QR-2 and QR-4, and how many are needed?
+3. ~~Who are the listeners for QR-1, QR-2 and QR-4, and how many are needed?~~
+   Decided: 5 adult native Hindi speakers (at least 4); see
+   [listening-test.md](listening-test.md).
