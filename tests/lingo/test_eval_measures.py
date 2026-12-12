@@ -284,3 +284,66 @@ def test_a_file_by_file_model_is_present_when_its_weights_are(monkeypatch):
     assert scorers._present(scorers.SPEAKER_REPO) is True
     assert scorers._present(scorers.WHISPER_REPO) is False
     assert asked == [("file", scorers.SPEAKER_REPO, "pytorch_model.bin"), ("snapshot", scorers.WHISPER_REPO)]
+
+
+# ── Scorers.score: the word check ────────────────────────────────────────────
+
+class _FakeWhisper:
+    """Answers per language, like Whisper told (or not told) the language."""
+
+    def __init__(self, by_language: dict):
+        self.by_language = by_language
+        self.asked: list = []
+
+    def transcribe(self, audio, language=None, **_kwargs):
+        from types import SimpleNamespace
+
+        self.asked.append(language)
+        return [SimpleNamespace(text=self.by_language.get(language, ""))], None
+
+
+def _scored(tmp_path, spoken: str, by_language: dict):
+    import soundfile as sf
+
+    from lingo.eval import scorers
+    from services.text_normalization import normalize_text
+
+    rate = 16_000
+    t = np.arange(int(2.0 * rate)) / rate
+    path = tmp_path / "take.wav"
+    sf.write(path, (0.3 * np.sin(2 * np.pi * 200 * t)).astype(np.float32), rate)
+    scorer = scorers.Scorers(normalize_text)
+    scorer._whisper = _FakeWhisper(by_language)
+    return scorer.score(path, spoken, quality=False), scorer._whisper.asked
+
+
+def test_a_dotted_clock_time_matches_the_text(tmp_path):
+    result, asked = _scored(tmp_path, "हर class साढ़े चार बजे शुरू होगी।",
+                            {"hi": "हर क्लास 4.30 बजे शुरू होगी"})
+    assert result["cer"] <= 0.1 and asked == ["hi"]
+
+
+def test_an_english_phrase_whisper_dropped_gets_a_second_opinion(tmp_path):
+    spoken = "Never delete a file without a backup, ये बात हमेशा याद रखना।"
+    result, asked = _scored(tmp_path, spoken, {
+        "hi": "ये बात हमेशा याद रखना",
+        None: "Never delete a file without a backup. Yeh baat hamesha yaad rakhna.",
+    })
+    assert asked == ["hi", None]
+    assert result["cer"] < 0.35 and result["transcript_language"] == "auto"
+    assert "words" not in result["problems"]
+
+
+def test_a_garbled_word_gets_no_second_opinion(tmp_path):
+    """Same length, wrong sounds: a romanised retry ("Sambaya") could pass it."""
+    result, asked = _scored(tmp_path, "समझ आया?", {"hi": "संबया", None: "Sambaya", "en": "Some buyer"})
+    assert asked == ["hi"]
+    assert "words" in result["problems"] and "transcript_language" not in result
+
+
+def test_a_dropped_phrase_that_no_retry_finds_still_fails(tmp_path):
+    spoken = "Never delete a file without a backup, ये बात हमेशा याद रखना।"
+    result, asked = _scored(tmp_path, spoken, {"hi": "ये बात हमेशा याद रखना", None: "ये बात हमेशा याद रखना",
+                                               "en": "Yeh baat hamesha yaad rakhna"})
+    assert asked == ["hi", None, "en"]
+    assert "words" in result["problems"]

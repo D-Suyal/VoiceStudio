@@ -169,6 +169,8 @@ GET /jobs/{job_id}/events
 GET /lingo/adapters
 GET /lingo/adapters/{engine}/{voice_id}/{version}/listening
 GET /lingo/adapters/{engine}/{voice_id}/{version}/listening/{session_id}/{pair_id}/{slot}
+GET /lingo/eval/bakeoff
+GET /lingo/eval/bakeoff/{run_id}
 GET /lingo/eval/status
 GET /lingo/hinglish-words
 GET /lingo/settings
@@ -348,6 +350,7 @@ POST /glossary/{project_id}
 POST /glossary/{project_id}/auto-extract
 POST /lingo/adapters/{engine}/{voice_id}/{version}/listening
 POST /lingo/adapters/{engine}/{voice_id}/{version}/listening/{session_id}/votes
+POST /lingo/eval/bakeoff
 POST /lingo/eval/install
 POST /lingo/tasks/cancel/{task_id}
 POST /lingo/train/{engine}

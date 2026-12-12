@@ -58,6 +58,9 @@ class RunRequest:
     profile_id: str | None = None
     line_ids: tuple[str, ...] = ()  # empty: every line
     takes: int = 1  # best of this many takes per line (needs a scorer)
+    #: Where the lines' folders go instead of ``outputs/<script_id>/``. The
+    #: listening test gives each engine its own folder for the same script.
+    root: Path | None = None
 
 
 class LineFailed(RuntimeError):
@@ -66,6 +69,12 @@ class LineFailed(RuntimeError):
 
 def line_dir(script_id: str, line_id: str) -> Path:
     return paths.outputs_dir() / script_id / line_id
+
+
+def _folder(request: RunRequest, line: Line) -> Path:
+    if request.root is not None:
+        return request.root / line.id
+    return line_dir(request.script.id, line.id)
 
 
 def selected_lines(request: RunRequest) -> list[Line]:
@@ -219,7 +228,7 @@ def _write_atomic(target: Path, data: bytes) -> None:
 async def _record(
     request: RunRequest, line: Line, audio: bytes, headers: dict, meta: dict, master: Master | None
 ) -> dict:
-    folder = line_dir(request.script.id, line.id)
+    folder = _folder(request, line)
     raw = folder / "raw.wav"
     _write_atomic(raw, audio)
     loudness = None
@@ -259,7 +268,7 @@ async def _best_take(request: RunRequest, line: Line, form: dict, files: dict, m
     """Generate ``request.takes`` takes of ``line``, keep the best one."""
     from lingo.eval import gate
 
-    folder = line_dir(request.script.id, line.id) / "takes"
+    folder = _folder(request, line) / "takes"
     for stale in folder.glob("take-*.wav"):  # from an earlier run of this line
         stale.unlink(missing_ok=True)
     takes: list[tuple[bytes, dict]] = []
@@ -297,12 +306,16 @@ async def run(
         yield {"type": "progress", "line_id": line.id, "index": index, "total": total,
                "pct": round(100 * index / total)}
         form, files, meta = build_form(request, line, normalize)
+        started = time.perf_counter()
         try:
             if request.takes > 1 and score is not None:
                 audio, lowered = await _best_take(request, line, form, files, meta, synthesize, score)
             else:
                 audio, headers = await synthesize(form, files or None)
                 lowered = {k.lower(): v for k, v in headers.items()}
+            # Engine time for every take of the line (scoring excluded when
+            # there is one take; best-of-N includes its scoring).
+            meta["generation_s"] = round(time.perf_counter() - started, 3)
             results.append(await _record(request, line, audio, lowered, meta, master))
         except LineFailed as exc:
             failures.append({"line_id": line.id, "reason": str(exc)})

@@ -613,6 +613,12 @@ class SubprocessBackend(TTSBackend):
         #     past our length-prefix reads.
         env = os.environ.copy()
         env["PYTHONUNBUFFERED"] = "1"
+        # The parent reads the sidecar's stderr as UTF-8 (_drain_stderr), and
+        # engine libraries print the text they speak (F5-TTS prints the
+        # reference transcript). Without this, Windows gives the child its ANSI
+        # code page, and printing Hindi or CJK raises UnicodeEncodeError
+        # mid-synthesis.
+        env["PYTHONIOENCODING"] = "utf-8:backslashreplace"
         # Hub clients in sidecars read HF_ENDPOINT at import time. Forward the
         # current download choice only to this child; setting it in the parent
         # would turn an automatic selection into a manual override.

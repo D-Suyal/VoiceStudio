@@ -236,6 +236,29 @@ def test_automatic_endpoint_reaches_sidecar_without_token_or_parent_mutation(mon
     assert os.environ["HF_TOKEN"] == "hf_test_secret"
 
 
+def test_sidecar_prints_text_in_utf8_on_every_platform(monkeypatch):
+    """A library printing Hindi must not crash the sidecar on Windows' code page."""
+    import subprocess
+    import sys
+
+    from services import subprocess_backend
+    monkeypatch.setenv("PYTHONIOENCODING", "cp1252")  # what Windows would give the child
+    captured = {}
+    def spawn(*args, **kwargs):
+        captured.update(kwargs["env"])
+        raise RuntimeError("captured spawn")
+    monkeypatch.setattr(subprocess_backend, "spawn_owned", spawn)
+    with pytest.raises(RuntimeError, match="captured spawn"):
+        EchoBackend()._spawn()
+    assert captured["PYTHONIOENCODING"].split(":")[0] == "utf-8"
+    child = subprocess.run(
+        [sys.executable, "-c", "import sys; print('\u0927\u094d\u092f\u093e\u0928', file=sys.stderr)"],
+        env=captured, capture_output=True, check=False,
+    )
+    assert child.returncode == 0, child.stderr
+    assert child.stderr.decode("utf-8").strip() == "\u0927\u094d\u092f\u093e\u0928"
+
+
 @pytest.mark.parametrize("failure,changed,preselected,manual,gated,expected_restarts", [
     ("Connection reset by peer", True, False, False, False, 1),
     ("Connection reset by peer", False, False, False, False, 0),

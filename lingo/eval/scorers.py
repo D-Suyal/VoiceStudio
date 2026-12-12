@@ -18,6 +18,7 @@ never stops, long silences and clipping.
 
 from __future__ import annotations
 
+import re
 import threading
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -42,6 +43,18 @@ MAX_TRAIL_S = 1.0
 MAX_CLIPPED = 0.001
 #: Speaking rate limits, in skeleton consonants per second of speech.
 MIN_RATE, MAX_RATE = 2.5, 25.0
+#: Second opinions for a take whose transcript lost whole phrases. Whisper told
+#: to transcribe Hindi drops an English phrase ("Never delete a file, ये बात …"
+#: comes back as only the Hindi), so such a take is transcribed again with the
+#: language detected, then as English, and the closest transcript counts.
+RETRY_LANGUAGES: tuple[str | None, ...] = (None, "en")
+#: Only a transcript this much shorter than the text counts as "lost phrases".
+#: A garbled word keeps the length, and a second opinion in another script
+#: could let it pass, so garbled takes get no retry.
+DROPPED_SHARE = 0.75
+#: Whisper writes clock times with a dot ("4.30 बजे"); the text says "4:30 बजे".
+# (No \b after बजे: its final vowel sign is not a word character.)
+_CLOCK = re.compile(r"\b(\d{1,2})\.(\d{2})(?=\s*(?:बजे|baje))")
 
 Normalize = Callable[[str, str], str]
 
@@ -148,10 +161,11 @@ class Scorers:
             pass
 
     # ---- measurements -------------------------------------------------
-    def transcribe(self, audio: np.ndarray) -> str:
+    def transcribe(self, audio: np.ndarray, language: str | None = LANGUAGE) -> str:
+        """``language`` None lets Whisper detect it."""
         with self._lock:
             segments, _ = self.whisper().transcribe(
-                audio, language=LANGUAGE, beam_size=self.beam_size, vad_filter=False,
+                audio, language=language, beam_size=self.beam_size, vad_filter=False,
                 condition_on_previous_text=False, without_timestamps=True,
             )
             return "".join(s.text for s in segments).strip()
@@ -164,9 +178,16 @@ class Scorers:
             vector = self.speaker_model()({"waveform": waveform, "sample_rate": signal.RATE})
         return np.asarray(vector, dtype=np.float32).ravel()
 
+    def _hypothesis(self, transcript: str) -> str:
+        hypothesis = _CLOCK.sub(r"\1:\2", transcript)
+        return self._normalize(hypothesis, LANGUAGE) if self._normalize else hypothesis
+
     def error_rate(self, spoken: str, transcript: str) -> float:
-        hypothesis = self._normalize(transcript, LANGUAGE) if self._normalize else transcript
-        return round(text.error_rate(spoken, hypothesis), 4)
+        return round(text.error_rate(spoken, self._hypothesis(transcript)), 4)
+
+    def _lost_phrases(self, spoken: str, transcript: str) -> bool:
+        heard = len(text.skeleton(self._hypothesis(transcript)))
+        return heard < DROPPED_SHARE * len(text.skeleton(spoken))
 
     def score(self, path: Path | str, spoken: str, *, emotion: str | None = None,
               voice: Voice | None = None, quality: bool = True) -> dict:
@@ -183,6 +204,14 @@ class Scorers:
         result["clipped"] = round(signal.clipped_fraction(audio), 5)
         result["transcript"] = self.transcribe(audio)
         result["cer"] = self.error_rate(spoken, result["transcript"])
+        retry = result["cer"] > MAX_ERROR_RATE and self._lost_phrases(spoken, result["transcript"])
+        for language in RETRY_LANGUAGES if retry else ():
+            transcript = self.transcribe(audio, language)
+            cer = self.error_rate(spoken, transcript)
+            if cer < result["cer"]:
+                result.update(transcript=transcript, cer=cer, transcript_language=language or "auto")
+            if cer <= MAX_ERROR_RATE:
+                break
         consonants = len(text.skeleton(spoken))
         rate = consonants / max(end - start, 1e-3)
         result["rate_cps"] = round(rate, 2)

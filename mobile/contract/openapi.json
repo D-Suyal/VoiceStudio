@@ -706,6 +706,52 @@
     "title": "AutoExtractRequest",
     "type": "object"
    },
+   "BakeoffBody": {
+    "properties": {
+     "engines": {
+      "items": {
+       "type": "string"
+      },
+      "maxItems": 8,
+      "title": "Engines",
+      "type": "array"
+     },
+     "line_ids": {
+      "items": {
+       "type": "string"
+      },
+      "maxItems": 200,
+      "title": "Line Ids",
+      "type": "array"
+     },
+     "profile_id": {
+      "anyOf": [
+       {
+        "maxLength": 128,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Profile Id"
+     },
+     "run_id": {
+      "anyOf": [
+       {
+        "maxLength": 32,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Run Id"
+     }
+    },
+    "title": "BakeoffBody",
+    "type": "object"
+   },
    "Body_add_voice_elevenlabs_v1_voices_add_post": {
     "properties": {
      "description": {
@@ -20569,6 +20615,103 @@
      }
     },
     "summary": "Listening Audio",
+    "tags": [
+     "lingo"
+    ]
+   }
+  },
+  "/lingo/eval/bakeoff": {
+   "get": {
+    "operationId": "list_bakeoffs_lingo_eval_bakeoff_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "List Bakeoffs",
+    "tags": [
+     "lingo"
+    ]
+   },
+   "post": {
+    "description": "Every engine reads the listening-test lines in one voice; each take is scored.",
+    "operationId": "start_bakeoff_lingo_eval_bakeoff_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/BakeoffBody"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Start Bakeoff",
+    "tags": [
+     "lingo"
+    ]
+   }
+  },
+  "/lingo/eval/bakeoff/{run_id}": {
+   "get": {
+    "operationId": "bakeoff_summary_lingo_eval_bakeoff__run_id__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "run_id",
+      "required": true,
+      "schema": {
+       "title": "Run Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Bakeoff Summary",
     "tags": [
      "lingo"
     ]

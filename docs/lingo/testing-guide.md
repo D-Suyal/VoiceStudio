@@ -286,6 +286,35 @@ explorer "$env:APPDATA\OmniVoice\lingo\outputs\scr_9003"
 - The voice should match the demo voice, which has no emotion clips, so the
   delivery follows its clip.
 
+## Step 10c: Listening-test bake-off (about 25 min for all 48 lines)
+
+Needs VoxCPM2, IndicF5 and Chatterbox Hindi installed, and the quality checks
+(`POST /lingo/eval/install`). Every engine reads the 48 test lines
+(`lingo/eval/bakeoff_set.v1.json`) in one voice, then every take is scored:
+
+```powershell
+$r = curl.exe -s -X POST "$B/lingo/eval/bakeoff" -H "Content-Type: application/json" -d '{\"profile_id\": \"2ecdb918\"}' | ConvertFrom-Json
+curl.exe -sN "$B/lingo/tasks/stream/$($r.task_id)"
+explorer $r.folder
+```
+
+For a quick check, add `\"line_ids\": [\"l01\", \"l09\", \"l22\"]`. To continue a
+run that stopped (a crash, a missing engine), send `{\"run_id\": \"<run id>\"}`:
+only the missing takes are generated and scored.
+
+**Pass:**
+- The stream ends with `"type": "done"` and names the `leader`.
+- The run folder has one folder per engine with each line's `audio.wav`,
+  `meta.json` and `score.json`, plus `report.md` and `summary.json`.
+- `report.md` shows, per engine: usable takes, word error rate, voice
+  similarity, sound quality, loudness and speed; then the same per emotion and
+  per kind of line, and every take with a problem.
+- `GET /lingo/eval/bakeoff` lists the run, and `GET /lingo/eval/bakeoff/<run id>`
+  returns the summary.
+
+**Listen:** open a few takes of each engine for the same line, and compare
+them with the report's problem list.
+
 ## Step 11: The Chatterbox watermark setting
 
 ```powershell

@@ -21,7 +21,7 @@ change.
 | Track | Status |
 |---|---|
 | 0. Foundation | 🟡 Built; the legal review (0.4) is not done |
-| 1. Text-to-speech | 🟡 Items 1–6 built; 1.7 listening test is next |
+| 1. Text-to-speech | 🟡 Items 1–6 built; 1.7 listening test: generation and automatic scores built, rating pack next |
 | 2. Audio to face | ⬜ |
 | 3. Expression and gestures | ⬜ |
 | 4. Data preparation | ⬜ |
@@ -53,7 +53,7 @@ change.
 | 1.6a | Chatterbox Hindi engine | ✅ | |
 | 1.6b | IndicF5 engine | ✅ | Tested on the GPU: about 2.3 s for a 4 s line, 3 GB of graphics memory ([indicf5.md](../engines/indicf5.md)) |
 | 1.6c | English words respelled in Hindi letters for IndicF5 | 🟡 | Built: 564-word list, spelling rules, flags for unreviewed words, review spreadsheet with import. **Waiting on a native speaker** to review the list ([hinglish-words.md](hinglish-words.md)) |
-| 1.7 | Listening test (bake-off) | 🔵 | **Done:** the 48 test lines (`lingo/eval/bakeoff_set.v1.json`) and the reviewer's spreadsheets (`D:\Lingo\review\listening-test-v1\`). **Next for the dev team:** generating and scoring the takes, rating pack, report. **Waiting on you:** consent, clips, reviewer, 5 listeners ([listening-test.md](listening-test.md)) |
+| 1.7 | Listening test (bake-off) | 🔵 | **Done:** the 48 test lines, the reviewer's spreadsheets (`D:\Lingo\review\listening-test-v1\`), and generating and scoring every engine's takes with a report (`POST /lingo/eval/bakeoff`, [testing guide step 10c](testing-guide.md#step-10c-listening-test-bake-off-about-25-min-for-all-48-lines)). Practice run with the hindi-female voice: see "Practice run" below. **Next for the dev team:** the listeners' rating pack and the final report. **Waiting on you:** consent, clips, reviewer, 5 listeners ([listening-test.md](listening-test.md)) |
 
 ## Track 2: Audio to face (lip sync)
 
@@ -123,10 +123,37 @@ change.
 
 ---
 
+## Practice run (2026-12-12)
+
+All 48 lines with VoxCPM2, IndicF5 and Chatterbox Hindi in the **hindi-female**
+practice voice (a 2.8-second clip, no emotion clips), run `bo_20261212_183302`
+(`%APPDATA%\OmniVoice\lingo\bakeoff\bo_20261212_183302\report.md`). It
+tests the process; the real decision needs the teacher's voice and the
+listeners.
+
+| | VoxCPM2 | IndicF5 | Chatterbox Hindi |
+|---|---|---|---|
+| Usable takes | 100% | 95.8% | 91.7% |
+| Word error rate | 0.019 | 0.047 | 0.034 |
+| Voice similarity | 0.51 | 0.66 | 0.76 |
+| Time per second of audio | 1.22 s | 0.30 s | 0.54 s |
+
+- VoxCPM2 said every line correctly but sounds least like the practice voice.
+  A 2.8-second clip is short: the teacher's 8–10-second clips should help.
+- IndicF5 garbled "समझ आया?" (l36). Chatterbox left long silences after two
+  lines and dragged out one short line.
+- The line that switches from a full English sentence to Hindi (l28) can't be
+  checked automatically for IndicF5 and Chatterbox: the speech recogniser
+  hears one language per pass. The listeners judge it.
+- Every take is on the loudness target.
+
 ## Recent decisions
 
 | Date | Decision | Why |
 |---|---|---|
+| 2026-12-12 | The listening test uses one take per line with the line's fixed seed | Every engine gets exactly the same input; lessons later use the best of 3 takes for every engine alike |
+| 2026-12-12 | A take whose transcript lost whole phrases is transcribed again with the language detected, then as English | The speech recogniser, told "Hindi", drops English sentences. Garbled words get no retry, so real mistakes still fail |
+| 2026-12-12 | Every engine process writes its output as UTF-8 | On Windows, IndicF5 failed on every line: its library prints the Hindi transcript, which the Windows code page can't hold. Fixed for all engines |
 | 2026-12-12 | The teacher's own lines in the test avoid gendered verbs ("सकता/सकती") | The teacher isn't chosen yet; lines are made gender-specific once they are |
 | 2026-12-12 | A capital "A" before an English word is read as the article | "A function is …" was read as the letter "ए"; "option A" still reads as a letter |
 | 2026-12-12 | MOSS-TTS is left out of the listening test | It needs more graphics memory than this PC's card has, and nothing shows it handles Hindi well. Its code stays in case it's needed later |
@@ -140,5 +167,4 @@ change.
 
 ## Commits
 
-Everything above is committed on `lingo/p0-foundation` (not pushed). Nothing
-is waiting to be committed.
+Everything above is committed on `lingo/p0-foundation` (not pushed).
