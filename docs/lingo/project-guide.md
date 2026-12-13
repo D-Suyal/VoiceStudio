@@ -39,7 +39,7 @@ Tracked item by item, with what each one is waiting on, in
 ```
 Electron UI  ──HTTP──▶  FastAPI backend (backend/main.py)
                          ├─ /generate            upstream TTS route (+ our adapter and GPU hooks)
-                         ├─ /lingo/...           our 34 routes (admin-only)
+                         ├─ /lingo/...           our 42 routes (admin-only)
                          └─ engine registry ─▶ sidecar processes, one Python venv per engine
                                                 (VoxCPM2, Chatterbox-hi, MOSS-TTS …)
 lingo/ package  ◀── imported by the backend; the trainer runs as a child process
@@ -78,6 +78,7 @@ lingo/ package  ◀── imported by the backend; the trainer runs as a child p
 | Scripts → audio | `POST /lingo/scripts/validate`, `POST /lingo/scripts/run`, `GET .../outputs`, `GET .../lines/{id}/audio` ([tts.py](../../backend/api/routers/lingo/tts.py)) |
 | Emotion clips per voice | `GET/PUT/DELETE /lingo/voices/{voice}/emotion-refs/{emotion}` ([voices.py](../../backend/api/routers/lingo/voices.py)) |
 | Quality checkers | `GET /lingo/eval/status`, `POST /lingo/eval/install` ([eval.py](../../backend/api/routers/lingo/eval.py)) |
+| Data validation | `POST /lingo/data/check`, `/qc`, `/coverage`, `/takes/{take}/approve`, `/takes/{take}/reject`, `/manifests`, `/manifests/{version}/verify`, `/withdraw` ([data.py](../../backend/api/routers/lingo/data.py), [lingo/validate/](../../lingo/validate/), [data-validation.md](data-validation.md)) |
 | Listening test | `POST /lingo/eval/bakeoff` (generate and score), `GET /lingo/eval/bakeoff[/{run_id}]`, `POST /lingo/eval/bakeoff/{run_id}/pack` (listeners' rating pack), `POST /lingo/eval/bakeoff/{run_id}/ratings` (import a listener's results) ([eval.py](../../backend/api/routers/lingo/eval.py), [bakeoff.py](../../lingo/eval/bakeoff.py), [rating_pack.py](../../lingo/eval/rating_pack.py), [listening-test.md](listening-test.md)) |
 | English words for IndicF5 | `GET /lingo/hinglish-words`, `PUT/DELETE /lingo/hinglish-words/{word}` ([words.py](../../backend/api/routers/lingo/words.py), [hinglish-words.md](hinglish-words.md)) |
 | Training | `POST /lingo/train/{engine}/check`, `POST /lingo/train/{engine}`, `.../runs/{id}/resume`, `.../grpo` ([train.py:78-124](../../backend/api/routers/lingo/train.py#L78)) |
@@ -339,6 +340,7 @@ been legally reviewed (plan 0.4).
 | **MOSS-TTS v1.5** + Audio Tokenizer | Alternative TTS | Apache-2.0 | Allowed | — |
 | **faster-whisper large-v3** (Systran conversion of OpenAI Whisper) | Quality check only (transcribes our audio) | MIT (original Whisper: MIT/Apache) | Allowed | Output never shipped |
 | **WeSpeaker ResNet34** (`pyannote/wespeaker-voxceleb-resnet34-LM`) | Quality check only (voice similarity) | CC-BY-4.0 | Allowed | **Needs attribution.** Trained on VoxCeleb (YouTube audio): ask the lawyer about this, though risk is low because it is only a measuring tool |
+| **IndicWav2Vec Hindi** (`ai4bharat/indicwav2vec-hindi`) | Word timings only (forced alignment of known text, [align.py](../../lingo/data/align.py)) | Apache-2.0 | Allowed | Keep the notice. Gated (accept on huggingface.co). Training-data terms not assessed. Its transcripts are never used |
 | **DNSMOS P.835** (Microsoft DNS-Challenge) | Quality check only (audio quality) | MIT code / CC-BY-4.0 | Not in the registry, pinned in code | Attribution |
 | pyannote diarization and segmentation | Upstream dubbing features | MIT | Allowed | — |
 | Argos Translate | Dubbing translation fallback | MIT (models vary) | — | Check each language model before use |

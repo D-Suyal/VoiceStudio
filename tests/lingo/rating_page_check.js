@@ -43,7 +43,12 @@ const total = process.argv[5] || "48";
         a.addEventListener("error", () => reject(new Error("audio error " + a.src)), { once: true });
         a.muted = true; a.playbackRate = 4; a.play().catch(reject);
       }));
-      await page.waitForTimeout(100);
+      // The page redraws the cards when a take ends: wait for this one to unlock,
+      // not a fixed time, so a slow machine can't race the next take's play.
+      await page.waitForFunction((n) => {
+        const card = document.querySelectorAll("section.take")[n];
+        return card && !card.classList.contains("locked");
+      }, i, { timeout: 15000 });
     }
   }
   async function answerAll(natural, voice) {
@@ -77,8 +82,17 @@ const total = process.argv[5] || "48";
   await other.goto(url);
   await other.fill("#listener", "8");
   await other.click("text=Start or continue");
-  const otherText = await other.locator(".line-text").innerText();
-  check(otherText !== firstText, "listener 8 starts on a different line");
+  // Compare each listener's whole order (lines, and the recordings within each line):
+  // with a 3-line pack, the first line alone coincides one time in three.
+  const orders = await other.evaluate(() => {
+    const read = (n) => {
+      const key = Object.keys(localStorage).find((k) => k.endsWith(`-listener-${n}`));
+      const state = JSON.parse(localStorage.getItem(key));
+      return JSON.stringify([state.order, state.order.map((id) => state.takes[id])]);
+    };
+    return [read(7), read(8)];
+  });
+  check(orders[0] !== orders[1], "listener 8 gets a different order than listener 7");
   await other.close();
 
   // Save results.

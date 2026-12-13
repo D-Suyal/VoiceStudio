@@ -87,12 +87,14 @@ lingo-data/                              ← on local disk or NAS, never in git
 │               │   ├── segments/        ← one wav per sentence (voice training)
 │               │   ├── transcript.json
 │               │   ├── emotion.json
+│               │   ├── emotion.relabel.json ← second labeller, on about 10% of takes (§6.7)
 │               │   ├── face.json
 │               │   ├── body_points.npz  ← 3D landmark points before retargeting
 │               │   ├── body.bvh
 │               │   ├── gestures.json
 │               │   └── qc.json
 │               └── review.json          ← human sign-off (§6.12)
+├── withdrawals.json                     ← record of consent withdrawals, no personal details (§10)
 ├── library/
 │   └── gestures/                        ← clips cut from takes for the gesture library
 │       ├── index.json
@@ -345,6 +347,9 @@ corrects the text if the teacher went off-script.
 
 `text` is the script as written; `spoken` is what was said, with numbers written
 as words. Voice training uses `spoken`, so the model learns how numbers are read.
+Each word may carry a `score` (0–1): the aligner's confidence that the word is
+said there; a low score means the teacher probably went off-script there
+([data-preparation.md](data-preparation.md)).
 
 ### 6.7 Emotion labels: `derived/emotion.json`
 
@@ -362,6 +367,11 @@ There is one entry per sentence. The label starts as the script's emotion
   ]
 }
 ```
+
+On about 10% of takes a second person labels the emotions again, without
+seeing the first labels, into `emotion.relabel.json` (same format). Agreement
+between the two is measured with Cohen's kappa; below 0.7 the labellers get a
+retraining note (docs/lingo/data-validation.md).
 
 ### 6.8 Face animation: `derived/face.json`
 
@@ -415,7 +425,9 @@ Frame Time: 0.0333333
 Before retargeting, `body_points.npz` keeps the raw 3D landmark points from
 FreeMoCap: 33 body points and 21 per hand, each with x, y, z and a confidence
 value per frame. We keep it so retargeting can be redone with a different
-character.
+character. It holds three arrays at 30 fps: `body` (frames × 33 × 4, MediaPipe
+pose order), `left_hand` and `right_hand` (frames × 21 × 4); the last value of
+each point is its confidence (0–1).
 
 ### 6.10 Gesture labels: `derived/gestures.json`
 
@@ -440,18 +452,28 @@ Segments with `"library": true` are cut into the gesture library (§6.13).
 
 ### 6.11 Quality checks: `derived/qc.json`
 
-Tools fill this in automatically. Failures block approval.
+Tools fill this in automatically (`python -m lingo.validate qc`). Failures
+block approval. A check whose input file doesn't exist is `skipped`.
 
 ```json
 {
-  "audio": { "peak_dbfs": -3.2, "clipping": false, "noise_floor_dbfs": -62, "pass": true },
-  "sync":  { "max_error_ms": 6, "limit_ms": 16, "pass": true },
-  "face":  { "dropped_frames_pct": 0.2, "limit_pct": 1.0, "pass": true },
-  "body":  { "low_confidence_frames_pct": 2.8, "limit_pct": 5.0, "hand_occlusion_pct": 4.1, "pass": true },
-  "transcript": { "alignment_score": 0.93, "pass": true },
-  "labels": { "emotion_reviewed": true, "gestures_reviewed": true, "pass": true }
+  "pass": true,
+  "checked_at": "2026-12-16T10:02:11+00:00",
+  "checks": {
+    "audio": { "pass": true, "peak_dbfs": -3.2, "clipping": false, "noise_floor_dbfs": -62, "sample_rate": 48000 },
+    "sync":  { "pass": true, "max_error_ms": 6, "limit_ms": 16 },
+    "face":  { "pass": true, "dropped_frames_pct": 0.2, "frozen_frames_pct": 0.0, "out_of_range_frames_pct": 0.0, "limit_pct": 1.0 },
+    "body":  { "pass": true, "low_confidence_frames_pct": 2.8, "limit_pct": 5.0, "hand_occlusion_pct": 4.1,
+               "bone_length_cv_pct": { "left_upper_arm": 2.1 }, "jitter": 0.0011 },
+    "transcript": { "pass": true, "alignment_score": 0.93, "lines_covered": 5, "lines": 5 },
+    "labels": { "pass": true, "emotion_reviewed": true, "gestures_reviewed": true }
+  }
 }
 ```
+
+The limits are in `lingo/validate/quality.py`: the ones above from this spec,
+and first values for the rest (noise floor −50 dBFS, frozen face frames 1%,
+hands hidden 20%, arm-length variation 10%), to be confirmed on the pilot.
 
 ### 6.12 Human sign-off: `review.json`
 
@@ -500,11 +522,21 @@ by a small converter, so we never re-record data for a new model.
 {"text": "क्या आप बता सकते हो कि 2 टुकड़े कितने हुए?", "previous": "अगर एक pizza के 4 टुकड़े करें…", "emotion": "questioning", "intensity": 2, "split": "train"}
 ```
 
-`splits.json`: the split into train (80%), validation (10%) and test (10%) is
-made **by take, never by frame or sentence**, so the test set holds unseen
-recordings. Some scripts are held out entirely to test on new content.
+`splits.json`: the split into train (80%), validation (`val`, 10%) and test
+(10%) is made **by take, never by frame or sentence**, so the test set holds
+unseen recordings. Some scripts are held out entirely to test on new content.
+
+`manifest.json` lists the takes and speakers, every manifest file's SHA-256,
+the SHA-256 of every data file the lines point to, and one content hash over
+all of them. A version is built once (`python -m lingo.validate manifest`),
+its files are made read-only, and it is never rewritten. A trained model's
+card records the version and its content hash; `verify` recomputes every hash,
+so a model always points at exactly the data it saw.
 
 ## 8. How a recording day works
+
+Face capture in detail (iPhone settings, the range-of-motion take, what the
+operator watches): [face-capture.md](face-capture.md).
 
 1. **Setup (about 45 minutes).**
    - Use a quiet room and a plain background, with even light from the front.
@@ -534,6 +566,10 @@ recordings. Some scripts are held out entirely to test on new content.
 
 ## 9. From raw files to training data (processing steps)
 
+How to run each step: [data-preparation.md](data-preparation.md) (steps 1–5,
+12's gesture library) and [data-validation.md](data-validation.md) (steps
+10–12).
+
 | Step | Tool | Produces |
 |---|---|---|
 | 1. Ingest: copy, checksum, rename to the IDs | Import script | `raw/*`, `take.json` |
@@ -562,16 +598,25 @@ about 1–2 hours of labelling per recorded hour.
   sample go in the repository.
 - **Access:** raw video shows teachers' faces, which is personal data. Limit
   access to the data team. Keep consent files in a separate restricted folder.
-- **Withdrawal:** if a teacher withdraws consent, delete their `speakers/` and
-  `sessions/` folders, rebuild the manifests, and retrain affected models in the
-  next cycle.
+- **Withdrawal:** if a teacher withdraws consent, `python -m lingo.validate
+  withdraw <root> <speaker> --confirm` deletes their `sessions/` folders and
+  gesture-library clips, marks every manifest that contains them unusable
+  (`WITHDRAWN.json`), lists the models trained on those manifests for
+  retraining, and records the withdrawal in `withdrawals.json`. Without
+  `--confirm` it only shows what would be removed. It keeps `speaker.json`
+  (marked `withdrawn`) and the signed release, as proof of what was agreed and
+  when it ended: whether to delete those too is a question for the lawyer
+  (§11).
 
 ## 11. Open questions
 
 1. How many teachers, and how many hours each, for the first round? (Proposed: 1
    teacher, 30-minute pilot, then 2–4 hours.)
 2. Which iPhone model and cameras are available? (Live Link Face needs an iPhone
-   with Face ID.)
+   with Face ID; recommended: iPhone 12 or newer, see
+   [face-capture.md](face-capture.md) §3.)
 3. Who writes the coverage script, and who reviews labels?
 4. The wording of the consent release: have a lawyer confirm it covers voice,
    face, motion, model training and commercial use of outputs.
+5. After a withdrawal, may we keep the speaker's signed release and
+   `speaker.json` as proof, or must they be deleted too?

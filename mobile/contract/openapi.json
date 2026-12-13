@@ -2505,6 +2505,31 @@
     "title": "BundleExport",
     "type": "object"
    },
+   "CheckBody": {
+    "properties": {
+     "measure": {
+      "default": false,
+      "title": "Measure",
+      "type": "boolean"
+     },
+     "root": {
+      "maxLength": 1024,
+      "minLength": 1,
+      "title": "Root",
+      "type": "string"
+     },
+     "verify_raw": {
+      "default": false,
+      "title": "Verify Raw",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "root"
+    ],
+    "title": "CheckBody",
+    "type": "object"
+   },
    "ChoicesBody": {
     "properties": {
      "choices": {
@@ -2588,6 +2613,30 @@
      "acknowledged"
     ],
     "title": "CommitRequest",
+    "type": "object"
+   },
+   "CoverageBody": {
+    "properties": {
+     "phase": {
+      "default": "pilot",
+      "enum": [
+       "pilot",
+       "full"
+      ],
+      "title": "Phase",
+      "type": "string"
+     },
+     "root": {
+      "maxLength": 1024,
+      "minLength": 1,
+      "title": "Root",
+      "type": "string"
+     }
+    },
+    "required": [
+     "root"
+    ],
+    "title": "CoverageBody",
     "type": "object"
    },
    "CustomPathRequest": {
@@ -3976,6 +4025,29 @@
     "title": "LongformSpan",
     "type": "object"
    },
+   "ManifestBody": {
+    "properties": {
+     "held_out_scripts": {
+      "items": {
+       "type": "string"
+      },
+      "maxItems": 200,
+      "title": "Held Out Scripts",
+      "type": "array"
+     },
+     "root": {
+      "maxLength": 1024,
+      "minLength": 1,
+      "title": "Root",
+      "type": "string"
+     }
+    },
+    "required": [
+     "root"
+    ],
+    "title": "ManifestBody",
+    "type": "object"
+   },
    "MissingModel": {
     "properties": {
      "label": {
@@ -4649,6 +4721,33 @@
     "title": "ProsodyMirrorSegment",
     "type": "object"
    },
+   "QcBody": {
+    "properties": {
+     "root": {
+      "maxLength": 1024,
+      "minLength": 1,
+      "title": "Root",
+      "type": "string"
+     },
+     "take": {
+      "anyOf": [
+       {
+        "maxLength": 32,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Take"
+     }
+    },
+    "required": [
+     "root"
+    ],
+    "title": "QcBody",
+    "type": "object"
+   },
    "RateFitReq": {
     "properties": {
      "slot_seconds": {
@@ -4696,6 +4795,34 @@
     "title": "RevealRequest",
     "type": "object"
    },
+   "ReviewBody": {
+    "properties": {
+     "notes": {
+      "default": "",
+      "maxLength": 2000,
+      "title": "Notes",
+      "type": "string"
+     },
+     "reviewer": {
+      "maxLength": 64,
+      "minLength": 1,
+      "title": "Reviewer",
+      "type": "string"
+     },
+     "root": {
+      "maxLength": 1024,
+      "minLength": 1,
+      "title": "Root",
+      "type": "string"
+     }
+    },
+    "required": [
+     "root",
+     "reviewer"
+    ],
+    "title": "ReviewBody",
+    "type": "object"
+   },
    "RevokeRequest": {
     "additionalProperties": false,
     "properties": {
@@ -4711,6 +4838,21 @@
      "repo_id"
     ],
     "title": "RevokeRequest",
+    "type": "object"
+   },
+   "Root": {
+    "properties": {
+     "root": {
+      "maxLength": 1024,
+      "minLength": 1,
+      "title": "Root",
+      "type": "string"
+     }
+    },
+    "required": [
+     "root"
+    ],
+    "title": "Root",
     "type": "object"
    },
    "RunBody": {
@@ -6528,6 +6670,32 @@
      "path"
     ],
     "title": "WebSocketTicketRequest",
+    "type": "object"
+   },
+   "WithdrawBody": {
+    "properties": {
+     "confirm": {
+      "default": false,
+      "title": "Confirm",
+      "type": "boolean"
+     },
+     "root": {
+      "maxLength": 1024,
+      "minLength": 1,
+      "title": "Root",
+      "type": "string"
+     },
+     "speaker": {
+      "pattern": "^spk_\\d{3,}$",
+      "title": "Speaker",
+      "type": "string"
+     }
+    },
+    "required": [
+     "root",
+     "speaker"
+    ],
+    "title": "WithdrawBody",
     "type": "object"
    },
    "WordBody": {
@@ -20615,6 +20783,353 @@
      }
     },
     "summary": "Listening Audio",
+    "tags": [
+     "lingo"
+    ]
+   }
+  },
+  "/lingo/data/check": {
+   "post": {
+    "operationId": "check_data_lingo_data_check_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CheckBody"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Check Data",
+    "tags": [
+     "lingo"
+    ]
+   }
+  },
+  "/lingo/data/coverage": {
+   "post": {
+    "operationId": "data_coverage_lingo_data_coverage_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CoverageBody"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Data Coverage",
+    "tags": [
+     "lingo"
+    ]
+   }
+  },
+  "/lingo/data/manifests": {
+   "post": {
+    "operationId": "build_manifest_lingo_data_manifests_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ManifestBody"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Build Manifest",
+    "tags": [
+     "lingo"
+    ]
+   }
+  },
+  "/lingo/data/manifests/{version}/verify": {
+   "post": {
+    "operationId": "verify_manifest_lingo_data_manifests__version__verify_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "version",
+      "required": true,
+      "schema": {
+       "title": "Version",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Root"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Verify Manifest",
+    "tags": [
+     "lingo"
+    ]
+   }
+  },
+  "/lingo/data/qc": {
+   "post": {
+    "description": "Measure and write ``derived/qc.json`` for every take (or one).",
+    "operationId": "measure_quality_lingo_data_qc_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/QcBody"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Measure Quality",
+    "tags": [
+     "lingo"
+    ]
+   }
+  },
+  "/lingo/data/takes/{take_id}/approve": {
+   "post": {
+    "operationId": "approve_take_lingo_data_takes__take_id__approve_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "take_id",
+      "required": true,
+      "schema": {
+       "title": "Take Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ReviewBody"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Approve Take",
+    "tags": [
+     "lingo"
+    ]
+   }
+  },
+  "/lingo/data/takes/{take_id}/reject": {
+   "post": {
+    "operationId": "reject_take_lingo_data_takes__take_id__reject_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "take_id",
+      "required": true,
+      "schema": {
+       "title": "Take Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ReviewBody"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Reject Take",
+    "tags": [
+     "lingo"
+    ]
+   }
+  },
+  "/lingo/data/withdraw": {
+   "post": {
+    "description": "Without ``confirm`` only reports what would be removed.",
+    "operationId": "withdraw_speaker_lingo_data_withdraw_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/WithdrawBody"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Withdraw Speaker",
     "tags": [
      "lingo"
     ]

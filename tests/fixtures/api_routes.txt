@@ -350,6 +350,14 @@ POST /glossary/{project_id}
 POST /glossary/{project_id}/auto-extract
 POST /lingo/adapters/{engine}/{voice_id}/{version}/listening
 POST /lingo/adapters/{engine}/{voice_id}/{version}/listening/{session_id}/votes
+POST /lingo/data/check
+POST /lingo/data/coverage
+POST /lingo/data/manifests
+POST /lingo/data/manifests/{version}/verify
+POST /lingo/data/qc
+POST /lingo/data/takes/{take_id}/approve
+POST /lingo/data/takes/{take_id}/reject
+POST /lingo/data/withdraw
 POST /lingo/eval/bakeoff
 POST /lingo/eval/bakeoff/{run_id}/pack
 POST /lingo/eval/bakeoff/{run_id}/ratings

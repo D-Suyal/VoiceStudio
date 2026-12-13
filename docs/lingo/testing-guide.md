@@ -387,6 +387,83 @@ curl.exe -s -X DELETE "$B/lingo/voices/teacher_test/emotion-refs/neutral"
 
 IndicF5 and MOSS-TTS speak every line in the delivery of its emotion's clip.
 
+## Step 12b: Data validation on the sample folder (about 1 min)
+
+```powershell
+cd "d:\SkillsYard Projects\Lingo\VoiceStudio-Fork\VoiceStudio"
+uv run --no-sync python -m lingo.validate sample D:\Lingo\sample-data
+uv run --no-sync python -m lingo.validate check D:\Lingo\sample-data --measure
+uv run --no-sync python -m lingo.validate approve D:\Lingo\sample-data tk_0001 --reviewer rev_01
+uv run --no-sync python -m lingo.validate manifest D:\Lingo\sample-data
+uv run --no-sync python -m lingo.validate verify D:\Lingo\sample-data v001
+uv run --no-sync python -m lingo.validate coverage D:\Lingo\sample-data
+uv run --no-sync python -m lingo.validate sample D:\Lingo\sample-broken --break face_frozen
+uv run --no-sync python -m lingo.validate approve D:\Lingo\sample-broken tk_0001 --reviewer rev_01
+```
+
+**Pass:**
+- The check ends with `0 errors, 0 warnings`.
+- `approve` prints `tk_0001: approved`; the take folder gains `review.json`
+  and `derived\qc.json`.
+- `manifest` prints `v001: 1 takes` with counts and a content hash, and
+  `verify` prints `"usable": true`.
+- `coverage` lists minutes per emotion and what is still missing.
+- The broken sample can't be approved: the reason names `qc.face` (frozen
+  face frames).
+
+See [data-validation.md](data-validation.md) for every command.
+
+## Step 12c: Data preparation on a demo recording day (about 2 min)
+
+Follow "Try it on a demo day" in [data-preparation.md](data-preparation.md):
+`demo`, `sheet`, fill in the sheet, `import`, `process`, then
+`lingo.validate check --measure --raw`.
+
+**Pass:**
+- `sheet` pairs both takes' files (the camera files `C0001`/`C0002` with
+  `MIC_001`/`MIC_002`, the iPhone files by name) with no warnings.
+- `import` prints `imported tk_0001, tk_0002`; running it again prints that
+  both were already imported.
+- `process` prints both takes as `processed` with a sync error well under
+  16 ms; each take gains `derived\audio.wav` and `derived\face.json`, and
+  `take.json` gains `sync` with an offset per camera and for `face_csv`.
+- The check ends with `0 errors, 0 warnings`.
+
+## Step 12d: Face animation for generated lines (about 1 min)
+
+Needs the word-timing model (data-preparation.md step 5). Open any
+`preview.html` in `D:\Lingo\previews\track3\` in Chrome or Edge and press
+play, or make new ones from a script's outputs:
+
+```powershell
+uv run --no-sync python -m lingo.expression animate "$env:APPDATA\OmniVoice\lingo\outputs\scr_9010" --preview
+```
+
+**Pass:**
+- Each line prints its frames, words and stressed words (and "question").
+- Each line folder gains `face.json`, `emotion.json` and `preview.html`.
+- In the preview: the mouth opens with the voice and shuts on प ब म; the eyes
+  blink now and then and glance away briefly; the head moves a little and
+  nods on stressed words; on a question the brows rise and the head tilts at
+  the end.
+
+See [expression.md](expression.md).
+
+## Step 12e: Faces on the 3D character in Unity (about 10 min)
+
+Open the `Lingo` Unity project. Then follow [unity.md](unity.md): **Lingo →
+Import Line Folders…** (choose `D:\Lingo\previews\track3`), select
+`Camila.prefab`, **Lingo → Create Face Test Scene**, then press Play.
+
+**Pass:**
+- The Package Manager shows no errors, and the **Lingo** menu is there.
+- The Console prints `Character Creator 4: 59/59 channels drive …` the first
+  time you press Play A or Play B.
+- The mouth, jaw and teeth move with the voice. The lips close on प ब म, the
+  eyes blink and look around, and the head nods and tilts.
+- After a vote, the panel says which version was A and which was B, and
+  `LingoResults/face_ab.csv` gains a row.
+
 ## Step 13: The desktop app (a quick look)
 
 Stop the backend in terminal 1 (Ctrl+C), then run this from the repository

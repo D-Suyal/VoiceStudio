@@ -66,8 +66,8 @@ def test_every_english_word_in_our_scripts_is_in_the_list(lingo_dir):
 
 
 def test_convert_replaces_only_latin_words(lingo_dir):
-    text, found = hinglish.convert("आज हम fractions के बारे में पढ़ेंगे, let's start!")
-    assert text == "आज हम फ्रैक्शन्स के बारे में पढ़ेंगे, लेट्स " + hinglish.by_rules("start") + "!"
+    text, found = hinglish.convert("आज हम fractions के बारे में पढ़ेंगे, let's zorb!")
+    assert text == "आज हम फ्रैक्शन्स के बारे में पढ़ेंगे, लेट्स " + hinglish.by_rules("zorb") + "!"
     assert [f["source"] for f in found] == ["list", "list", "rules"]
     assert not any(f["reviewed"] for f in found)  # nothing reviewed yet
     assert hinglish.convert("सब हिंदी में") == ("सब हिंदी में", [])

@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "note": "Recording targets per teacher (docs/lingo/data-spec.md §3: a 30-minute pilot, then 2-4 hours). The per-emotion and per-gesture numbers are proposals, to be revisited after the pilot.",
+  "phases": {
+    "pilot": {
+      "minutes_per_speaker": 30,
+      "minutes_per_emotion": 2,
+      "segments_per_gesture_type": 3
+    },
+    "full": {
+      "minutes_per_speaker": 120,
+      "minutes_per_emotion": 10,
+      "segments_per_gesture_type": 30
+    }
+  }
+}

@@ -1,0 +1,650 @@
+{
+  "version": 1,
+  "note": "Candidate teaching lines for coverage scripts (lingo.data.coverage_script). {slot} names are filled from 'slots'; a gesture cue may use the same slot (counting:{n_small}). First-person teacher lines avoid gendered verbs. A native speaker reviews every script made from these.",
+  "slots": {
+    "topic": [
+      "loop",
+      "function",
+      "variable",
+      "list",
+      "string",
+      "condition",
+      "error",
+      "output",
+      "program",
+      "code",
+      "file",
+      "website",
+      "game",
+      "robot",
+      "keyboard",
+      "screen",
+      "button",
+      "data",
+      "internet",
+      "computer"
+    ],
+    "n_small": [
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9"
+    ],
+    "n_two": [
+      "12",
+      "25",
+      "48",
+      "64",
+      "99"
+    ],
+    "n_big": [
+      "250",
+      "1500",
+      "3000",
+      "10000"
+    ],
+    "lakh": [
+      "1,25,000",
+      "2,50,000",
+      "10,00,000"
+    ],
+    "money": [
+      "₹12.50",
+      "₹250",
+      "Rs 99",
+      "₹1,200"
+    ],
+    "pct": [
+      "40%",
+      "75%",
+      "95%"
+    ],
+    "time": [
+      "4:30",
+      "10:15",
+      "9:45",
+      "2:00"
+    ],
+    "date": [
+      "15/08/2026",
+      "26/01/2027",
+      "05/09/2026"
+    ],
+    "ordinal": [
+      "1ला",
+      "2रा",
+      "3रा"
+    ],
+    "decimal": [
+      "3.14",
+      "2.5",
+      "0.75"
+    ]
+  },
+  "templates": [
+    {
+      "emotion": "neutral",
+      "intensity": [
+        1,
+        2,
+        3
+      ],
+      "text": "आज के lesson में हम {topic} के बारे में पढ़ेंगे।"
+    },
+    {
+      "emotion": "neutral",
+      "intensity": [
+        1,
+        2,
+        3
+      ],
+      "text": "इस chapter में कुल {n_small} parts हैं, हम उन्हें एक-एक करके देखेंगे।"
+    },
+    {
+      "emotion": "neutral",
+      "intensity": [
+        1,
+        2,
+        3
+      ],
+      "text": "यह course {n_two} दिनों का है, और रोज़ {time} बजे class होगी।"
+    },
+    {
+      "emotion": "neutral",
+      "intensity": [
+        1,
+        2,
+        3
+      ],
+      "text": "अगली class {date} को होगी, उस दिन एक छोटा test भी है।"
+    },
+    {
+      "emotion": "neutral",
+      "intensity": 2,
+      "text": "board पर जो लिखा है, उसे ध्यान से पढ़ो।",
+      "gesture_cue": "pointing:board"
+    },
+    {
+      "emotion": "neutral",
+      "intensity": [
+        1,
+        2,
+        3
+      ],
+      "text": "पिछली बार हमने {topic} देखा था, आज उसी को आगे बढ़ाएँगे।"
+    },
+    {
+      "emotion": "neutral",
+      "intensity": 2,
+      "text": "गणित और science, दोनों में यह तरीका काम आता है।"
+    },
+    {
+      "emotion": "neutral",
+      "intensity": 2,
+      "text": "हर दिन थोड़ा नया ज्ञान जोड़ते चलो, यही सबसे अच्छा तरीका है।"
+    },
+    {
+      "emotion": "explaining",
+      "intensity": [
+        1,
+        2,
+        3
+      ],
+      "text": "{topic} को ऐसे समझो, जैसे एक डिब्बे में कई चीज़ें रखी हों।"
+    },
+    {
+      "emotion": "explaining",
+      "intensity": [
+        1,
+        2,
+        3
+      ],
+      "text": "{n_small} और {n_small2} को जोड़ो, तो जो जवाब आता है, वही output है।"
+    },
+    {
+      "emotion": "explaining",
+      "intensity": 3,
+      "text": "पहले हम input लेते हैं, फिर उसे process करते हैं, और आख़िर में output दिखाते हैं।",
+      "gesture_cue": "counting:3"
+    },
+    {
+      "emotion": "explaining",
+      "intensity": [
+        1,
+        2,
+        3
+      ],
+      "text": "π का मान लगभग {decimal} होता है, इसे याद रखना।"
+    },
+    {
+      "emotion": "explaining",
+      "intensity": [
+        1,
+        2,
+        3
+      ],
+      "text": "इस साल school का पूरा खर्च {lakh} रुपये था।"
+    },
+    {
+      "emotion": "explaining",
+      "intensity": [
+        1,
+        2,
+        3
+      ],
+      "text": "एक तरफ़ {topic} है, और दूसरी तरफ़ {topic2}, दोनों अलग काम करते हैं।",
+      "gesture_cue": "metaphoric"
+    },
+    {
+      "emotion": "explaining",
+      "intensity": 2,
+      "text": "यह पेड़ इतना बड़ा होता है, नीचे से ऊपर तक फैला हुआ।",
+      "gesture_cue": "iconic"
+    },
+    {
+      "emotion": "explaining",
+      "intensity": [
+        1,
+        2,
+        3
+      ],
+      "text": "ये {n_small} बातें याद रखो, फिर सवाल आसान लगेगा।",
+      "gesture_cue": "counting:{n_small}"
+    },
+    {
+      "emotion": "encouraging",
+      "intensity": [
+        1,
+        2,
+        3
+      ],
+      "text": "घबराओ मत, {topic} शुरू में सबको थोड़ा मुश्किल लगता है।"
+    },
+    {
+      "emotion": "encouraging",
+      "intensity": [
+        1,
+        2,
+        3
+      ],
+      "text": "बस {n_small} सवाल और बाकी हैं, तुम ज़रूर कर लोगे।"
+    },
+    {
+      "emotion": "encouraging",
+      "intensity": 1,
+      "text": "धीरे-धीरे पढ़ते रहो, ढंग से अभ्यास करोगे तो सब आ जाएगा।"
+    },
+    {
+      "emotion": "encouraging",
+      "intensity": [
+        1,
+        2,
+        3
+      ],
+      "text": "तुम पहले ही {pct} काम कर चुके हो, बस थोड़ा और!",
+      "gesture_cue": "emblem:thumbs_up"
+    },
+    {
+      "emotion": "encouraging",
+      "intensity": 2,
+      "text": "ठीक है, एक बार फिर से कोशिश करते हैं।",
+      "gesture_cue": "emblem:ok"
+    },
+    {
+      "emotion": "encouraging",
+      "intensity": 1,
+      "text": "bye bye बच्चों, कल फिर मिलेंगे, अभ्यास करते रहना।",
+      "gesture_cue": "emblem:wave"
+    },
+    {
+      "emotion": "excited",
+      "intensity": [
+        1,
+        2,
+        3
+      ],
+      "text": "वाह! हमारा पहला {topic} चल गया!",
+      "gesture_cue": "beat"
+    },
+    {
+      "emotion": "excited",
+      "intensity": [
+        1,
+        2,
+        3
+      ],
+      "text": "देखो, सिर्फ़ {n_small} lines में पूरा game बन गया!"
+    },
+    {
+      "emotion": "excited",
+      "intensity": [
+        1,
+        2,
+        3
+      ],
+      "text": "इस हफ़्ते {n_big} लोगों ने हमारी website देखी!"
+    },
+    {
+      "emotion": "excited",
+      "intensity": 3,
+      "text": "ये तो कमाल है, सब ख़ुशी से झूम उठो!"
+    },
+    {
+      "emotion": "excited",
+      "intensity": 2,
+      "text": "सामने screen पर देखो, कितना सुंदर रंग आया है!",
+      "gesture_cue": "pointing:board"
+    },
+    {
+      "emotion": "excited",
+      "intensity": 1,
+      "text": "This is amazing, हमारा robot अपने आप चल पड़ा!"
+    },
+    {
+      "emotion": "serious",
+      "intensity": [
+        1,
+        2,
+        3
+      ],
+      "text": "ध्यान से सुनो, {topic} में एक भी ग़लती पूरा program रोक सकती है।"
+    },
+    {
+      "emotion": "serious",
+      "intensity": [
+        1,
+        2,
+        3
+      ],
+      "text": "Exam {date} को है, उससे पहले पूरा syllabus ख़त्म करना है।"
+    },
+    {
+      "emotion": "serious",
+      "intensity": 2,
+      "text": "अपना password किसी को मत बताना, यह बहुत ज़रूरी है।"
+    },
+    {
+      "emotion": "serious",
+      "intensity": 2,
+      "text": "रुको, पहले पूरा सवाल पढ़ो, फिर जवाब लिखो।",
+      "gesture_cue": "emblem:stop"
+    },
+    {
+      "emotion": "serious",
+      "intensity": 1,
+      "text": "ये नियम विशेष ध्यान से याद रखना, exam में ज़रूर आएँगे।"
+    },
+    {
+      "emotion": "serious",
+      "intensity": 2,
+      "text": "Never share your password, यह बात हमेशा याद रखना।",
+      "gesture_cue": "beat"
+    },
+    {
+      "emotion": "questioning",
+      "intensity": [
+        1,
+        2,
+        3
+      ],
+      "text": "बताओ, {n_two} में से {n_small} घटाएँ तो कितना बचेगा?"
+    },
+    {
+      "emotion": "questioning",
+      "intensity": [
+        1,
+        2,
+        3
+      ],
+      "text": "अगर एक pen {money} का है, तो {n_small} pens कितने के होंगे?"
+    },
+    {
+      "emotion": "questioning",
+      "intensity": [
+        1,
+        2,
+        3
+      ],
+      "text": "क्या तुम बता सकते हो कि {topic} का काम क्या है?",
+      "gesture_cue": "pointing:viewer"
+    },
+    {
+      "emotion": "questioning",
+      "intensity": [
+        1,
+        2,
+        3
+      ],
+      "text": "class {time} बजे शुरू हुई थी, तो अब तक कितना समय हुआ?"
+    },
+    {
+      "emotion": "questioning",
+      "intensity": 3,
+      "text": "समझ आया? किसी को कोई सवाल?"
+    },
+    {
+      "emotion": "questioning",
+      "intensity": 2,
+      "text": "इनमें से कौन सा जवाब सही है, बाएँ वाला या दाएँ वाला?",
+      "gesture_cue": "pointing:left"
+    },
+    {
+      "emotion": "questioning",
+      "intensity": 2,
+      "text": "What do you think, यह जवाब सही है या ग़लत?",
+      "gesture_cue": "pointing:right"
+    },
+    {
+      "emotion": "praising",
+      "intensity": [
+        1,
+        2,
+        3
+      ],
+      "text": "शाबाश! {pct} marks, बहुत बढ़िया!",
+      "gesture_cue": "emblem:thumbs_up"
+    },
+    {
+      "emotion": "praising",
+      "intensity": [
+        1,
+        2,
+        3
+      ],
+      "text": "तुमने {topic} बिल्कुल सही समझा, मुझे बहुत ख़ुशी हुई।"
+    },
+    {
+      "emotion": "praising",
+      "intensity": [
+        1,
+        2,
+        3
+      ],
+      "text": "इस बार वह पूरी class में {ordinal} आया, उसकी मेहनत रंग लाई।"
+    },
+    {
+      "emotion": "praising",
+      "intensity": 1,
+      "text": "अच्छा किया, ऐसे ही मेहनत करते रहो।"
+    },
+    {
+      "emotion": "praising",
+      "intensity": 2,
+      "text": "नमस्ते बच्चों, आज सबने बहुत अच्छा काम किया!",
+      "gesture_cue": "emblem:namaste"
+    },
+    {
+      "emotion": "praising",
+      "intensity": 3,
+      "text": "Well done, तुमने पूरा code अपने आप लिखा!",
+      "gesture_cue": "beat"
+    },
+    {
+      "emotion": "empathetic",
+      "intensity": [
+        1,
+        2,
+        3
+      ],
+      "text": "कोई बात नहीं, {topic} में ग़लती होना आम बात है।"
+    },
+    {
+      "emotion": "empathetic",
+      "intensity": 2,
+      "text": "अगर आज मन नहीं लग रहा, तो थोड़ा आराम कर लो।"
+    },
+    {
+      "emotion": "empathetic",
+      "intensity": [
+        1,
+        2,
+        3
+      ],
+      "text": "मुझे पता है {n_small} बार fail होना बुरा लगता है, पर हिम्मत मत हारो।"
+    },
+    {
+      "emotion": "empathetic",
+      "intensity": 3,
+      "text": "परेशान मत हो, हम मिलकर इसे ठीक करेंगे।",
+      "gesture_cue": "pointing:self"
+    },
+    {
+      "emotion": "empathetic",
+      "intensity": 2,
+      "text": "कृपया अपनी परेशानी बताओ, कुछ भी मत छिपाओ।"
+    },
+    {
+      "emotion": "empathetic",
+      "intensity": 2,
+      "text": "नीचे देखो, तुम्हारी किताब में इसका आसान तरीका दिया है।",
+      "gesture_cue": "pointing:down"
+    },
+    {
+      "emotion": "empathetic",
+      "intensity": 1,
+      "text": "It's okay to be confused, धीरे-धीरे सब समझ आ जाएगा।"
+    },
+    {
+      "emotion": "explaining",
+      "intensity": 2,
+      "text": "बस 1 बात याद रखना: रोज़ थोड़ा अभ्यास करो।",
+      "gesture_cue": "counting:1"
+    },
+    {
+      "emotion": "neutral",
+      "intensity": 2,
+      "text": "इस test में कुल 10 सवाल हैं, सबके जवाब लिखने हैं।",
+      "gesture_cue": "counting:10"
+    },
+    {
+      "emotion": "empathetic",
+      "intensity": 2,
+      "text": "दुःख की बात है कि आज समय कम पड़ गया, कल इसे पूरा करेंगे।"
+    },
+    {
+      "emotion": "explaining",
+      "intensity": 2,
+      "text": "graph ऐसे ऊपर की तरफ़ जाता है, धीरे-धीरे बढ़ता हुआ।",
+      "gesture_cue": "iconic"
+    },
+    {
+      "emotion": "explaining",
+      "intensity": 1,
+      "text": "गेंद ऐसी गोल होती है, बिल्कुल पृथ्वी की तरह।",
+      "gesture_cue": "iconic"
+    },
+    {
+      "emotion": "serious",
+      "intensity": 2,
+      "text": "अपनी क़लम और copy हमेशा साथ लेकर आना, क़ायदे से काम करना है।"
+    },
+    {
+      "emotion": "neutral",
+      "intensity": [
+        1,
+        2,
+        3
+      ],
+      "text": "आज हम Python में function, loop और variable, तीनों का use करेंगे।"
+    },
+    {
+      "emotion": "excited",
+      "intensity": [
+        2,
+        3
+      ],
+      "text": "Let's start with the basics, पहले अपना laptop on करो!"
+    },
+    {
+      "emotion": "explaining",
+      "intensity": [
+        1,
+        2
+      ],
+      "text": "First of all, file को save करो, फिर program run करो।"
+    },
+    {
+      "emotion": "explaining",
+      "intensity": [
+        1,
+        2,
+        3
+      ],
+      "text": "देखो, जब हम कोई भी program लिखते हैं, तो पहले यह सोचते हैं कि हमें क्या चाहिए, फिर उसे छोटे-छोटे हिस्सों में बाँटकर एक-एक करके लिखते जाते हैं।"
+    },
+    {
+      "emotion": "encouraging",
+      "intensity": [
+        1,
+        2,
+        3
+      ],
+      "text": "अगर तुम रोज़ सिर्फ़ थोड़ी देर भी ध्यान से अभ्यास करोगे, तो कुछ ही हफ़्तों में तुम्हें ख़ुद फ़र्क़ दिखने लगेगा और सब कुछ आसान लगने लगेगा।"
+    },
+    {
+      "emotion": "questioning",
+      "intensity": [
+        1,
+        2,
+        3
+      ],
+      "text": "अब सोचो, अगर हमें पूरी class के सारे students के नाम एक साथ रखने हों, तो हम कौन सा तरीका चुनेंगे और क्यों चुनेंगे?"
+    },
+    {
+      "emotion": "serious",
+      "intensity": [
+        1,
+        2,
+        3
+      ],
+      "text": "याद रखो, exam में जो भी लिखो, अपनी समझ से लिखो, क्योंकि किसी और की नक़ल करने से न तो कुछ सीखोगे और न ही आगे काम आएगा।"
+    },
+    {
+      "emotion": "praising",
+      "intensity": [
+        1,
+        2,
+        3
+      ],
+      "text": "तुमने आज जिस तरह से हर सवाल को ध्यान से पढ़ा, सोचा और फिर बिना जल्दबाज़ी के सही जवाब लिखा, वह सच में बहुत अच्छा था।"
+    },
+    {
+      "emotion": "empathetic",
+      "intensity": [
+        1,
+        2,
+        3
+      ],
+      "text": "मुझे पता है कि घर पर पढ़ाई के लिए हमेशा शांत जगह नहीं मिलती, इसलिए जब भी थोड़ा समय मिले, बस उतना ही पढ़ लेना भी काफ़ी है।"
+    },
+    {
+      "emotion": "excited",
+      "intensity": [
+        1,
+        2,
+        3
+      ],
+      "text": "चलो!"
+    },
+    {
+      "emotion": "serious",
+      "intensity": [
+        1,
+        2,
+        3
+      ],
+      "text": "ध्यान दो।"
+    },
+    {
+      "emotion": "praising",
+      "intensity": [
+        1,
+        2,
+        3
+      ],
+      "text": "बहुत ख़ूब!"
+    },
+    {
+      "emotion": "neutral",
+      "intensity": [
+        1,
+        2,
+        3
+      ],
+      "text": "इस देश की आबादी लगभग 1,40,00,00,000 है, यानी 140 करोड़।"
+    },
+    {
+      "emotion": "explaining",
+      "intensity": [
+        1,
+        2,
+        3
+      ],
+      "text": "इस game में हमें score, timer और level, तीनों screen पर दिखाने हैं।"
+    }
+  ]
+}

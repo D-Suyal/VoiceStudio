@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "note": "How much a recording script set must cover (lingo.data.coverage_script). 'pilot' fits the 30-minute pilot; 'full' a teacher's 2-4 hours. Line counts are lines; sound counts are occurrences in the text as read aloud. Proposals: revisit after the pilot.",
+  "phases": {
+    "pilot": {
+      "lines_per_emotion": 10,
+      "lines_per_emotion_intensity": 2,
+      "cues_per_gesture_type": 3,
+      "counting_values": [1, 2, 3, 4, 5],
+      "lines_per_pointing_target": 1,
+      "lines_per_emblem": 1,
+      "lines_per_number_pattern": 2,
+      "sound_occurrences": 3,
+      "rare_sound_occurrences": 1,
+      "lines_per_mix": 5,
+      "lines_per_shape": 5
+    },
+    "full": {
+      "lines_per_emotion": 60,
+      "lines_per_emotion_intensity": 15,
+      "cues_per_gesture_type": 20,
+      "counting_values": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+      "lines_per_pointing_target": 5,
+      "lines_per_emblem": 5,
+      "lines_per_number_pattern": 10,
+      "sound_occurrences": 20,
+      "rare_sound_occurrences": 3,
+      "lines_per_mix": 40,
+      "lines_per_shape": 30
+    }
+  },
+  "gesture_types": ["beat", "pointing", "counting", "iconic", "metaphoric", "emblem"],
+  "rare_sounds": ["ञ", "ढ़", "ष", "ऋ", "ऐ", "औ", "ऑ", "क़", "ख़", "ग़", "फ़", "ड़", "ः", "ँ", "झ", "ढ", "ठ", "ण", "घ"],
+  "ignored_sounds": ["ङ", "ळ", "ऌ", "ॠ", "य़", "ॲ", "ॐ"]
+}

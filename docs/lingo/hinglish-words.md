@@ -16,7 +16,7 @@ The first match wins:
 | Order | Source | Reviewed? |
 |---|---|---|
 | 1 | **custom**: a spelling corrected or confirmed in the app (stored in `lingo.db`) | As saved; a correction counts as reviewed |
-| 2 | **list**: the bundled word list `lingo/tts/hinglish_words.v1.json` (564 words from the recording kit, the evaluation set, the listening-test lines and the manual tests) | Only the words in its `reviewed` list |
+| 2 | **list**: the bundled word list `lingo/tts/hinglish_words.v1.json` (573 words from the recording kit, the evaluation set, the listening-test lines, the coverage-script templates and the manual tests) | Only the words in its `reviewed` list |
 | 3 | **letters**: abbreviations and single letters, read letter by letter (OTP → ओटीपी, x → एक्स). A capital "A" followed by an English word is the article instead ("A function is …"), while "option A" stays a letter | Yes |
 | 4 | **rules**: English spelling rules, for any other word | No. Only an approximation |
 

@@ -94,7 +94,7 @@ becomes पिज़्ज़ा. Mark each spelling OK, or write the spelling t
 the word is actually said. Only the words used in the test lines must be done
 before the test.
 
-The full list has 564 words. The rest can be reviewed later, and must be done
+The full list has 573 words. The rest can be reviewed later, and must be done
 before lessons ship. See [hinglish-words.md](hinglish-words.md).
 
 The two files are `lines.csv` and `words.csv`. The reviewer fills in the empty

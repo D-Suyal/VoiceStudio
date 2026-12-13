@@ -1,0 +1,13 @@
+{
+  "name": "com.lingo.importer",
+  "version": "0.1.0",
+  "displayName": "Lingo Importer",
+  "description": "Plays and bakes Lingo face animation (lingo.face/1: ARKit 52 blendshapes plus head and eye angles) on a character, synced to the line's audio. Includes a blind A/B panel for comparing two face sources.",
+  "unity": "6000.0",
+  "dependencies": {
+    "com.unity.nuget.newtonsoft-json": "3.2.1"
+  },
+  "author": {
+    "name": "Lingo"
+  }
+}

@@ -75,6 +75,12 @@
                     "hi",
                     "en"
                   ]
+                },
+                "score": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1,
+                  "description": "Aligner confidence in this word (lingo.data.align)."
                 }
               }
             }

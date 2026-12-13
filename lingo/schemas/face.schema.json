@@ -53,6 +53,30 @@
     "source": {
       "type": "string"
     },
+    "capture": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "How the frames were imported from the capture (lingo.data.face).",
+      "properties": {
+        "offset_s": {
+          "type": "number"
+        },
+        "frames_captured": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "frames_outside_capture": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "angle_unit_in_csv": {
+          "enum": [
+            "radians",
+            "degrees"
+          ]
+        }
+      }
+    },
     "frames": {
       "type": "array",
       "items": {

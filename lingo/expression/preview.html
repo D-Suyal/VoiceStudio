@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lingo face preview</title>
+<style>
+  :root { --ink: #1d232b; --muted: #5b6573; --line: #d9dee5; --paper: #fff; --wash: #f4f6f8; --accent: #2457c5; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--wash); color: var(--ink);
+    font: 15px/1.5 system-ui, -apple-system, "Segoe UI", "Noto Sans", "Noto Sans Devanagari", sans-serif; }
+  main { max-width: 900px; margin: 0 auto; padding: 20px 16px 48px; display: grid; gap: 16px; grid-template-columns: 420px 1fr; }
+  @media (max-width: 760px) { main { grid-template-columns: 1fr; } }
+  .panel { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 16px; }
+  h1 { font-size: 1.15rem; margin: 0 0 4px; grid-column: 1 / -1; }
+  .muted { color: var(--muted); }
+  .line { font-size: 1.2rem; margin: 6px 0 12px; }
+  audio { width: 100%; }
+  .bars { display: grid; grid-template-columns: 9rem 1fr 3rem; gap: 4px 8px; align-items: center; font-size: .85rem; }
+  .bar { height: 8px; background: var(--wash); border-radius: 4px; overflow: hidden; }
+  .bar > span { display: block; height: 100%; background: var(--accent); width: 0; }
+  svg { width: 100%; height: auto; display: block; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Face preview</h1>
+  <div class="panel"><svg id="face" viewBox="0 0 400 460" role="img" aria-label="Animated face">
+    <g id="head">
+      <ellipse cx="200" cy="230" rx="140" ry="175" fill="#f3d7c0" stroke="#c9a88f" stroke-width="2"/>
+      <g id="eyeL"><ellipse cx="145" cy="200" rx="30" ry="18" fill="#fff" stroke="#9b8576"/>
+        <circle class="iris" cx="145" cy="200" r="10" fill="#4a3b30"/>
+        <rect class="lid" x="113" y="180" width="64" height="0" fill="#f3d7c0"/></g>
+      <g id="eyeR"><ellipse cx="255" cy="200" rx="30" ry="18" fill="#fff" stroke="#9b8576"/>
+        <circle class="iris" cx="255" cy="200" r="10" fill="#4a3b30"/>
+        <rect class="lid" x="223" y="180" width="64" height="0" fill="#f3d7c0"/></g>
+      <path id="browL" d="" stroke="#5a4636" stroke-width="7" stroke-linecap="round" fill="none"/>
+      <path id="browR" d="" stroke="#5a4636" stroke-width="7" stroke-linecap="round" fill="none"/>
+      <path d="M200 215 Q188 265 200 272 Q212 265 200 215" fill="none" stroke="#c9a88f" stroke-width="2"/>
+      <path id="mouth" d="" fill="#7a2f2f" stroke="#a5524f" stroke-width="3"/>
+    </g>
+  </svg></div>
+  <div class="panel">
+    <p class="muted" id="about"></p>
+    <p class="line" lang="hi" id="text"></p>
+    <audio id="audio" controls src="audio.wav"></audio>
+    <p class="muted" id="clock">frame 0</p>
+    <div class="bars" id="bars"></div>
+  </div>
+</main>
+<script>
+const DATA = /*FACE_DATA*/null;
+const at = Object.fromEntries(DATA.channels.map((name, i) => [name, i]));
+const audio = document.getElementById("audio");
+document.getElementById("text").textContent = DATA.text;
+document.getElementById("about").textContent = `${DATA.line} · ${DATA.emotion} (${DATA.strength}) · ${DATA.frames.length} frames at ${DATA.fps} fps`;
+const SHOWN = ["jawOpen", "mouthClose", "mouthPucker", "mouthSmileLeft", "eyeBlinkLeft", "browInnerUp", "headPitch", "headRoll", "leftEyeYaw"];
+const bars = document.getElementById("bars");
+const barFill = {};
+for (const name of SHOWN) {
+  const fill = document.createElement("span");
+  const bar = document.createElement("div"); bar.className = "bar"; bar.append(fill);
+  const value = document.createElement("span"); value.className = "muted";
+  bars.append(Object.assign(document.createElement("span"), { textContent: name }), bar, value);
+  barFill[name] = [fill, value];
+}
+const $ = (id) => document.getElementById(id);
+
+function draw(frame) {
+  const v = (name) => frame[at[name]] || 0;
+  // Head: yaw/pitch shift the face, roll rotates it (degrees).
+  $("head").setAttribute("transform",
+    `translate(${v("headYaw") * 3} ${-v("headPitch") * 3}) rotate(${v("headRoll")} 200 230)`);
+  for (const [side, eye, brow, cx, inner, outer] of [["Left", "eyeR", "browR", 255, 228, 288], ["Right", "eyeL", "browL", 145, 172, 112]]) {
+    // The character's left eye is on the viewer's right.
+    const g = $(eye);
+    const blink = Math.min(1, v(`eyeBlink${side}`) + v(`eyeSquint${side}`) * 0.3 - v(`eyeWide${side}`) * 0.3);
+    g.querySelector(".lid").setAttribute("height", String(Math.max(0, blink) * 38));
+    const yaw = v(side === "Left" ? "leftEyeYaw" : "rightEyeYaw"), pitch = v(side === "Left" ? "leftEyePitch" : "rightEyePitch");
+    g.querySelector(".iris").setAttribute("cx", String(cx + yaw * 0.9));
+    g.querySelector(".iris").setAttribute("cy", String(200 - pitch * 0.7));
+    const innerUp = v("browInnerUp") * 14 - v(`browDown${side}`) * 10;
+    const outerUp = v(`browOuterUp${side}`) * 14 - v(`browDown${side}`) * 4;
+    $(brow).setAttribute("d", `M${inner} ${165 - innerUp} Q${(inner + outer) / 2} ${155 - (innerUp + outerUp) / 2} ${outer} ${168 - outerUp}`);
+  }
+  const smile = (v("mouthSmileLeft") + v("mouthSmileRight")) / 2, frown = (v("mouthFrownLeft") + v("mouthFrownRight")) / 2;
+  const stretch = (v("mouthStretchLeft") + v("mouthStretchRight")) / 2;
+  const round = Math.max(v("mouthPucker"), v("mouthFunnel"));
+  const width = 70 + smile * 22 + stretch * 22 - round * 34;
+  const open = Math.max(0, v("jawOpen") - v("mouthClose")) * 60 + (v("mouthLowerDownLeft") + v("mouthLowerDownRight")) * 6;
+  const corner = 318 - smile * 10 + frown * 10, mid = 318;
+  const x0 = 200 - width / 2, x1 = 200 + width / 2;
+  const top = mid - open * 0.3 - round * 4, bottom = mid + open * 0.7 + round * 4;
+  $("mouth").setAttribute("d", `M${x0} ${corner} Q200 ${top - 4} ${x1} ${corner} Q200 ${bottom + 4} ${x0} ${corner} Z`);
+  for (const name of SHOWN) {
+    const value = v(name), angle = name.startsWith("head") || name.endsWith("Yaw");
+    barFill[name][0].style.width = `${Math.min(100, Math.abs(angle ? value / 15 : value) * 100)}%`;
+    barFill[name][1].textContent = angle ? `${value.toFixed(1)}°` : value.toFixed(2);
+  }
+}
+
+function tick() {
+  const index = Math.min(DATA.frames.length - 1, Math.floor(audio.currentTime * DATA.fps));
+  draw(DATA.frames[index]);
+  $("clock").textContent = `frame ${index} · ${audio.currentTime.toFixed(2)} s`;
+  requestAnimationFrame(tick);
+}
+draw(DATA.frames[0]);
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>

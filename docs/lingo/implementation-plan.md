@@ -217,6 +217,11 @@ bake-off report exists.
      blendshape solve, or a solve against our character's ARKit poses.
    - **Go** if 20 Hinglish lines look correct (lips close on p, b and m; vowels
      open), it runs faster than real time, and all 52 channels are mapped.
+   **Tested (2026-12-12/13): conditional go** ([audio2face.md](audio2face.md)).
+   It runs from its ONNX file on the CPU, faster than real time, with NVIDIA's
+   processing reproduced from the SDK source, and outputs the 52 ARKit shapes
+   natively. On Hinglish it opens the mouth less than on English; people
+   compare it with the rule-based lips before integration.
 2. **Audio2Face integration.** A sidecar in its own environment, driven over the
    `SubprocessBackend` message protocol.
    - Inputs: 16 kHz audio and an emotion vector taken from `emotion_map`.
@@ -280,6 +285,13 @@ in Unity.
    Track 6 replaces the beat and filler gestures. Specific gestures named in the
    script (counting, pointing, emblems) still come from the library.
 
+**Built (2026-12-12):** 3.1–3.3 for generated lines, with Track 2.5's
+fallback lips driven by the aligner's letter timings instead of Rhubarb
+(Hindi-aware, nothing more to install): `lingo/expression/`,
+`lingo/face/lipsync.py`, `python -m lingo.expression animate` and a browser
+preview ([expression.md](expression.md)). Gestures (3.4, 3.5) wait for
+recordings.
+
 **Done when:** a lesson exports face, eyes, head and body motion that looks
 believable in Unity and matches the emotions in `emotion.json`.
 
@@ -323,6 +335,13 @@ run again safely and updates the take's `status`.
     type, number pattern and Hindi/English sound has enough examples. A native
     speaker reviews its output.
 
+**Built (2026-12-12):** 4.1 import, 4.2 sync, 4.3 master audio and sentence
+clips, 4.5 face import and 4.9 gesture library, in `lingo/data/` with
+`python -m lingo.data` ([data-preparation.md](data-preparation.md)), tested on a
+synthetic recording day. Device files are paired to takes by their sound.
+Still to build: 4.4 word timings, 4.6–4.7 body capture, 4.8 labelling, 4.10
+coverage scripts.
+
 **Done when:** the 30-minute pilot recording turns into approved takes with
 all derived files.
 
@@ -365,6 +384,11 @@ it.
    - Every trained model records which manifest version it used.
 8. **Golden fixtures.** A tiny anonymised sample dataset is committed for tests:
    one good take, plus deliberately broken ones.
+
+**Built (2026-12-12):** all eight items, in `lingo/validate/` with
+`python -m lingo.validate` and `/lingo/data/*` ([data-validation.md](data-validation.md)).
+The golden fixtures are a generated sample folder plus 28 named breakages, each
+caught with its own error code. The pilot dataset is still to come.
 
 **Done when:** every broken fixture is caught with a clear error, and the pilot
 dataset passes and produces manifest v001.
