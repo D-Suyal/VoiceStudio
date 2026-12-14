@@ -34,7 +34,9 @@ from services import tts_backend, asr_backend, llm_backend, translation_engines
 from services.audio_dsp import list_effect_presets
 from services.performance_readiness import inventory_only
 from api.schemas import EffectPresetsResponse
-from api.public_engine_metadata import public_backends, public_unavailability
+from api.public_engine_metadata import (
+    public_backends, public_unavailability, tts_engine_capabilities,
+)
 
 router = APIRouter()
 logger = logging.getLogger("omnivoice.engines_api")
@@ -96,10 +98,12 @@ def _family_payload(family: str, module):
             if engine_id == active:
                 backend["supported_language_names"] = tts_backend.language_options(active)
                 backend["rendered_dialects"] = tts_backend.rendered_dialects(active)
-            if engine_id == active == "mlx-audio":
-                # Constructor resolves model preferences only; never loads weights.
+            if engine_id == "mlx-audio":
+                # Constructor resolves model preferences only; never loads weights,
+                # so an inactive row reports its configured model's cloning too.
                 _mlx = tts_backend.MLXAudioBackend()
                 backend["supports_cloning"] = _mlx.supports_cloning
+            if engine_id == active == "mlx-audio":
                 # Only the selected model's own voices (#4344): Kokoro's
                 # roster is meaningless under VoxCPM2, CSM, Qwen3 and the rest.
                 backend["preset_voices"] = _mlx.active_preset_voices()
@@ -116,6 +120,9 @@ def _family_payload(family: str, module):
                         exc_info=True,
                     )
                     backend["license_accepted"] = False
+            backend["capabilities"] = tts_engine_capabilities(backend)
+            backend.pop("catalogue_language_codes", None)
+            backend.pop("supports_instruct", None)
     return {
         "active": active,
         "active_model": model,
@@ -351,7 +358,7 @@ def argos_pack_status(request: ArgosPackRequest):
 
 @router.post(
     "/engines/translation/argos/packs/install",
-    dependencies=[Depends(require_admin)],
+    dependencies=[Depends(require_admin), Depends(require_desktop)],
 )
 async def install_argos_packs(request: ArgosPackRequest):
     source, targets = _argos_pack_request(request)
@@ -386,7 +393,7 @@ def select_translation_engine(request: TranslationSelection):
 
 @router.post(
     "/engines/translation/{engine_id}/install",
-    dependencies=[Depends(require_admin)],
+    dependencies=[Depends(require_admin), Depends(require_desktop)],
 )
 async def install_translation_engine(engine_id: str):
     entry = translation_engines.get_engine(engine_id)
@@ -425,7 +432,7 @@ async def install_translation_engine(engine_id: str):
 
 @router.delete(
     "/engines/translation/{engine_id}",
-    dependencies=[Depends(require_admin)],
+    dependencies=[Depends(require_admin), Depends(require_desktop)],
 )
 async def uninstall_translation_engine(engine_id: str):
     entry = translation_engines.get_engine(engine_id)
@@ -641,7 +648,7 @@ def sidecar_install_status(engine_id: str, request: Request = None):
 
 @router.delete(
     "/engines/sidecar/{engine_id}/install",
-    dependencies=[Depends(require_admin)],
+    dependencies=[Depends(require_admin), Depends(require_desktop)],
 )
 def uninstall_sidecar_engine(engine_id: str):
     """Remove an app-managed sidecar install (checkout + venv + weights) and

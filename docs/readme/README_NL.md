@@ -443,7 +443,7 @@ iOS / iPadOS 17+ · Preview · Op apparaat, offline na modeldownload.
 
 Download de IPA en volg de instructies voor ondertekenen en sideloaden.
 
-[Downloaden](https://github.com/debpalash/VoiceStudio/releases/latest) · [Handleiding](../../docs/mobile.md#install)
+[App Store](https://apps.apple.com/app/id6825961700) · [Downloaden](https://github.com/debpalash/VoiceStudio/releases/latest) · [Handleiding](../../docs/mobile.md#install)
 
 </blockquote>
 
@@ -501,6 +501,7 @@ Upgraden vanaf 0.5.3 of ouder (de Tauri-app)? [Installeer de nieuwe app afzonder
 | Behoefte | Begin hier |
 |---|---|
 | Hulp bij het instellen | [Problemen oplossen](../../docs/install/troubleshooting.md) · [Modeldownloads](../../docs/downloading-models.md) |
+| Interface | [De taal van de interface wijzigen](../../docs/electron-language-picker.md#change-the-interface-language) · 50 talen |
 | Gidsen | [Nasynchronisatie met meerdere sprekers](../../docs/dubbing/multi-speaker-guide.md) · [Expressieve spraak](../../docs/expressive-speech.md) · [Nasynchronisaties exporteren](../../docs/dubbing/export.md) |
 | Modellen & kwaliteit | [Enginehandleidingen](../../docs/engines/README.md) · [whisper.cpp ASR](../../docs/engines/whisper-cpp.md) · [Benchmarks](../../docs/benchmarks.md) |
 | Integraties | [CLI](../../docs/install/script.md#terminal-command) · [Lokale API](../../docs/speech-platform.md) · [MCP](../../docs/mcp.md) · [Voorbeelden](../../examples/README.md) |

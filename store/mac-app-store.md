@@ -4,15 +4,17 @@ Status: signing credentials are provisioned and the compliance gate passes;
 signed sandbox validation of the Apple silicon build is next. No package has
 been submitted.
 
-App Store Connect: [VoiceStudio Pro for Mac](https://appstoreconnect.apple.com/apps/6829361961/distribution/macos/version/inflight).
+App Store Connect: [VoiceStudio for Mac](https://appstoreconnect.apple.com/apps/6845800088/distribution/macos/version/inflight),
+the open-source app's own record (created 2026-12-11). VoiceStudio Pro for Mac
+(`sh.voicestudio.pro`) is a separate product; open-source builds never upload to it.
 
-Bundle identifier: `sh.voicestudio.pro` (team `CR8M2NTH2K`), recorded in
+Bundle identifier: `sh.voicestudio.mac` (team `CR8M2NTH2K`), recorded in
 `store/metadata.json` → `identity.macAppStore`. Only MAS packages use this
 identifier; other distribution targets retain `com.voicestudio.desktop`.
 Provisioning profiles must authorize the MAS identifier.
 
 The MAS signature carries `com.apple.application-identifier`
-(`CR8M2NTH2K.sh.voicestudio.pro`), `com.apple.developer.team-identifier` and
+(`CR8M2NTH2K.sh.voicestudio.mac`), `com.apple.developer.team-identifier` and
 the team-prefixed `com.apple.security.application-groups` entry Electron's
 sandboxed IPC needs; the MAS Info.plist adds `ElectronTeamID` and
 `ITSAppUsesNonExemptEncryption = false` (HTTPS and OS cryptography only).
@@ -25,8 +27,11 @@ for arm64 and x64. It has read-only repository permissions. Run from `main` with
 to App Store Connect for TestFlight with the `app-store-connect` environment's API
 key (`APP_STORE_CONNECT_KEY_ID`, `APP_STORE_CONNECT_ISSUER_ID`,
 `APP_STORE_CONNECT_API_KEY`), using the workflow run number as the build number.
-Intel Macs keep the remote-backend direct download. It never creates the listing,
-submits for review or publishes. Direct Developer ID
+Intel Macs keep the remote-backend direct download. With `submit_for_review`
+also ticked (every Stable release), the `submit-for-review` job then submits that
+build for App Store review once Apple has processed it; see
+[`RELEASING.md`](../docs/RELEASING.md#store-uploads). It never creates the listing
+or edits its screenshots, privacy answers or review details. Direct Developer ID
 DMG/ZIP builds retain their existing configuration, updater and notarization.
 
 ## Current blockers
@@ -51,9 +56,9 @@ submission:
 
 The bundled `voicestudio` command ships in the App Store build too, signed as
 its own sandboxed tool (`electron/build/entitlements.mas.cli.plist`, identifier
-`sh.voicestudio.pro.cli`). It cannot inherit the app's sandbox: macOS kills an
+`sh.voicestudio.mac.cli`). It cannot inherit the app's sandbox: macOS kills an
 inheriting tool started from Terminal. It may only reach loopback HTTP and the
-team-prefixed group container `CR8M2NTH2K.sh.voicestudio.pro`, where it keeps
+team-prefixed group container `CR8M2NTH2K.sh.voicestudio.mac`, where it keeps
 its configuration and cache and reads the app's `backend.json` record. The
 sandboxed app publishes the record there instead of in its own container.
 
@@ -110,7 +115,7 @@ execute model-supplied Python still need packaged code and sandbox validation;
 do not silently remove those capabilities or declare that catalogue ready.
 
 The private development candidate has passed deep/strict signature validation
-and an offline backend startup from its own `sh.voicestudio.pro` container on
+and an offline backend startup from its own `sh.voicestudio.mac` container on
 2026-11-01. An explicit KittenTTS weight download followed by UI generation
 produced a finite, non-silent 9.14-second WAV at 24 kHz. This does not establish
 Apple Distribution signing, receipt
@@ -150,6 +155,9 @@ export UV_PROJECT_ENVIRONMENT=/private/tmp/voicestudio-mas-python
 export UV_PYTHON_PREFERENCE=only-managed
 uv python install 3.11
 uv sync --frozen --no-dev --no-editable --no-install-project --python 3.11
+"$UV_PROJECT_ENVIRONMENT/bin/python" scripts/mas_openblas_wheels.py --lock uv.lock > /private/tmp/mas-openblas.txt
+uv pip install --no-config --python "$UV_PROJECT_ENVIRONMENT/bin/python" \
+  --no-deps --reinstall --require-hashes -r /private/tmp/mas-openblas.txt
 "$UV_PROJECT_ENVIRONMENT/bin/python" scripts/stage_mas_python.py \
   --python "$UV_PROJECT_ENVIRONMENT/bin/python" --lock uv.lock \
   --output electron/build/python-runtime
@@ -161,6 +169,19 @@ Both staging commands refuse to overwrite existing outputs. They inventory
 bytes and preserve licence notices; their manifests record inventory, not
 clearance (`redistributionApproved: false`). Clearance lives only in
 `store/compliance.json`; no staging result overrides the compliance gate.
+
+App Review rejects binaries that reference non-public symbols (guideline
+2.5.1). SciPy's macOS 14 wheels link Accelerate's private BLAS symbols, so the
+build installs SciPy's locked macOS 12 wheel, which bundles a prefixed OpenBLAS.
+The stager drops Tcl/Tk (it links a private AppKit symbol and the backend never
+uses it) and fails if any staged binary still imports a symbol App Review has
+rejected (`REJECTED_SYMBOLS` in `scripts/stage_mas_python.py`; add new ones
+there when Apple reports them).
+
+The sandboxed backend listens on `127.0.0.1` for the app window, which needs
+the `com.apple.security.network.server` entitlement. Keep that explanation in
+the App Review Information notes; automated review otherwise reports the
+entitlement as unused (guideline 2.4.5).
 
 Phonemizer's pinned espeak adapter normally copies a native library into a
 temporary directory, which the Mac sandbox refuses to load. The MAS stager
@@ -183,7 +204,7 @@ node scripts/validate_store_foundation.mjs --distribution=mac-app-store
 bun run --cwd electron typecheck
 VOICESTUDIO_DISTRIBUTION=mac-app-store node electron/tests/packaging-contract.mjs
 uv run pytest tests/test_mac_app_store_workflow.py -q
-uv run pytest tests/test_mas_python_runtime.py tests/test_mas_media_runtime.py \
+uv run pytest tests/test_mas_python_runtime.py tests/test_mas_openblas_wheels.py tests/test_mas_media_runtime.py \
   tests/test_bundled_code_policy.py tests/test_bundled_espeak.py \
   tests/test_sandbox_bookmarks.py tests/test_path_authorization.py -q
 ```
@@ -209,8 +230,8 @@ Native signing refreshes only the affected hashes before sealing the app.
 Before a private build, the owner provides repository secrets for the App Store
 application certificate, installer certificate and provisioning profile. They
 were provisioned on 2026-12-10 (Mac App Distribution and Mac Installer
-Distribution certificates, App Store profile "VoiceStudio Pro Mac App Store
-2026-12"); all three expire on 2027-12-09/10 and must be renewed, and the
+Distribution certificates; App Store profile "VoiceStudio Mac App Store
+2026-12" for `sh.voicestudio.mac`, replaced 2026-12-11); all three expire on 2027-12-09/10 and must be renewed, and the
 secrets replaced, before then:
 
 - `ELECTRON_MAC_APP_STORE_CSC_LINK`
@@ -224,7 +245,9 @@ details, privacy answers, age rating, territories and any scope reduction. Never
 place credentials or provisioning files in the repository.
 
 TestFlight uploads (`testflight` input) are owner-approved since 2026-12-10, so
-the signed sandbox build can be tested on real Macs. Request separate owner
+the signed sandbox build can be tested on real Macs. Since 2026-12-11 every
+published release uploads automatically: `electron-release.yml` dispatches this
+workflow from `main` with `release_tag` and `testflight`, and it builds that tag. Request separate owner
 approval before submitting for review, scheduling or publishing.
 
 ## Rollback and delisting

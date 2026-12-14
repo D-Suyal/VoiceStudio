@@ -33,6 +33,14 @@ const macRuntimeArch = process.env.VOICESTUDIO_RUST_TARGET?.startsWith('x86_64')
     ? 'arm64'
     : process.arch;
 const bundlesMasRuntime = isMacAppStore && macRuntimeArch === 'arm64';
+// The NSIS installer unpacks its payload with the Nsis7z plugin, which decodes
+// only plain LZMA2 and the BCJ filter. electron-builder 26.15.3's 7za applies
+// the ARM64 branch filter to arm64 executables (and BCJ2 to x64 ones); Nsis7z
+// skips those files and still reports success, so the Windows ARM64 installer
+// shipped without VoiceStudio.exe (#4700). Pin BCJ, as electron-builder
+// 26.15.6 does upstream. A non-empty filter is kept, and the packaging
+// contract rejects anything other than BCJ.
+if (process.platform === 'win32') process.env.ELECTRON_BUILDER_7Z_FILTER ||= 'BCJ';
 // Direct downloads are `VoiceStudio-<version>-<os>-<arch>.<ext>`; store builds
 // keep a label so they never collide with them. Releases up to v0.5.7-beta.3
 // used `VoiceStudio-Electron-*`; the installers still resolve those names.
@@ -69,7 +77,8 @@ export function distributionPackaging(target = DISTRIBUTION_TARGET) {
         core22: {
           confinement: 'strict',
           grade: 'stable',
-          title: PRODUCT_NAME,
+          // Store listing name; the installed app and launcher stay PRODUCT_NAME.
+          title: storeMetadata.listing.title,
           summary: storeMetadata.listing.shortDescription,
           description: storeMetadata.listing.description,
           allowNativeWayland: true,
@@ -154,6 +163,15 @@ const adhocSignMac = !isMacAppStore && !process.env.CSC_LINK;
 const macBuildNumber = process.env.VOICESTUDIO_MAC_BUILD_NUMBER?.trim();
 if (macBuildNumber && !/^\d+$/.test(macBuildNumber)) {
   throw new Error(`VOICESTUDIO_MAC_BUILD_NUMBER must be a whole number, got ${macBuildNumber}`);
+}
+
+/** App Store Connect takes only X.Y.Z as CFBundleShortVersionString, so a beta
+ * (X.Y.Z-beta.N) uploads as X.Y.Z under its own increasing build number, as iOS
+ * does (mobile/ios/scripts/prepare_resources.py marketing_version). */
+export function macAppStoreShortVersion(appVersion) {
+  const match = /^(\d+\.\d+\.\d+)(?:-beta\.\d+)?$/.exec(appVersion);
+  if (!match) throw new Error(`Unsupported Mac App Store version: ${appVersion}`);
+  return match[1];
 }
 
 /** @type {import('electron-builder').Configuration} */
@@ -311,6 +329,7 @@ export default {
     ],
   },
   mas: {
+    ...(isMacAppStore ? { bundleShortVersion: macAppStoreShortVersion(version) } : {}),
     entitlements: 'build/entitlements.mas.plist',
     entitlementsInherit: 'build/entitlements.mas.inherit.plist',
     ...(process.env.VOICESTUDIO_MAS_PROVISIONING_PROFILE

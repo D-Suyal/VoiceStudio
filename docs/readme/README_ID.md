@@ -443,7 +443,7 @@ iOS / iPadOS 17+ · Pratinjau · Di perangkat, offline setelah pengunduhan model
 
 Unduh IPA dan ikuti instruksi penandatanganan dan sideload.
 
-[Unduh](https://github.com/debpalash/VoiceStudio/releases/latest) · [Panduan](../../docs/mobile.md#install)
+[App Store](https://apps.apple.com/app/id6825961700) · [Unduh](https://github.com/debpalash/VoiceStudio/releases/latest) · [Panduan](../../docs/mobile.md#install)
 
 </blockquote>
 
@@ -501,6 +501,7 @@ Mengupgrade dari 0.5.3 atau lebih lama (aplikasi Tauri)? [Instal aplikasi baru s
 | Membutuhkan | Mulai di sini |
 |---|---|
 | Bantuan pengaturan | [Pemecahan Masalah](../../docs/install/troubleshooting.md) · [Unduhan model](../../docs/downloading-models.md) |
+| Antarmuka | [Ubah bahasa antarmuka](../../docs/electron-language-picker.md#change-the-interface-language) · 50 bahasa |
 | Panduan | [Sulih suara multi-pembicara](../../docs/dubbing/multi-speaker-guide.md) · [Ucapan ekspresif](../../docs/expressive-speech.md) · [Mengekspor sulih suara](../../docs/dubbing/export.md) |
 | Model & kualitas | [Panduan mesin](../../docs/engines/README.md) · [whisper.cpp ASR](../../docs/engines/whisper-cpp.md) · [Tolok ukur](../../docs/benchmarks.md) |
 | Integrasi | [CLI](../../docs/install/script.md#terminal-command) · [API Lokal](../../docs/speech-platform.md) · [MCP](../../docs/mcp.md) · [Contoh](../../examples/README.md) |

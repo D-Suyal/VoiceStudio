@@ -436,15 +436,15 @@ adb install -r VoiceStudio-*-android.apk
 <a id="install-ios"></a>
 
 <details>
-<summary><img src="docs/assets/platforms/apple.svg" alt="" width="20" height="20" /> <strong>iPhone / iPad</strong> · IPA · sideloading</summary>
+<summary><img src="docs/assets/platforms/apple.svg" alt="" width="20" height="20" /> <strong>iPhone / iPad</strong> · App Store · IPA</summary>
 
 <blockquote>
 
 iOS / iPadOS 17+ · Preview · On-device, offline after model download.
 
-Download the IPA and follow the signing and sideloading instructions.
+Install from the App Store, or download the IPA and follow the signing and sideloading instructions.
 
-[Download](https://github.com/debpalash/VoiceStudio/releases/latest) · [Guide](docs/mobile.md#install)
+[App Store](https://apps.apple.com/app/id6825961700) · [Download IPA](https://github.com/debpalash/VoiceStudio/releases/latest) · [Guide](docs/mobile.md#install)
 
 </blockquote>
 
@@ -502,6 +502,7 @@ Upgrading from 0.5.3 or older (the Tauri app)? [Install the new app separately](
 | Need | Start here |
 |---|---|
 | Setup help | [Troubleshooting](docs/install/troubleshooting.md) · [Model downloads](docs/downloading-models.md) |
+| Interface | [Change the interface language](docs/electron-language-picker.md#change-the-interface-language) · 50 languages |
 | Guides | [Multi-speaker dubbing](docs/dubbing/multi-speaker-guide.md) · [Expressive speech](docs/expressive-speech.md) · [Exporting dubs](docs/dubbing/export.md) |
 | Models & quality | [Engine guides](docs/engines/README.md) · [whisper.cpp ASR](docs/engines/whisper-cpp.md) · [Benchmarks](docs/benchmarks.md) |
 | Integrations | [CLI](docs/install/script.md#terminal-command) · [Local API](docs/speech-platform.md) · [MCP](docs/mcp.md) · [Examples](examples/README.md) |

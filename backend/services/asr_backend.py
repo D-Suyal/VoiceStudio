@@ -48,6 +48,8 @@ from typing import TYPE_CHECKING, Optional
 if TYPE_CHECKING:
     from collections.abc import Callable
 
+    from services.asr_vocabulary import Vocabulary
+
 logger = logging.getLogger("omnivoice.asr")
 
 # A single ASR transcribe must never block a request indefinitely. The chunked
@@ -1444,7 +1446,7 @@ class FasterWhisperBackend(ASRBackend):
 
     @classmethod
     def runtime_runs_out_of_process(cls):
-        """Report automatic Windows ROCm 10 inference containment."""
+        """Report automatic Windows ROCm inference containment."""
         from core.windows_rocm.asr_isolation import isolation_required
 
         return isolation_required()
@@ -1878,6 +1880,9 @@ class PyTorchWhisperBackend(ASRBackend):
     def __init__(self, asr_pipe=None, model_name: str | None = None):
         # Reuses the `_asr_pipe` attached to the TTS model when available.
         self._pipe = asr_pipe
+        # A pipeline handed in belongs to the TTS model; only one this instance
+        # built is released by unload().
+        self._owns_pipe = asr_pipe is None
         # Explicit checkpoint override. The capture picker passes the model it
         # verified is installed (the catalogue's ROCm entry), so the gate, the
         # loader and the dictation preflight all name the same repo. Callers
@@ -2007,6 +2012,32 @@ class PyTorchWhisperBackend(ASRBackend):
             if self._pipe is not None:
                 return
             self._build_pipe()
+
+    def unload(self) -> None:
+        """Drop a pipeline this instance built and return its device memory.
+
+        The inherited no-op kept the weights resident, so releasing an
+        ephemeral reference recognizer freed nothing before the next one or the
+        TTS model loaded (#4740 review). A pipeline borrowed from the TTS model
+        is left alone. The next transcription rebuilds lazily. The idle release
+        goes through ``unload_when_idle`` (the transcribe lease), so a running
+        request keeps its pipeline until it finishes.
+        """
+        if not getattr(self, "_owns_pipe", True):
+            return
+        with self._pipe_lock:
+            pipe, self._pipe = self._pipe, None
+        if pipe is None:
+            return
+        device = str(getattr(pipe, "device", "") or "")
+        del pipe
+        import gc
+
+        gc.collect()
+        if device and not device.startswith("cpu"):
+            from services.model_manager import release_device_cache
+
+            release_device_cache(device=device)
 
     def _build_pipe(self):
         """Build the standalone pipeline. Caller holds ``_pipe_lock``."""
@@ -4176,6 +4207,7 @@ def release_reference_asr_now() -> None:
 
 def _transcribe_reference_candidates(
     candidates: list[ASRBackend], audio_path: str, *, release_after: bool = False,
+    vocabulary: Vocabulary | None = None,
 ) -> str:
     deferred = _deferred_reference_release.get()
     if deferred is not None:
@@ -4195,7 +4227,7 @@ def _transcribe_reference_candidates(
 
         return _try_reference_candidates(
             candidates, audio_path, release_after=True,
-            on_failed=drop_unhelpful, on_success=remember_winner,
+            on_failed=drop_unhelpful, on_success=remember_winner, vocabulary=vocabulary,
         )
     # Sidecars serialize ASR and TTS; release even preloaded candidates skipped
     # after the first success before loading the much larger synthesis model.
@@ -4203,7 +4235,9 @@ def _transcribe_reference_candidates(
         if release_after:
             for backend in candidates:
                 releases.callback(_release_reference_backend, backend)
-        return _try_reference_candidates(candidates, audio_path, release_after=release_after)
+        return _try_reference_candidates(
+            candidates, audio_path, release_after=release_after, vocabulary=vocabulary,
+        )
 
 
 def _release_reference_backend(backend: ASRBackend) -> None:
@@ -4217,6 +4251,7 @@ def _try_reference_candidates(
     candidates: list[ASRBackend], audio_path: str, *, release_after: bool,
     on_failed: "Callable[[ASRBackend], None] | None" = None,
     on_success: "Callable[[ASRBackend], None] | None" = None,
+    vocabulary: Vocabulary | None = None,
 ) -> str:
     """First candidate that produces words wins.
 
@@ -4229,7 +4264,11 @@ def _try_reference_candidates(
     for backend in candidates:
         try:
             ensure_backend_licence(backend)
-            result = backend.transcribe(audio_path, word_timestamps=False) or {}
+            from services.asr_vocabulary import local_prompt
+            opts = transcribe_request_kwargs(
+                backend, {"initial_prompt": local_prompt(backend, vocabulary) or None},
+            ) if vocabulary and vocabulary.terms else {}
+            result = backend.transcribe(audio_path, word_timestamps=False, **opts) or {}
             candidate_text = result.get("text") or " ".join(
                 (seg.get("text") or "").strip()
                 for seg in result.get("segments", [])
@@ -4251,8 +4290,16 @@ def _try_reference_candidates(
     return ""
 
 
-def _discover_reference_candidates() -> list[ASRBackend]:
-    """The installed recognizers a reference transcription may use, in order."""
+def _discover_reference_candidates(*, use_active_asr: bool = False) -> list[ASRBackend]:
+    """The installed recognizers a reference transcription may use, in order.
+
+    ``use_active_asr`` keeps the selected offline engine even when it is the
+    PyTorch Whisper pipeline, as the clone screen's
+    ``/transcribe?mode=reference`` does. Profile saves use it so creating a
+    profile and replacing its clip transcribe with the same model (#4703).
+    A private instance is released after the attempt, so it never holds
+    memory while the caller moves the TTS model back.
+    """
     # Prefer the selected offline ASR engine. When its selected weights are not
     # installed, reuse the selected dictation engine if that model is already
     # local. Short clone references need plain transcription, which dictation
@@ -4269,11 +4316,18 @@ def _discover_reference_candidates() -> list[ASRBackend]:
         try:
             # `load_*`, not `get_*`: a backend whose shallow probe passes but
             # whose deep import chain is broken must fall through cleanly.
-            backend = load_active_asr_backend(
-                require_installed=not selected_remote, defer_pytorch=True,
-            )
-            if not isinstance(backend, PyTorchWhisperBackend):
+            if use_active_asr:
+                backend = load_active_asr_backend(require_installed=not selected_remote)
+                # A cached isolated sidecar is shared: keep its warm lifecycle.
+                if not any(backend is shared for shared in _ISOLATED_INSTANCES.values()):
+                    setattr(backend, "_reference_ephemeral", True)
                 candidates.append(backend)
+            else:
+                backend = load_active_asr_backend(
+                    require_installed=not selected_remote, defer_pytorch=True,
+                )
+                if not isinstance(backend, PyTorchWhisperBackend):
+                    candidates.append(backend)
         except Exception:  # noqa: BLE001 — reference ASR is best-effort
             logger.warning("transcribe_reference: offline ASR unavailable")
 
@@ -4291,7 +4345,27 @@ def _discover_reference_candidates() -> list[ASRBackend]:
     return candidates
 
 
-def transcribe_reference(audio_path: str, *, release_after: bool = False) -> str | None:
+def saved_vocabulary() -> Vocabulary:
+    """Load desktop-local preferences without making the parser depend on the app."""
+    from core import prefs
+    from services.asr_vocabulary import PREF_KEY, Vocabulary, parse_vocabulary
+
+    raw = prefs.get(PREF_KEY, "")
+    if isinstance(raw, str):
+        try:
+            return parse_vocabulary(raw)
+        except ValueError:
+            return Vocabulary()  # A manually edited invalid preference must not block ASR.
+    return Vocabulary()
+
+
+def transcribe_reference(
+    audio_path: str,
+    *,
+    release_after: bool = False,
+    vocabulary: Vocabulary | None = None,
+    use_active_asr: bool = False,
+) -> str | None:
     """Transcribe a voice-clone reference clip with the active ASR backend.
 
     Voice cloning without a user-supplied transcript used to fall through to
@@ -4306,14 +4380,27 @@ def transcribe_reference(audio_path: str, *, release_after: bool = False) -> str
     Results are cached by audio content (#1032) — see the cache notes above.
     ``release_after`` is for serialized sidecar use only: unload all selected
     ASR weights before TTS loads, without evicting the API's shared live ASR.
+    ``use_active_asr`` is for profile saves: see
+    :func:`_discover_reference_candidates`. It skips the cached text, which may
+    come from another engine, and stores its own result for generation.
     """
+    import hashlib
+
+    if vocabulary is None:
+        # Saved vocabulary is desktop-private: only callers that checked direct
+        # desktop authority pass it, so remote profile saves never apply it.
+        from services.asr_vocabulary import Vocabulary as _Vocabulary
+
+        vocabulary = _Vocabulary()
     fingerprint = _ref_audio_fingerprint(audio_path)
-    if fingerprint is not None:
+    if fingerprint is not None and vocabulary.hint:
+        fingerprint += ":" + hashlib.sha256(vocabulary.hint.encode("utf-8")).hexdigest()
+    if fingerprint is not None and not use_active_asr:
         with _ref_transcript_lock:
             cached = _ref_transcript_cache.get(fingerprint)
             if cached is not None:
                 _ref_transcript_cache.move_to_end(fingerprint)
-                return cached
+                return vocabulary.correct(cached)
     deferred = _deferred_reference_release.get()
     # A recognizer that already produced words earlier in this pass is still
     # resident: try it first, so later windows never reload an unhelpful
@@ -4323,14 +4410,14 @@ def transcribe_reference(audio_path: str, *, release_after: bool = False) -> str
     if deferred is not None and deferred.winner is not None:
         tried = deferred.winner
         text = _transcribe_reference_candidates(
-            [tried], audio_path, release_after=release_after,
+            [tried], audio_path, release_after=release_after, vocabulary=vocabulary,
         )
     if deferred is not None and deferred.candidates is not None:
         candidates = deferred.candidates
     elif text:
         candidates = []  # not needed: the resident recognizer already answered
     else:
-        candidates = _discover_reference_candidates()
+        candidates = _discover_reference_candidates(use_active_asr=use_active_asr)
         if deferred is not None:
             deferred.candidates = candidates
     if not text:
@@ -4338,6 +4425,7 @@ def transcribe_reference(audio_path: str, *, release_after: bool = False) -> str
         # unloaded, and trying it again would reload its weights for nothing.
         text = _transcribe_reference_candidates(
             [c for c in candidates if c is not tried], audio_path, release_after=release_after,
+            vocabulary=vocabulary,
         )
     fallbacks: list[ASRBackend] = []
     if not text:
@@ -4349,6 +4437,7 @@ def transcribe_reference(audio_path: str, *, release_after: bool = False) -> str
                 deferred.fallbacks = fallbacks
         text = _transcribe_reference_candidates(
             [f for f in fallbacks if f is not tried], audio_path, release_after=release_after,
+            vocabulary=vocabulary,
         )
 
     if not text and not candidates and not fallbacks:
@@ -4369,7 +4458,7 @@ def transcribe_reference(audio_path: str, *, release_after: bool = False) -> str
             _ref_transcript_cache.move_to_end(fingerprint)
             while len(_ref_transcript_cache) > _REF_TRANSCRIPT_CACHE_MAX:
                 _ref_transcript_cache.popitem(last=False)
-    return text or None
+    return vocabulary.correct(text) or None
 
 
 def reference_asr_installed() -> bool:

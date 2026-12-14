@@ -28,8 +28,7 @@ struct SettingsView: View {
 
                 }
                 Section {
-                    ChoicePicker(label: model.t("mobile.settings.language"), selection: $model.language, options:
-                        [SelectionOption(id: "", title: model.t("mobile.ios.language_system"))] + L10n.languages.map { SelectionOption(id: $0, title: Locale(identifier: $0).localizedString(forIdentifier: $0) ?? $0) }, icon: "globe").accessibilityIdentifier("settings.language")
+                    AppLanguagePicker()
                     Toggle(isOn: Binding(get: { model.notifications }, set: { value in Task { await model.enableNotifications(value) } })) { Label(model.t("mobile.settings.notifications"),systemImage: "bell") }.frame(minHeight: 44)
                 }
             Section {
@@ -53,6 +52,7 @@ struct SettingsView: View {
                     .accessibilityIdentifier("settings.pro")
                 NavigationLink { OtherAppsView() } label: { Label(model.t("mobile.support.other_apps"), systemImage: "square.grid.2x2") }
                     .accessibilityIdentifier("settings.other-apps")
+                RateAppLink()
             }
             Section {
                 HStack { Label(model.t("mobile.ios.app_name"),systemImage: "info.circle"); Spacer(); Text(AppVersion.full(info: Bundle.main.infoDictionary) ?? model.t("common.unknown")) }
@@ -81,6 +81,6 @@ struct LicensesView: View {
             }
             if let url = Bundle.main.url(forResource: "OFL", withExtension: "txt"), let text = try? String(contentsOf: url, encoding: .utf8) { Text(text).textSelection(.enabled) }
             if let url = Bundle.main.url(forResource: "AGPL-3.0", withExtension: "txt"), let text = try? String(contentsOf: url, encoding: .utf8) { Text(text).textSelection(.enabled) }
-        }.navigationTitle(model.t("mobile.settings.licenses"))
+        }.pageTitle(model.t("mobile.settings.licenses"))
     }
 }

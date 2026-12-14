@@ -444,7 +444,7 @@ iOS / iPadOS 17+ · Предварительная версия · После з
 
 Скачайте IPA и следуйте инструкциям по подписи и установке.
 
-[Скачать](https://github.com/debpalash/VoiceStudio/releases/latest) · [Руководство](../../docs/mobile.md#install)
+[App Store](https://apps.apple.com/app/id6825961700) · [Скачать](https://github.com/debpalash/VoiceStudio/releases/latest) · [Руководство](../../docs/mobile.md#install)
 
 </blockquote>
 
@@ -504,6 +504,7 @@ https://github.com/debpalash/VoiceStudio/blob/main/docs/install/agent.md
 | Задача | Куда смотреть |
 |---|---|
 | Проблемы при установке | [Решение проблем](../../docs/install/troubleshooting.md) · [Скачивание моделей](../../docs/downloading-models.md) |
+| Интерфейс | [Изменить язык интерфейса](../../docs/electron-language-picker.md#change-the-interface-language) · 50 языков |
 | Пошаговые инструкции | [Дубляж с несколькими дикторами](../../docs/dubbing/multi-speaker-guide.md) · [Выразительная речь](../../docs/expressive-speech.md) · [Экспорт дубляжа](../../docs/dubbing/export.md) |
 | Движки и качество | [Обзор движков](../../docs/engines/README.md) · [whisper.cpp ASR](../../docs/engines/whisper-cpp.md) · [Бенчмарки](../../docs/benchmarks.md) |
 | Связка с другими инструментами | [CLI](../../docs/install/script.md#terminal-command) · [API речевой платформы](../../docs/speech-platform.md) · [MCP](../../docs/mcp.md) · [Образцы кода](../../examples/README.md) |
