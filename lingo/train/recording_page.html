@@ -45,6 +45,18 @@
   .bar { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; margin: 8px 0 14px; }
   .bar > span { display: block; height: 100%; background: var(--accent); }
   ul.tips { margin: 0 0 10px 1.2rem; padding: 0; }
+  .big { font-size: 2.2rem; font-weight: 700; line-height: 1.1; }
+  .bar.thick { height: 14px; border-radius: 7px; }
+  .steps { list-style: none; padding: 0; margin: 0; }
+  .steps li { display: grid; grid-template-columns: 2rem 1fr 7.5rem; gap: 4px 12px; align-items: center;
+    padding: 12px 0; border-top: 1px solid var(--line); }
+  .steps li:first-child { border-top: 0; }
+  .steps .num { font-weight: 700; color: var(--muted); }
+  .steps .bar { margin: 4px 0 0; }
+  .steps .act { justify-self: end; }
+  .steps li.done .bar > span { background: var(--ok); }
+  .where { font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin-left: 6px; }
+  ol.next { margin: 0; padding-left: 1.3rem; } ol.next li { padding: 3px 0; }
 </style>
 </head>
 <body>
@@ -74,21 +86,44 @@ const setOf = (id) => {
 
 // ── State ───────────────────────────────────────────────────────────────────
 const progressKey = `lingo-recording-${DATA.dataset}-${DATA.script_id}`;
+const CLIP_RULES = DATA.clip_rules || null;
 const s = {
-  index: 0, filter: "all",
-  folder: null, audioDir: null, canWrite: "showDirectoryPicker" in window,
-  recorded: new Set(),
+  mode: DATA.kit ? "home" : "voice",   // home (kits only), voice or emotion
+  index: 0, clipIndex: 0, filter: "all",
+  folder: null, audioDir: null, clipsDir: null, canWrite: "showDirectoryPicker" in window,
+  recorded: new Set(), clipsDone: new Set(),
+  kitLive: null,                 // kit.json as it is now: the team's consent and studio marks
+  progress: DATA.progress || null,  // progress.json: the team's last check
+  modified: {},                  // "audio/l001" -> lastModified, for the re-record list
   ctx: null, stream: null, node: null, peak: 0, recording: false, chunks: [], startedAt: 0,
   take: null,   // { samples: Float32Array, rate, url, checks }
   saved: null,  // object URL of the saved file for this line
 };
-try { Object.assign(s, JSON.parse(localStorage.getItem(progressKey)) || {}); } catch (_) { /* fresh */ }
-s.recorded = new Set();
+try {
+  const saved = JSON.parse(localStorage.getItem(progressKey)) || {};
+  for (const key of ["index", "clipIndex", "filter", "mode"]) if (key in saved) s[key] = saved[key];
+} catch (_) { /* fresh */ }
+if (!DATA.kit || !["home", "voice", "emotion"].includes(s.mode)) s.mode = DATA.kit ? "home" : "voice";
 const remember = () => {
-  try { localStorage.setItem(progressKey, JSON.stringify({ index: s.index, filter: s.filter })); } catch (_) { /* private mode */ }
+  try { localStorage.setItem(progressKey, JSON.stringify({ index: s.index, clipIndex: s.clipIndex, filter: s.filter, mode: s.mode })); }
+  catch (_) { /* private mode */ }
 };
-const lines = () => DATA.lines.filter((l) => s.filter === "all" || setOf(l.id) === s.filter);
-const current = () => lines()[Math.min(s.index, lines().length - 1)];
+const clipMode = () => s.mode === "emotion";
+const clipLines = () => (DATA.clips || []).map((c) => ({ id: c.id, text: c.text, emotion: c.id }));
+const lines = () => clipMode() ? clipLines() : DATA.lines.filter((l) => s.filter === "all" || setOf(l.id) === s.filter);
+const position = () => clipMode() ? s.clipIndex : s.index;
+const setPosition = (i) => { if (clipMode()) s.clipIndex = i; else s.index = i; };
+const current = () => lines()[Math.min(position(), lines().length - 1)];
+const takeDir = () => clipMode() ? s.clipsDir : s.audioDir;
+const doneSet = () => clipMode() ? s.clipsDone : s.recorded;
+const folderName = () => clipMode() ? "emotion" : "audio";
+
+// The team's consent mark gates recording in a kit (kit.json, else the page's last snapshot).
+const consentGiven = () => {
+  if (!DATA.kit) return true;
+  if (s.kitLive) { const c = s.kitLive.consent || {}; return Boolean(c.signed) && !c.withdrawn; }
+  return Boolean(s.progress && s.progress.consent);
+};
 
 // ── The dataset folder (File System Access; remembered in IndexedDB) ─────────
 function idb(action) {
@@ -126,6 +161,7 @@ async function useFolder(handle) {
   }
   s.folder = handle;
   s.audioDir = await handle.getDirectoryHandle("audio", { create: true });
+  if (DATA.kit) s.clipsDir = await handle.getDirectoryHandle("emotion", { create: true });
   await idb({ value: handle });
   await scan();
   return true;
@@ -142,20 +178,36 @@ async function reopenFolder() {
   else chooseFolder();
 }
 
+const readJson = async (dir, name) => {
+  try { return JSON.parse(await (await (await dir.getFileHandle(name)).getFile()).text()); } catch (_) { return null; }
+};
+
 async function scan() {
-  s.recorded = new Set();
+  s.recorded = new Set(); s.clipsDone = new Set(); s.modified = {};
   if (!s.audioDir) return;
-  for await (const [name, handle] of s.audioDir.entries()) {
-    if (handle.kind === "file" && /^l\d+\.wav$/.test(name)) s.recorded.add(name.slice(0, -4));
+  const pass = async (dir, into, pattern, prefix) => {
+    if (!dir) return;
+    for await (const [name, handle] of dir.entries()) {
+      if (handle.kind !== "file" || !pattern.test(name)) continue;
+      const id = name.slice(0, -4);
+      into.add(id);
+      try { s.modified[`${prefix}/${id}`] = (await handle.getFile()).lastModified; } catch (_) { /* still counted */ }
+    }
+  };
+  await pass(s.audioDir, s.recorded, /^l\d+\.wav$/, "audio");
+  await pass(s.clipsDir, s.clipsDone, /^[a-z]+\.wav$/, "emotion");
+  if (DATA.kit && s.folder) {
+    s.kitLive = await readJson(s.folder, "kit.json") || s.kitLive;
+    s.progress = await readJson(s.folder, "progress.json") || s.progress;
   }
 }
 
 async function loadSaved() {
   if (s.saved) URL.revokeObjectURL(s.saved);
   s.saved = null;
-  if (!s.audioDir || !s.recorded.has(current().id)) return;
-  try { s.saved = URL.createObjectURL(await (await s.audioDir.getFileHandle(`${current().id}.wav`)).getFile()); }
-  catch (_) { s.recorded.delete(current().id); }
+  if (!takeDir() || !doneSet().has(current().id)) return;
+  try { s.saved = URL.createObjectURL(await (await takeDir().getFileHandle(`${current().id}.wav`)).getFile()); }
+  catch (_) { doneSet().delete(current().id); }
 }
 
 // ── Microphone: raw input, no browser processing ────────────────────────────
@@ -209,7 +261,7 @@ function meterLoop() {
 
 // ── Recording a take ────────────────────────────────────────────────────────
 function startRecording() {
-  if (!s.ctx || s.recording) return;
+  if (!s.ctx || s.recording || s.mode === "home" || !consentGiven()) return;
   if (s.take) URL.revokeObjectURL(s.take.url);
   s.take = null; s.chunks = []; s.recording = true; s.startedAt = performance.now();
   render();
@@ -224,13 +276,14 @@ function stopRecording() {
   for (const c of s.chunks) { samples.set(c, at); at += c.length; }
   s.chunks = [];
   const rate = s.ctx.sampleRate;
-  s.take = { samples, rate, checks: check(samples, rate) };
+  s.take = { samples, rate, checks: check(samples, rate, clipMode()) };
   s.take.url = URL.createObjectURL(new Blob([wav(samples, rate)], { type: "audio/wav" }));
   render();
 }
 
 // The training checks (lingo.train.dataset.recording_status), on the take.
-function check(samples, rate) {
+function check(samples, rate, clip = false) {
+  const lo = clip ? CLIP_RULES.min_seconds : RULES.min_seconds, hi = clip ? CLIP_RULES.max_seconds : RULES.max_seconds;
   const seconds = samples.length / rate;
   let sum = 0, clipped = 0, peak = 0;
   for (let i = 0; i < samples.length; i++) {
@@ -243,8 +296,10 @@ function check(samples, rate) {
   const out = [];
   let usable = true;
   if (rate < RULES.min_sample_rate) { out.push(["bad", `Sample rate ${rate} Hz is too low.`]); usable = false; }
-  if (seconds < RULES.min_seconds || seconds > RULES.max_seconds) {
-    out.push(["bad", `${seconds.toFixed(1)} s: a line must be ${RULES.min_seconds}–${RULES.max_seconds} s.`]); usable = false;
+  if (seconds < lo || seconds > hi) {
+    out.push(["bad", `${seconds.toFixed(1)} s: a ${clip ? "clip" : "line"} must be ${lo}–${hi} s.`]); usable = false;
+  } else if (clip && (seconds < CLIP_RULES.aim[0] - 2 || seconds > CLIP_RULES.aim[1] + 4)) {
+    out.push(["warn", `${seconds.toFixed(1)} s long: aim for ${CLIP_RULES.aim[0]}–${CLIP_RULES.aim[1]} s. Read the whole sentence, with a short pause before and after.`]);
   } else out.push(["good", `${seconds.toFixed(1)} s long.`]);
   if (!rms || db(rms) < RULES.silence_dbfs) { out.push(["bad", "Silent: check the microphone."]); usable = false; }
   else if (clipped > RULES.max_clipped_samples) out.push(["warn", "Too loud: it clipped. Move back a little or lower the microphone gain, and record again."]);
@@ -283,21 +338,23 @@ function wav(samples, rate, comment = "") {
 }
 
 async function keep() {
-  if (!s.take || !s.take.checks.usable) return;
+  if (!s.take || !s.take.checks.usable || s.mode === "home" || !consentGiven()) return;
   const line = current();
   const name = `${line.id}.wav`;
-  const tag = `lingo;${DATA.kit ? `kit=${DATA.kit.kit_id};` : ""}line=${line.id}`;
+  const tag = `lingo;${DATA.kit ? `kit=${DATA.kit.kit_id};` : ""}${clipMode() ? "clip" : "line"}=${line.id}`;
   const bytes = wav(s.take.samples, s.take.rate, tag);
-  if (s.audioDir) {
-    if (s.recorded.has(line.id) && !confirm(`${name} is already recorded. Replace it with this take?`)) return;
-    const writable = await (await s.audioDir.getFileHandle(name, { create: true })).createWritable();
+  const dir = takeDir(), done = doneSet();
+  if (dir) {
+    if (done.has(line.id) && !confirm(`${name} is already recorded. Replace it with this take?`)) return;
+    const writable = await (await dir.getFileHandle(name, { create: true })).createWritable();
     await writable.write(bytes);
     await writable.close();
-    s.recorded.add(line.id);
+    done.add(line.id);
+    s.modified[`${folderName()}/${line.id}`] = Date.now();
   } else {
     const link = el("a", { href: URL.createObjectURL(new Blob([bytes], { type: "audio/wav" })), download: name });
     document.body.append(link); link.click(); link.remove();
-    s.recorded.add(line.id);
+    done.add(line.id);
   }
   URL.revokeObjectURL(s.take.url);
   s.take = null;
@@ -306,7 +363,7 @@ async function keep() {
 
 async function go(step) {
   const list = lines();
-  s.index = Math.max(0, Math.min(list.length - 1, s.index + step));
+  setPosition(Math.max(0, Math.min(list.length - 1, position() + step)));
   if (s.take) { URL.revokeObjectURL(s.take.url); s.take = null; }
   remember();
   await loadSaved();
@@ -316,8 +373,8 @@ async function go(step) {
 async function nextMissing() {
   const list = lines();
   for (let k = 1; k <= list.length; k++) {
-    const i = (s.index + k) % list.length;
-    if (!s.recorded.has(list[i].id)) { s.index = i; return go(0); }
+    const i = (position() + k) % list.length;
+    if (!doneSet().has(list[i].id)) { setPosition(i); return go(0); }
   }
   alert("Every line in this view is recorded.");
 }
@@ -325,8 +382,143 @@ async function nextMissing() {
 async function jump(id) {
   const i = lines().findIndex((l) => l.id === id.trim().toLowerCase());
   if (i < 0) { alert(`No line ${id} in this view.`); return; }
-  s.index = i;
+  setPosition(i);
   await go(0);
+}
+
+async function openMode(mode, id) {
+  if (s.recording) return;
+  if (s.take) { URL.revokeObjectURL(s.take.url); s.take = null; }
+  s.mode = mode;
+  if (mode === "voice" && id) s.filter = "all";
+  if (id) { const i = lines().findIndex((l) => l.id === id); if (i >= 0) setPosition(i); }
+  remember();
+  if (mode !== "home") await loadSaved();
+  render();
+}
+
+// ── Progress (kits) ─────────────────────────────────────────────────────────
+const WHERE = { home: "At home", studio: "In the studio", team: "With the team" };
+const lineNumber = (id) => parseInt(id.slice(1), 10) || 0;
+
+function liveSteps() {
+  const team = Object.fromEntries(((s.progress || {}).steps || []).map((x) => [x.id, x]));
+  const live = Boolean(s.audioDir);
+  return DATA.steps.map((step) => {
+    const t = team[step.id] || {};
+    const out = { ...step, percent: t.percent || 0, detail: "", note: "" };
+    if (step.id === "consent") {
+      const c = (s.kitLive || {}).consent || {};
+      out.percent = consentGiven() ? 100 : 0;
+      out.detail = c.withdrawn ? `Withdrawn on ${c.withdrawn}` : c.signed ? `Signed on ${c.signed}` : "Waiting for your signed form";
+    } else if (step.id === "emotion_clips") {
+      const total = DATA.clips.length;
+      const done = live ? DATA.clips.filter((c) => s.clipsDone.has(c.id)).length : (t.done || 0);
+      Object.assign(out, { done, total, percent: Math.floor(100 * done / total), detail: `${done} of ${total} clips` });
+    } else if (step.lines) {
+      const wanted = DATA.lines.filter((l) => lineNumber(l.id) >= step.lines[0] && lineNumber(l.id) <= step.lines[1]);
+      const done = live ? wanted.filter((l) => s.recorded.has(l.id)).length : (t.done || 0);
+      const total = wanted.length;
+      Object.assign(out, { done, total, hours: total ? step.hours : 0, percent: total ? Math.floor(100 * done / total) : 0,
+        detail: total ? `${done} of ${total} lines` : "No lines in this kit" });
+    } else {
+      const mark = ((s.kitLive || {}).studio || {})[step.id] || (t.mark ? { state: t.mark, date: t.date, note: t.note } : {});
+      const share = ((DATA.marks || {})[step.id] || {})[mark.state] || 0;
+      out.percent = Math.max(t.percent || 0, Math.round(100 * share));
+      out.mark = mark.state; out.date = mark.date; out.note = mark.note || "";
+      const said = { booked: `Booked for ${mark.date}`, recorded: "Recorded: the team is checking it",
+        passed: "Passed", failed: "To repeat: the team books a new date", done: "Done" }[mark.state];
+      const minutes = t.target_minutes ? `${t.minutes} of ${t.target_minutes} usable minutes` : "";
+      out.detail = [said || (out.percent >= 100 ? "Done" : "The team books it with you"), minutes].filter(Boolean).join(" · ");
+      if (t.emotions_short && Object.keys(t.emotions_short).length && out.percent < 100) {
+        out.note = "Still needed: " + Object.entries(t.emotions_short)
+          .map(([e, m]) => `${(emotions[e] || { label: e }).label} ${m} min`).join(", ");
+      }
+    }
+    out.percent = Math.min(100, out.percent);
+    return out;
+  });
+}
+
+function overall(steps) {
+  const weight = steps.reduce((n, x) => n + x.hours, 0);
+  return weight ? Math.round(steps.reduce((n, x) => n + x.hours * x.percent, 0) / weight) : 0;
+}
+
+function redoList() {
+  const p = s.progress;
+  if (!p || !p.redo) return [];
+  const checked = Date.parse(p.generated_at) || 0;
+  return p.redo.filter((r) => !((s.modified[`${r.kind === "clip" ? "emotion" : "audio"}/${r.id}`] || 0) > checked));
+}
+
+function nextSteps(steps, redo) {
+  const by = Object.fromEntries(steps.map((x) => [x.id, x]));
+  const c = (s.kitLive || {}).consent || {};
+  if (c.withdrawn) return [["You withdrew your consent, so nothing more is recorded. Thank you for your help.", null]];
+  if (!consentGiven()) return [["Read and sign the consent form with the Lingo team. Recording opens once they have it.", null]];
+  const out = [];
+  const needed = redo.filter((r) => !r.optional);
+  if (needed.length) out.push([`Re-record ${needed.length} take${needed.length === 1 ? "" : "s"} the team marked, listed below.`, null]);
+  for (const id of ["emotion_clips", "voice_set_1", "voice_sets_2_3"]) {
+    const x = by[id];
+    if (x.total && x.percent < 100) {
+      out.push([`At home: record ${x.title.toLowerCase()}: ${x.total - x.done} of ${x.total} still to record.`,
+        id === "emotion_clips" ? "emotion" : "voice"]);
+      break;
+    }
+  }
+  const today = new Date().toISOString().slice(0, 10);
+  for (const x of steps.filter((y) => y.where === "studio")) {
+    if (x.percent >= 100) continue;
+    if (x.mark === "booked" && x.date) { if (x.date >= today) out.push([`In the studio: ${x.title.toLowerCase()} on ${x.date}.`, null]); }
+    else if (x.mark === "failed") out.push([`In the studio: the ${x.title.toLowerCase()} is repeated; the team will book a new date.`, null]);
+    else if (x.mark === "recorded") out.push([`In the studio: the team is checking your ${x.title.toLowerCase()} recordings.`, null]);
+    else out.push([`In the studio: the team will book your ${x.title.toLowerCase()} with you.`, null]);
+    break;
+  }
+  return out.length ? out : [["Everything is recorded. Thank you!", null]];
+}
+
+function homeView() {
+  const steps = liveSteps();
+  const total = overall(steps);
+  const redo = redoList();
+  const open = consentGiven();
+  const ready = Boolean(s.audioDir) || !s.canWrite;
+  const recordButton = (mode, label, id) => el("button", { class: id ? "" : "primary", onclick: () => openMode(mode, id),
+    disabled: !open || !ready }, label);
+  const checked = s.progress && s.progress.generated_at ? new Date(s.progress.generated_at).toLocaleString() : null;
+  const needed = redo.filter((r) => !r.optional), optional = redo.filter((r) => r.optional);
+  const redoItem = (r) => el("li", {}, el("strong", {}, r.kind === "clip" ? `${(emotions[r.id] || { label: r.id }).label} clip` : r.id),
+    `: ${r.reason} `, recordButton(r.kind === "clip" ? "emotion" : "voice", "Re-record", r.id));
+  return [
+    el("div", { class: "row spread" }, el("h1", {}, `Your Lingo recordings: ${DATA.kit.teacher || DATA.dataset}`)),
+    el("div", { class: "panel" },
+      el("div", { class: "row spread" }, el("span", { class: "big", id: "overall" }, `${total}%`),
+        el("span", { class: "muted" }, "of all recording done")),
+      el("div", { class: "bar thick" }, el("span", { style: `width:${total}%` })),
+      el("h2", {}, "Next for you"),
+      el("ol", { class: "next" }, nextSteps(steps, redo).map(([text, mode]) =>
+        el("li", {}, text, mode ? " " : "", mode ? recordButton(mode, mode === "emotion" ? "Record emotion clips" : "Record voice lines") : "")))),
+    s.audioDir || !s.canWrite ? "" : setupPanel(),
+    needed.length || optional.length ? el("div", { class: "panel" }, el("h2", {}, "Takes to record again"),
+      needed.length ? el("ul", { class: "tips" }, needed.map(redoItem)) : "",
+      optional.length ? el("details", {}, el("summary", {}, `${optional.length} more, only if you have time (a little too loud)`),
+        el("ul", { class: "tips" }, optional.map(redoItem))) : "") : "",
+    el("div", { class: "panel" }, el("h2", {}, "Every step"),
+      el("ol", { class: "steps" }, steps.map((x, i) => el("li", { class: x.percent >= 100 ? "done" : "", "data-step": x.id },
+        el("span", { class: "num" }, String(i)),
+        el("div", {},
+          el("div", {}, el("strong", {}, x.title), el("span", { class: "where" }, WHERE[x.where])),
+          el("div", { class: "muted" }, `${x.percent}% · ${x.detail}`),
+          x.note ? el("div", { class: "muted" }, x.note) : "",
+          el("div", { class: "bar" }, el("span", { style: `width:${x.percent}%` }))),
+        el("div", { class: "act" }, x.where === "home" && x.percent < 100 && (x.total || 0) > 0
+          ? recordButton(x.id === "emotion_clips" ? "emotion" : "voice", "Record") : ""))))),
+    el("p", { class: "muted" }, checked ? `The team last checked your recordings on ${checked}. Counts of new takes update straight away.`
+      : "The team hasn't checked your recordings yet. Counts of new takes update straight away."),
+  ];
 }
 
 // ── Screens ─────────────────────────────────────────────────────────────────
@@ -341,7 +533,7 @@ function setupPanel() {
   } else if (!s.canWrite) {
     steps.push(el("p", { class: "warn" }, "This browser can't save into a folder. Each take you keep is downloaded as l001.wav and so on: move them into the dataset's audio folder. Chrome or Edge save them directly."));
   }
-  if (!s.ctx) {
+  if (!s.ctx && s.mode !== "home") {
     steps.push(el("p", {}, el("strong", {}, `${s.canWrite ? "2" : "1"}. Turn on the microphone`), " and allow it when the browser asks."),
       el("button", { class: "primary", onclick: micOn, disabled: s.canWrite && !s.audioDir }, "Turn on microphone"));
   }
@@ -355,12 +547,15 @@ function setupPanel() {
 }
 
 function render() {
+  if (s.mode === "home") { app.replaceChildren(...homeView()); return; }
   const list = lines();
   if (!list.length) { app.replaceChildren(el("p", {}, "No lines.")); return; }
   const line = current();
   const emotion = emotions[line.emotion] || { label: line.emotion, note: "" };
-  const done = DATA.lines.filter((l) => s.recorded.has(l.id)).length;
-  const ready = Boolean(s.ctx) && (s.audioDir || !s.canWrite);
+  const all = clipMode() ? clipLines() : DATA.lines;
+  const done = all.filter((l) => doneSet().has(l.id)).length;
+  const ready = Boolean(s.ctx) && (s.audioDir || !s.canWrite) && consentGiven();
+  const noun = clipMode() ? "clips" : "lines";
   const filter = el("select", { "aria-label": "Show lines", onchange: async (e) => { s.filter = e.target.value; s.index = 0; await go(0); } },
     ["all", "1", "2", "3", "extra"].filter((v) => v === "all" || DATA.lines.some((l) => setOf(l.id) === v))
       .map((v) => el("option", { value: v, selected: s.filter === v }, v === "all" ? "All lines" : v === "extra" ? "Extra lines" : `Set ${v}`)));
@@ -369,20 +564,30 @@ function render() {
   const checks = s.take ? el("ul", { class: "checks" }, s.take.checks.items.map(([kind, msg]) => el("li", { class: kind }, msg))) : "";
   app.replaceChildren(
     el("div", { class: "row spread" },
-      el("h1", {}, `Recording: ${DATA.kit && DATA.kit.teacher ? DATA.kit.teacher : DATA.dataset}`),
-      el("div", { class: "row" }, filter, jumpBox)),
-    el("p", { class: "muted" }, `${done} of ${DATA.lines.length} lines recorded${s.audioDir ? "" : s.canWrite ? "" : " in this session"}`),
-    el("div", { class: "bar" }, el("span", { style: `width:${(100 * done / DATA.lines.length).toFixed(1)}%` })),
+      el("div", { class: "row" },
+        DATA.kit ? el("button", { onclick: () => openMode("home"), disabled: s.recording }, "← Progress") : "",
+        el("h1", {}, `${clipMode() ? "Emotion clips" : "Recording"}: ${DATA.kit && DATA.kit.teacher ? DATA.kit.teacher : DATA.dataset}`)),
+      clipMode() ? "" : el("div", { class: "row" }, filter, jumpBox)),
+    el("p", { class: "muted" }, `${done} of ${all.length} ${noun} recorded${s.audioDir ? "" : s.canWrite ? "" : " in this session"}`),
+    el("div", { class: "bar" }, el("span", { style: `width:${(100 * done / all.length).toFixed(1)}%` })),
+    consentGiven() ? "" : el("div", { class: "panel" }, el("p", { class: "warn" },
+      "Recording opens once the Lingo team has your signed consent form.")),
     setupPanel(),
     el("div", { class: "panel" },
-      el("div", { class: "row" },
-        el("span", { class: "tag" }, line.id),
-        el("span", { class: "tag" }, `Set ${setOf(line.id)}`),
-        el("span", { class: "tag" }, `${emotion.label}: ${emotion.note}`),
-        el("span", { class: "tag" }, `Strength: ${STRENGTH[line.intensity] || line.intensity}`),
-        s.recorded.has(line.id) ? el("span", { class: "tag good" }, "Recorded") : ""),
+      clipMode()
+        ? el("div", { class: "row" },
+          el("span", { class: "tag" }, `${emotion.label}: ${emotion.note}`),
+          el("span", { class: "tag" }, `Aim for ${CLIP_RULES.aim[0]}–${CLIP_RULES.aim[1]} seconds`),
+          doneSet().has(line.id) ? el("span", { class: "tag good" }, "Recorded") : "")
+        : el("div", { class: "row" },
+          el("span", { class: "tag" }, line.id),
+          el("span", { class: "tag" }, `Set ${setOf(line.id)}`),
+          el("span", { class: "tag" }, `${emotion.label}: ${emotion.note}`),
+          el("span", { class: "tag" }, `Strength: ${STRENGTH[line.intensity] || line.intensity}`),
+          doneSet().has(line.id) ? el("span", { class: "tag good" }, "Recorded") : ""),
+      clipMode() ? el("p", { class: "muted" }, "Act this feeling clearly, the way your lessons should sound: the voice copies it, flatness included.") : "",
       el("p", { class: "line-text", lang: "hi" }, line.text),
-      el("p", { class: "muted" }, `Line ${s.index + 1} of ${list.length}`)),
+      el("p", { class: "muted" }, `${clipMode() ? "Clip" : "Line"} ${position() + 1} of ${list.length}`)),
     el("div", { class: "panel" },
       el("div", { id: "meter", class: "meter", role: "meter", "aria-label": "Input level" }, el("span"), el("i", { style: "left:80%" })),
       el("div", { class: "scale" }, el("span", { style: "left:0" }, "−60 dB"),
@@ -395,18 +600,18 @@ function render() {
         s.take ? el("audio", { controls: true, src: s.take.url, id: "take" }) : ""),
       checks,
       el("div", { class: "row", style: "margin-top:12px" },
-        el("button", { onclick: () => go(-1), disabled: s.recording || s.index === 0 }, "← Previous"),
-        el("button", { class: "primary", onclick: keep, disabled: !s.take || !s.take.checks.usable || s.recording }, "Keep and next"),
-        el("button", { onclick: () => go(1), disabled: s.recording || s.index >= list.length - 1 }, "Skip →"),
+        el("button", { onclick: () => go(-1), disabled: s.recording || position() === 0 }, "← Previous"),
+        el("button", { class: "primary", onclick: keep, disabled: !s.take || !s.take.checks.usable || s.recording || !consentGiven() }, "Keep and next"),
+        el("button", { onclick: () => go(1), disabled: s.recording || position() >= list.length - 1 }, "Skip →"),
         el("button", { onclick: nextMissing, disabled: s.recording }, "Next not recorded"))),
-    s.saved ? el("div", { class: "panel" }, el("p", { class: "muted" }, `Saved recording: audio\\${line.id}.wav`),
+    s.saved ? el("div", { class: "panel" }, el("p", { class: "muted" }, `Saved recording: ${folderName()}\\${line.id}.wav`),
       el("audio", { controls: true, src: s.saved })) : "",
     el("p", { class: "muted" }, "Keys: ", el("kbd", {}, "Space"), " record / stop · ", el("kbd", {}, "P"), " play the take · ",
       el("kbd", {}, "Enter"), " keep and next · ", el("kbd", {}, "←"), " ", el("kbd", {}, "→"), " previous / next"));
 }
 
 document.addEventListener("keydown", (event) => {
-  if (event.target.matches("input, select, textarea") || event.repeat) return;
+  if (event.target.matches("input, select, textarea") || event.repeat || s.mode === "home") return;
   if (event.code === "Space") { event.preventDefault(); s.recording ? stopRecording() : startRecording(); }
   else if (event.key === "Enter" && !event.target.matches("button")) { event.preventDefault(); keep(); }
   else if (event.key === "p" || event.key === "P") { const take = document.getElementById("take"); if (take) take.play(); }

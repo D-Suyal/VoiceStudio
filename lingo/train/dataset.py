@@ -157,7 +157,8 @@ def _check_speaker(folder: Path, report: Report) -> None:
         report.errors.append(f"The signed consent form {consent['file']!r} is not in the dataset folder.")
 
 
-def recording_status(path: Path, line_id: str | None = None, kit: str | None = None) -> dict:
+def recording_status(path: Path, line_id: str | None = None, kit: str | None = None, *,
+                     seconds_range: tuple[float, float] = (MIN_LINE_S, MAX_LINE_S), tag_key: str = "line") -> dict:
     """One recording against the training rules: ``state`` is one of
 
     * ``ok``: used for training (``clipped`` may still ask for a re-record);
@@ -166,7 +167,8 @@ def recording_status(path: Path, line_id: str | None = None, kit: str | None = N
       another line or another teacher's kit (a renamed or misplaced file);
     * ``length``: outside 1–20 s, so the line is skipped.
 
-    ``message`` says what is wrong, without the line id.
+    ``message`` says what is wrong, without the line id. Emotion clips pass
+    their own ``seconds_range`` and are tagged ``clip=`` instead of ``line=``.
     """
     import numpy as np
     import soundfile as sf
@@ -178,17 +180,18 @@ def recording_status(path: Path, line_id: str | None = None, kit: str | None = N
     seconds = len(audio) / rate if rate else 0.0
     status = {"seconds": seconds, "rate": rate, "clipped": 0}
     tag = recording_tag(path)
-    if line_id and tag.get("line") and tag["line"] != line_id:
+    if line_id and tag.get(tag_key) and tag[tag_key] != line_id:
         return {**status, "state": "wrong_line",
-                "message": f"this take was recorded for line {tag['line']}, not {line_id}: the file was renamed."}
+                "message": f"this take was recorded for {tag[tag_key]}, not {line_id}: the file was renamed."}
     if kit and tag.get("kit") and tag["kit"] != kit:
         return {**status, "state": "wrong_kit",
                 "message": f"this take comes from another recording kit ({tag['kit']})."}
     if rate < MIN_SAMPLE_RATE:
         return {**status, "state": "low_rate", "message": f"sample rate {rate} Hz is below {MIN_SAMPLE_RATE} Hz."}
-    if not MIN_LINE_S <= seconds <= MAX_LINE_S:
+    shortest, longest = seconds_range
+    if not shortest <= seconds <= longest:
         return {**status, "state": "length",
-                "message": f"{seconds:.1f} s is outside {MIN_LINE_S:g}-{MAX_LINE_S:g} s; the line is skipped."}
+                "message": f"{seconds:.1f} s is outside {shortest:g}-{longest:g} s; the line is skipped."}
     mono = audio.mean(axis=1)
     rms = float(np.sqrt(np.mean(mono**2))) if len(mono) else 0.0
     if rms <= 0 or 20 * np.log10(rms) < SILENCE_DBFS:

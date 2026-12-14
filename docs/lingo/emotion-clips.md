@@ -48,6 +48,12 @@ use emotion clips; the Lingo Studio screen (Track 7) will.
 These recordings also become training data for fine-tuning (Track 6.1), so
 record them with the same care.
 
+**With a recording kit**, the teacher records the clips on the kit's progress
+page (**Record emotion clips**), which checks each take (3–30 s, aiming for
+8–10 s) and saves `emotion\<emotion>.wav` in the kit; the sentences are in
+the kit's `emotion-clips.json` ([recording-kit/emotion-clips.json](recording-kit/emotion-clips.json)).
+For the upload below, set `$Clips` to the kit's `emotion` folder.
+
 ## 2. Upload
 
 Start the backend as in the [testing guide](testing-guide.md) setup, then, in

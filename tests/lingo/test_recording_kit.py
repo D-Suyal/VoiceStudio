@@ -13,7 +13,8 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from lingo.train import dataset, recording_kit, recording_page, recording_sheet
+from lingo.core import taxonomy
+from lingo.train import dataset, kit_progress, recording_kit, recording_page, recording_sheet
 
 ROOT = Path(__file__).resolve().parents[2]
 LINES = [
@@ -55,15 +56,18 @@ def tagged_wav(path: Path, comment: str | None, seconds: float = 2.0, rate: int 
 def test_kit_folder_has_everything_the_teacher_needs(tmp_path):
     folder = _kit(tmp_path)
     assert folder.name == "lingo-recording-priya"
-    assert {p.name for p in folder.iterdir()} == {"audio", "kit.json", "script.json", "record.html", recording_kit.README}
+    assert {p.name for p in folder.iterdir()} == {"audio", "emotion", "kit.json", "script.json", "emotion-clips.json",
+                                                  "progress.json", "record.html", recording_kit.README}
     kit = json.loads((folder / "kit.json").read_text(encoding="utf-8"))
     assert kit["teacher"] == "Priya Sharma" and kit["script_id"] == "scr_8100"
     assert re.fullmatch(r"priya-[0-9a-f]{8}", kit["kit_id"]) and dataset.kit_id(folder) == kit["kit_id"]
     page = json.loads(re.search(r"const DATA = (\{.*?\});\n", (folder / "record.html").read_text(encoding="utf-8"),
                                 re.S).group(1))
     assert page["kit"] == {"kit_id": kit["kit_id"], "teacher": "Priya Sharma"} and len(page["lines"]) == 3
+    assert [c["id"] for c in page["clips"]] == taxonomy.emotion_ids()
+    assert [s["id"] for s in page["steps"]] == kit_progress.STEP_IDS and page["progress"]["kit_id"] == kit["kit_id"]
     guide = (folder / recording_kit.README).read_text(encoding="utf-8")
-    assert "Hello Priya Sharma" in guide and "lingo-recording-priya" in guide and "3\nlines" in guide
+    assert "Hello Priya Sharma" in guide and "lingo-recording-priya" in guide and "8\nemotion clips and 3 lines" in guide
 
 
 def test_refreshing_a_kit_keeps_its_identity_and_recordings(tmp_path):
@@ -152,6 +156,8 @@ def test_kit_page_in_a_real_browser(tmp_path, mode):
     if node is None or not (ROOT / "node_modules" / "playwright").is_dir():
         pytest.skip("needs node and the repository's Playwright")
     folder = _kit(tmp_path)
+    kit_progress.mark(folder, "consent", "signed", date="2026-12-01")
+    kit_progress.write(folder)
     out = tmp_path / "out"
     out.mkdir()
     done = subprocess.run([node, str(Path(__file__).with_name("recording_page_check.js")), str(ROOT),

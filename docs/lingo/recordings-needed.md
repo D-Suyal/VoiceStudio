@@ -27,6 +27,12 @@ cameras.
 recording also carries the voice, so a different person or microphone changes
 it.
 
+**Tracking:** each teacher's recording kit opens on a progress page with every
+step below in %, what is next for them, and takes to record again. The team
+records consent and studio bookings and sees all teachers in one overview
+([voice-training.md § 2](voice-training.md#2-record), "Tracking every
+teacher's progress"). Items 1, 2 and 2b are recorded from the kit itself.
+
 ---
 
 ## 0. Before any recording: teacher and consent
@@ -70,8 +76,10 @@ fixed sentence. The 8 emotions are:
 - Record each sentence 2–3 times and keep the best take.
 - If a word changes, write down exactly what was said.
 
-**Send:** `neutral.wav` … `empathetic.wav`, plus any changed transcripts.
-Use a private company channel.
+**Send:** nothing. The teacher records them on the kit's progress page
+(**Record emotion clips**), which saves `emotion\neutral.wav` …
+`emotion\empathetic.wav`, and Google Drive syncs them. Upload them to the
+voice as [emotion-clips.md § 2](emotion-clips.md#2-upload) describes.
 
 **Unblocks:**
 - emotion in every generated line;

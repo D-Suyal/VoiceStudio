@@ -1,0 +1,14 @@
+{
+  "id": "emotion-clips.v1",
+  "note": "One 8-10 second clip per emotion, read by the teacher (docs/lingo/emotion-clips.md). The recording page saves each as emotion/<emotion>.wav.",
+  "clips": [
+    {"id": "neutral", "text": "आज हम एक नया topic शुरू करेंगे। इसमें हम देखेंगे कि variables क्या होते हैं और इन्हें code में कैसे use करते हैं।"},
+    {"id": "explaining", "text": "देखो, variable एक box की तरह होता है। इस box में हम कोई भी value रख सकते हैं, और बाद में उसे नाम से वापस निकाल सकते हैं।"},
+    {"id": "encouraging", "text": "चलो, एक बार और try करते हैं। मुझे पता है तुम ये कर सकते हो, बस आराम से एक-एक step सोचो।"},
+    {"id": "excited", "text": "वाह! देखो, हमारा program चल गया! Screen पर output आ गया, ये तो कमाल हो गया!"},
+    {"id": "serious", "text": "ध्यान से सुनो, ये बहुत ज़रूरी है। अगर यहाँ एक भी गलती हुई, तो पूरा program काम नहीं करेगा।"},
+    {"id": "questioning", "text": "अच्छा, तो बताओ, अगर हम इस number को दो से divide करें, तो answer क्या आएगा? ज़रा सोचो।"},
+    {"id": "praising", "text": "शाबाश! बिल्कुल सही जवाब। तुमने बहुत अच्छे से सोचा, मुझे तुम पर बहुत गर्व है।"},
+    {"id": "empathetic", "text": "कोई बात नहीं, गलती सबसे होती है। Coding में सब पहले अटकते हैं, धीरे-धीरे सब समझ आ जाएगा।"}
+  ]
+}

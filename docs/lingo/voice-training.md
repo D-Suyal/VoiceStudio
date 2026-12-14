@@ -115,21 +115,54 @@ teacher to send the folder back zipped when done.
    ```
 
    `priya` is a short id (lowercase letters, digits, hyphens). This makes
-   `lingo-recording-priya\` with `record.html`, `READ ME FIRST.txt` (the
-   teacher's instructions: setup, each session, good recordings), `script.json`,
-   `kit.json` and an empty `audio\` folder. Add `--zip` to also get a zip for
+   `lingo-recording-priya\` with `record.html` (the teacher's progress and
+   recording page), `READ ME FIRST.txt` (the teacher's instructions: setup,
+   each session, good recordings), `script.json`, `emotion-clips.json`,
+   `kit.json`, `progress.json`, and empty `audio\` and `emotion\` folders. Add `--zip` to also get a zip for
    sending another way. Running it again for the same id refreshes the page and
    the guide and keeps the kit's identity and every recording.
 3. In Google Drive, share that folder with the teacher as **Editor**, and with
-   nobody else.
+   nobody else. Recording stays locked until you record their signed consent
+   (see "Tracking every teacher's progress" below).
 4. The teacher follows `READ ME FIRST.txt`: add the folder to their Drive,
    open `record.html` from it, choose the folder, record. Every kept take syncs
    to the company's copy.
-5. Follow progress with the recording sheet on the Drive folder (below).
+5. Follow progress on the team overview (below), and line by line with the
+   recording sheet.
 6. To train, copy the kit folder to a local disk (so nothing changes during
    training), add `speaker.json` (its consent `file` can be the full path to
    the signed form in the restricted consent folder, so the form never goes
    into the teacher's kit), and continue with step 3.
+
+**Tracking every teacher's progress.** The kit's `record.html` opens on the
+teacher's progress page: every step of
+[recordings-needed.md](recordings-needed.md), from consent to the full studio
+sessions, with a percentage, an overall percentage weighted by the time each
+step takes, a "Next for you" list, and the takes the team wants recorded
+again. It also records the 8 emotion clips ([emotion-clips.md](emotion-clips.md))
+into `emotion\<emotion>.wav`. Home recordings count as soon as they are saved;
+the rest comes from the team, with `lingo.train.kit_progress`:
+
+```powershell
+$K = "G:\My Drive\Lingo recordings"
+# Consent: recording opens once this is recorded (withdrawn / clear also work)
+uv run --no-sync python -m lingo.train.kit_progress mark "$K\lingo-recording-priya" consent signed --date 2026-12-20
+# Studio steps (face_test, pilot, full_sessions): booked (with --date), recorded, done; face_test passed/failed
+uv run --no-sync python -m lingo.train.kit_progress mark "$K\lingo-recording-priya" face_test booked --date 2027-01-05 --note "No glasses, please"
+# Tie the kit to its speaker in the data folder, so approved studio takes count
+uv run --no-sync python -m lingo.train.kit_progress speaker "$K\lingo-recording-priya" spk_001
+# Check every kit's recordings and refresh every progress page, plus the team overview
+uv run --no-sync python -m lingo.train.kit_progress refresh $K --data D:\Lingo\data
+```
+
+`refresh` writes each kit's `progress.json` (with the same file checks as
+training, so a bad or misplaced take is listed for the teacher to record
+again) and `progress-overview.html` and `.csv` next to the kits: one row per
+teacher with every step's percentage and what is next. The overview stays in
+the team's folder; each kit is shared with its teacher alone. With `--data`,
+the pilot and full sessions count the teacher's approved minutes and minutes
+per emotion against `lingo/validate/coverage_targets.v1.json`. The teacher
+guide to send with a kit is in Claude Docs: "Lingo teacher recording guide".
 
 Each kit has its own id. Its `record.html` refuses any folder that isn't its
 own kit, and writes the kit and line id into every take it saves. The training

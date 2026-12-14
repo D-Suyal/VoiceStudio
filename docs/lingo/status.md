@@ -5,7 +5,7 @@ on someone. It follows the numbering of the
 [implementation plan](implementation-plan.md), and is updated with every
 change.
 
-**Last updated:** 2026-12-14 · **Branch:** `main` on the fork (`D-Suyal/VoiceStudio`), pushed
+**Last updated:** 2026-12-14 · **Branch:** `lingo/teacher-progress` (not pushed), from `main` on the fork (`D-Suyal/VoiceStudio`)
 
 **Legend:**
 
@@ -27,7 +27,7 @@ change.
 | 4. Data preparation | 🟡 Import, sync, master audio, face import, word timings, gesture library and coverage scripts built; body capture and labelling to come |
 | 5. Data validation | 🟡 Built and tested on a synthetic sample; waiting for the pilot recording |
 | 6. Training | 🟡 6.1 VoxCPM2 voice training built; waiting for real recordings. 6.2–6.6 not started |
-| 7. App screens and Unity | 🟡 Unity face player and A/B test built (7.3, face part); the app screens are not started. For now Lingo runs through its HTTP API ([how to use it](testing-guide.md)) |
+| 7. App screens and Unity | 🟡 Unity face player and A/B test built (7.3, face part); teacher progress page built (7.4); the app screens are not started. For now Lingo runs through its HTTP API ([how to use it](testing-guide.md)) |
 
 ---
 
@@ -120,6 +120,7 @@ change.
 | 7.1 | Lingo screens: Studio, Data, Review, Validate, Train, Compare | ⬜ | |
 | 7.2 | Output bundle | ⬜ | |
 | 7.3 | Unity importer | 🟡 | **Face part built** (`unity/com.lingo.importer`): plays `face.json` with the audio on a character, blind A/B panel (rules vs Audio2Face) saving votes to a CSV, bake to `.anim`. Camila: all 52 channels and the head map onto her CC4 shapes, and her CC BoneDriver moves the jaw, eyes and head. Used for your rules vs Audio2Face comparison on 2026-12-13. Next: a map for CC3_Base_Plus, then body motion ([unity.md](unity.md)) |
+| 7.4 | Teacher progress page (added to the plan) | ✅ | Each teacher's recording kit opens on a progress page: every recording step from consent to the full studio sessions in %, an overall %, "Next for you", and takes to record again; it records the 8 emotion clips too. The team records consent and studio bookings, and sees every teacher in one overview (`python -m lingo.train.kit_progress`, [voice-training.md § 2](voice-training.md#2-record)). Teacher guide: "Lingo teacher recording guide" in Claude Docs |
 
 ---
 
@@ -131,7 +132,7 @@ change.
 | What | Unblocks | Guide |
 |---|---|---|
 | A lawyer to review the licence records and the consent form (which should also cover keeping recordings in Google Drive) | 0.4, and every real recording | [project-guide.md § 9](project-guide.md#9-open-items-before-commercial-launch) |
-| A teacher and their signed consent | 1.3, 1.7, 6.1 | [listening-test.md § 1](listening-test.md#1-teacher-and-consent) |
+| A teacher and their signed consent; then make their kit, record the consent date in it (`kit_progress mark … consent signed`), share it and send them the teacher guide | 1.3, 1.7, 6.1 | [listening-test.md § 1](listening-test.md#1-teacher-and-consent), [voice-training.md § 2](voice-training.md#2-record) |
 | 8 emotion clips from the teacher | 1.3, 1.7 | [emotion-clips.md](emotion-clips.md) |
 | A recording iPhone with Face ID (iPhone 12 or newer) and the Live Link Face app; then the 1-hour ceiling test | 2.4, 6.4, 6.5 and all face training | [face-capture.md](face-capture.md) |
 | A native speaker to review the number readings, test lines and English words: send them the 2 files in `D:\Lingo\review\listening-test-v1\`, and the pilot coverage script `D:\Lingo\review\pilot-coverage\scr_0100-review.csv` | 1.1, 1.6c, 1.7, 4.10 | [listening-test.md § 3](listening-test.md#3-language-review-one-native-hindi-speaker) |
@@ -171,6 +172,8 @@ listeners.
 
 | Date | Decision | Why |
 |---|---|---|
+| 2026-12-14 | Each teacher's kit tracks every recording step, studio days included, on its own progress page; the team marks consent and bookings, and the home steps count from the files | Teachers see what is next and how far they are without asking; recording stays locked until consent is recorded; one overview shows the team every teacher, while each kit stays shared with its teacher alone |
+| 2026-12-14 | Emotion clips are recorded in the kit's page, like the voice lines | They are checked as they are recorded and sync through Drive, instead of WAVs sent over chat |
 | 2026-12-13 | Neither the rules nor stock Audio2Face is production quality; production faces must be learned from real face capture (Tracks 6.4, 6.5) | Your A/B test on Camila. The rules are only a fallback, and stock Audio2Face is trained mostly on English |
 | 2026-12-13 | Faces are compared in Unity on Camila, by blind A/B votes saved to a CSV | The 2D previews were too hard to judge. Camila's CC4 shape names fit the ARKit 52 almost one to one, and her CC BoneDriver already turns shapes into jaw, eye and head motion, so both versions are seen as the app will show them |
 | 2026-12-12 | Audio2Face runs from its ONNX file with NVIDIA's processing reproduced in Python, not through the C++ SDK | The SDK needs Visual Studio, the CUDA Toolkit and TensorRT installed system-wide (TensorRT behind an NVIDIA login), on a PC that has been bluescreening; ONNX Runtime is already in the app and runs it faster than real time on the CPU |
@@ -208,7 +211,8 @@ listeners.
 
 ## Commits
 
-All Lingo work is committed and pushed to `main` on the fork
+The teacher progress page (7.4) is on `lingo/teacher-progress`, not pushed
+yet. Everything before it is committed and pushed to `main` on the fork
 (`D-Suyal/VoiceStudio`), up to `813ff9b1d`. The former
 `lingo/p0-foundation` branch went into `main` and no longer exists
 separately. `813ff9b1d` added Track 5 data validation; Track 4 data
