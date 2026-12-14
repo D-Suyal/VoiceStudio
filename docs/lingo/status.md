@@ -5,7 +5,7 @@ on someone. It follows the numbering of the
 [implementation plan](implementation-plan.md), and is updated with every
 change.
 
-**Last updated:** 2026-12-13 · **Branch:** `lingo/p0-foundation` (not pushed)
+**Last updated:** 2026-12-14 · **Branch:** `main` on the fork (`D-Suyal/VoiceStudio`), pushed
 
 **Legend:**
 
@@ -208,10 +208,11 @@ listeners.
 
 ## Commits
 
-Committed on `lingo/p0-foundation` (not pushed), up to `84e9c4c63`. Not
-committed yet, waiting for your test: Track 5 data validation; Track 4 data
+All Lingo work is committed and pushed to `main` on the fork
+(`D-Suyal/VoiceStudio`), up to `813ff9b1d`. The former
+`lingo/p0-foundation` branch went into `main` and no longer exists
+separately. `813ff9b1d` added Track 5 data validation; Track 4 data
 preparation (import, sync, master audio, face import, word timings, gesture
 library, coverage scripts); Track 3 expression and Track 2.5 lip sync for
-generated lines; raising the route-count floors in two route tests (one had
-been failing since the bake-off routes were added); steadier browser tests for
-the rating page.
+generated lines; the Unity face importer; raised route-count floors in two
+route tests; and steadier browser tests for the rating page.
