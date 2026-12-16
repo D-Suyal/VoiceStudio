@@ -5,7 +5,7 @@ on someone. It follows the numbering of the
 [implementation plan](implementation-plan.md), and is updated with every
 change.
 
-**Last updated:** 2026-12-14 · **Branch:** `lingo/teacher-progress` (not pushed), from `main` on the fork (`D-Suyal/VoiceStudio`)
+**Last updated:** 2026-12-17 · **Branch:** `main` on the fork (`D-Suyal/VoiceStudio`), up to date with upstream v0.6.1
 
 **Legend:**
 
@@ -211,11 +211,10 @@ listeners.
 
 ## Commits
 
-The teacher progress page (7.4) is on `lingo/teacher-progress`, not pushed
-yet. Everything before it is committed and pushed to `main` on the fork
-(`D-Suyal/VoiceStudio`), up to `813ff9b1d`. The former
-`lingo/p0-foundation` branch went into `main` and no longer exists
-separately. `813ff9b1d` added Track 5 data validation; Track 4 data
+Everything is committed and pushed to `main` on the fork
+(`D-Suyal/VoiceStudio`), up to `6099587ed` (the teacher progress page, 7.4),
+with upstream merged through v0.6.1. The former `lingo/p0-foundation` and
+`lingo/teacher-progress` branches went into `main`. `813ff9b1d` added Track 5 data validation; Track 4 data
 preparation (import, sync, master audio, face import, word timings, gesture
 library, coverage scripts); Track 3 expression and Track 2.5 lip sync for
 generated lines; the Unity face importer; raised route-count floors in two
