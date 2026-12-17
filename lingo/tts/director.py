@@ -384,8 +384,12 @@ def direct_paragraph(paragraph: str, llm: Ollama, context: list[Sentence] = ()) 
     raise DirectorUnavailable(f"the model's answer changed the text twice ({problem})")
 
 
-def direct(text: str, llm: Ollama | None = None) -> list[Paragraph]:
-    """Every paragraph of ``text``, by the model where it can, else by the rules."""
+def direct(text: str, llm: Ollama | None = None, *, strict: bool = False) -> list[Paragraph]:
+    """Every paragraph of ``text``, by the model where it can, else by the rules.
+
+    ``strict``: an unreachable model raises ``ModelUnreachable`` instead of
+    falling back to the rules (the app asks the user to start it instead).
+    """
     found = []
     context: list[Sentence] = []
     model_down = llm is None
@@ -395,6 +399,8 @@ def direct(text: str, llm: Ollama | None = None) -> list[Paragraph]:
             try:
                 result = direct_paragraph(paragraph, llm, context)
             except DirectorUnavailable as exc:
+                if strict and isinstance(exc, ModelUnreachable):
+                    raise
                 result = rules(paragraph)
                 result.warnings.append(f"directed by rules: {exc}")
                 model_down = isinstance(exc, ModelUnreachable)
@@ -440,11 +446,11 @@ def script_id_for(text: str) -> str:
 
 
 def script(text: str, llm: Ollama | None = None, *, script_id: str | None = None, title: str = "",
-           numbers: str = "hi") -> dict:
+           numbers: str = "hi", strict: bool = False) -> dict:
     """A Lingo script (``script.schema.json``) for plain ``text``, with how it was directed."""
     if not text.strip():
         raise ValueError("There is no text to direct.")
-    found = direct(text, llm)
+    found = direct(text, llm, strict=strict)
     lines = units(found)
     sources = sorted({p.source for p in found})
     return {

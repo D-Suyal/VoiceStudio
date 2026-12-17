@@ -4820,5 +4820,13 @@
     "layout_portrait": "Hög bild",
     "layout_script": "Manus först",
     "layout_picture": "Bild först"
+  },
+  "autoDirect": {
+    "label": "Automatiska pauser och känsla",
+    "hint": "Lägger till skiljetecken, en känsla för varje mening och naturliga pauser innan det talas. Använder Ollama på den här datorn.",
+    "offline_title": "Ollama körs inte",
+    "offline_body": "Automatiska pauser och känsla behöver Ollama på den här datorn. Slå på det så börjar den här tagningen om.",
+    "start": "Slå på Ollama och försök igen",
+    "starting": "Startar Ollama…"
   }
 }

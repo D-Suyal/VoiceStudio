@@ -4820,5 +4820,13 @@
     "layout_portrait": "Dikey görüntü",
     "layout_script": "Önce metin",
     "layout_picture": "Önce görüntü"
+  },
+  "autoDirect": {
+    "label": "Otomatik duraklama ve duygu",
+    "hint": "Konuşmadan önce noktalama, her cümle için bir duygu ve doğal duraklamalar ekler. Bu bilgisayardaki Ollama'yı kullanır.",
+    "offline_title": "Ollama çalışmıyor",
+    "offline_body": "Otomatik duraklama ve duygu için bu bilgisayarda Ollama gerekir. Açtığınızda bu kayıt yeniden başlar.",
+    "start": "Ollama'yı aç ve tekrar dene",
+    "starting": "Ollama başlatılıyor…"
   }
 }

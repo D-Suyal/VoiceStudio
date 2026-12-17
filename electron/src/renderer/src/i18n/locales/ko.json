@@ -4820,5 +4820,13 @@
     "layout_portrait": "세로 영상",
     "layout_script": "대본 우선",
     "layout_picture": "영상 우선"
+  },
+  "autoDirect": {
+    "label": "자동 쉼과 감정",
+    "hint": "말하기 전에 문장 부호, 문장마다 감정, 자연스러운 쉼을 넣습니다. 이 컴퓨터의 Ollama를 사용합니다.",
+    "offline_title": "Ollama가 실행되고 있지 않습니다",
+    "offline_body": "자동 쉼과 감정에는 이 컴퓨터의 Ollama가 필요합니다. 켜면 이 테이크가 다시 시작됩니다.",
+    "start": "Ollama 켜고 다시 시도",
+    "starting": "Ollama 시작 중…"
   }
 }

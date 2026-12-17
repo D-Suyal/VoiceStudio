@@ -4820,5 +4820,13 @@
     "layout_portrait": "Picha ya juu",
     "layout_script": "Script kwanza",
     "layout_picture": "Picha kwanza"
+  },
+  "autoDirect": {
+    "label": "Vituo na hisia kiotomatiki",
+    "hint": "Huongeza alama za uakifishaji, hisia kwa kila sentensi na vituo vya kawaida kabla ya kuzungumza. Hutumia Ollama kwenye kompyuta hii.",
+    "offline_title": "Ollama haifanyi kazi",
+    "offline_body": "Vituo na hisia kiotomatiki vinahitaji Ollama kwenye kompyuta hii. Iwashe na rekodi hii itaanza upya.",
+    "start": "Washa Ollama kisha ujaribu tena",
+    "starting": "Inawasha Ollama…"
   }
 }

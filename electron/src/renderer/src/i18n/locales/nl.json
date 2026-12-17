@@ -4820,5 +4820,13 @@
     "layout_portrait": "Hoog beeld",
     "layout_script": "Script eerst",
     "layout_picture": "Beeld eerst"
+  },
+  "autoDirect": {
+    "label": "Automatische pauzes en emotie",
+    "hint": "Voegt vóór het spreken leestekens, een emotie per zin en natuurlijke pauzes toe. Gebruikt Ollama op deze computer.",
+    "offline_title": "Ollama draait niet",
+    "offline_body": "Automatische pauzes en emotie hebben Ollama op deze computer nodig. Zet het aan, dan begint deze opname opnieuw.",
+    "start": "Ollama aanzetten en opnieuw proberen",
+    "starting": "Ollama wordt gestart…"
   }
 }

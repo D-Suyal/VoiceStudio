@@ -4820,5 +4820,13 @@
     "layout_portrait": "直向畫面",
     "layout_script": "劇本優先",
     "layout_picture": "畫面優先"
+  },
+  "autoDirect": {
+    "label": "自動停頓與情感",
+    "hint": "朗讀前自動加上標點、為每句話選擇情感並安排自然停頓。使用這台電腦上的 Ollama。",
+    "offline_title": "Ollama 未執行",
+    "offline_body": "自動停頓與情感需要這台電腦上的 Ollama。開啟後，這段錄音會重新開始。",
+    "start": "開啟 Ollama 並重試",
+    "starting": "正在啟動 Ollama…"
   }
 }

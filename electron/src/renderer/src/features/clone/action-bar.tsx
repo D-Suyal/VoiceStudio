@@ -51,6 +51,7 @@ import { CloneReadinessNotice } from './clone-readiness-notice';
 import { QualityControls } from './quality-controls';
 import { QualityOffer } from './quality-offer';
 import { EmotionControls } from './emotion-controls';
+import { AutoDirectToggle, DirectorOfflineDialog } from './auto-direct';
 import { ExpressionTip } from './expression-tip';
 import { GenerationQueue } from './generation-queue';
 import { CloneDemoAction } from './clone-demo';
@@ -278,6 +279,7 @@ export function ActionBar({ setup: shared }: { setup?: EngineSetup } = {}) {
   const setup = shared ?? own;
   const needsSetup = blocker === 'engine' && !demo && !isGenerating;
   const script = useCloneSetting('text');
+  const autoDirect = useCloneSetting('autoDirect');
 
   return (
     <section className="@container/composer min-w-0 p-2.5">
@@ -310,7 +312,9 @@ export function ActionBar({ setup: shared }: { setup?: EngineSetup } = {}) {
           <span aria-hidden="true" className="mx-1 h-4 w-px bg-border" />
           <QualityControls />
           <VoiceControls />
-          <EmotionControls />
+          {!demo && <AutoDirectToggle />}
+          {/* A directed take's emotion comes from the director (Lingo). */}
+          {!(autoDirect && !demo) && <EmotionControls />}
           {!demo && !isGenerating && <ExpressionTip />}
         </div>
 
@@ -418,6 +422,7 @@ export function ActionBar({ setup: shared }: { setup?: EngineSetup } = {}) {
         </div>
       </div>
       {!demo && <GenerationQueue className="mt-4" />}
+      <DirectorOfflineDialog />
       {!demo && !needsSetup && (
         <QualityOffer text={script} isGenerating={isGenerating} className="mt-2 justify-end" />
       )}

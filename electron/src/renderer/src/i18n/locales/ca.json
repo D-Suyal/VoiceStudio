@@ -4848,5 +4848,13 @@
     "layout_portrait": "Imatge alta",
     "layout_script": "Primer l' script",
     "layout_picture": "Primer la imatge"
+  },
+  "autoDirect": {
+    "label": "Pauses i emoció automàtiques",
+    "hint": "Afegeix puntuació, una emoció per a cada frase i pauses naturals abans de parlar. Fa servir l'Ollama d'aquest ordinador.",
+    "offline_title": "L'Ollama no s'està executant",
+    "offline_body": "Les pauses i l'emoció automàtiques necessiten l'Ollama en aquest ordinador. Engega'l i aquesta presa tornarà a començar.",
+    "start": "Engega l'Ollama i torna-ho a provar",
+    "starting": "S'està engegant l'Ollama…"
   }
 }

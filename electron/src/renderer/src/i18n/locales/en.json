@@ -4820,5 +4820,13 @@
     "layout_portrait": "Tall picture",
     "layout_script": "Script first",
     "layout_picture": "Picture first"
+  },
+  "autoDirect": {
+    "label": "Auto pauses & emotion",
+    "hint": "Adds punctuation, an emotion for each sentence and natural pauses before speaking. Uses Ollama on this computer.",
+    "offline_title": "Ollama isn't running",
+    "offline_body": "Auto pauses & emotion needs Ollama on this computer. Turn it on and this take will start again.",
+    "start": "Turn on Ollama and try again",
+    "starting": "Starting Ollama…"
   }
 }

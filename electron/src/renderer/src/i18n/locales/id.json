@@ -4820,5 +4820,13 @@
     "layout_portrait": "Gambar tegak",
     "layout_script": "Naskah dulu",
     "layout_picture": "Gambar dulu"
+  },
+  "autoDirect": {
+    "label": "Jeda & emosi otomatis",
+    "hint": "Menambahkan tanda baca, emosi untuk setiap kalimat, dan jeda alami sebelum berbicara. Menggunakan Ollama di komputer ini.",
+    "offline_title": "Ollama tidak berjalan",
+    "offline_body": "Jeda & emosi otomatis memerlukan Ollama di komputer ini. Nyalakan dan rekaman ini akan dimulai lagi.",
+    "start": "Nyalakan Ollama dan coba lagi",
+    "starting": "Menjalankan Ollama…"
   }
 }

@@ -4848,5 +4848,13 @@
     "layout_portrait": "Imagine înaltă",
     "layout_script": "Script mai întâi",
     "layout_picture": "Imaginea întâi"
+  },
+  "autoDirect": {
+    "label": "Pauze și emoție automate",
+    "hint": "Adaugă punctuație, o emoție pentru fiecare propoziție și pauze naturale înainte de vorbire. Folosește Ollama de pe acest computer.",
+    "offline_title": "Ollama nu rulează",
+    "offline_body": "Pauzele și emoția automate au nevoie de Ollama pe acest computer. Pornește-l și această înregistrare va începe din nou.",
+    "start": "Pornește Ollama și încearcă din nou",
+    "starting": "Se pornește Ollama…"
   }
 }

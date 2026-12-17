@@ -4820,5 +4820,13 @@
     "layout_portrait": "Hình dọc",
     "layout_script": "Ưu tiên kịch bản",
     "layout_picture": "Ưu tiên hình ảnh"
+  },
+  "autoDirect": {
+    "label": "Ngắt nghỉ & cảm xúc tự động",
+    "hint": "Thêm dấu câu, cảm xúc cho từng câu và chỗ ngắt nghỉ tự nhiên trước khi đọc. Dùng Ollama trên máy tính này.",
+    "offline_title": "Ollama chưa chạy",
+    "offline_body": "Ngắt nghỉ & cảm xúc tự động cần Ollama trên máy tính này. Hãy bật nó và bản thu này sẽ bắt đầu lại.",
+    "start": "Bật Ollama và thử lại",
+    "starting": "Đang khởi động Ollama…"
   }
 }

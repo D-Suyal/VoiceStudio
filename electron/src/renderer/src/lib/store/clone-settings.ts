@@ -35,6 +35,12 @@ export interface CloneSettings {
   emotionVector: number[];
   /** Written delivery direction, sent only to engines whose instruct steers a clone (#3422). */
   direction: string;
+  /**
+   * Lingo (fork): plain text goes through the director first (punctuation, an
+   * emotion per sentence, pauses) and the take is rendered line by line
+   * (`/lingo/tts/speak`). Needs Ollama; on by default.
+   */
+  autoDirect: boolean;
   /** Sampling steps; null = the active engine's best quality (the default). */
   steps: number | null;
   wavBits: 16 | 24 | 32;
@@ -70,6 +76,7 @@ export const DEFAULT_CLONE_SETTINGS: CloneSettings = {
   emotionAlpha: 0.6,
   emotionVector: [0, 0, 0, 0, 0, 0, 0, 0],
   direction: '',
+  autoDirect: true,
   // Quality first: each engine's best value until the user picks one.
   steps: null,
   wavBits: 16,

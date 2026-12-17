@@ -657,6 +657,8 @@ it.each([
       text: 'A cloned voice line.',
       selectedProfileId: 'speaker-emotion',
       emotionMode: mode,
+      // The screen's own emotion controls apply to plain (not directed) takes.
+      autoDirect: false,
       emotionText: '  gently reassuring  ',
       emotionAlpha: 0.4,
       emotionVector: [0.2, 0, 0.5, 0, 0, 0.1, 0, 0],
@@ -718,6 +720,8 @@ it.each([
       emotionMode: 'text',
       emotionText: 'gently reassuring',
       autoPlay: false,
+      // The screen's own emotion controls apply to plain (not directed) takes.
+      autoDirect: false,
     });
     vi.mocked(generateClone)
       .mockReset()
@@ -752,6 +756,8 @@ it.each([
       text: 'A cloned voice line.',
       selectedProfileId: 'speaker-direction',
       instruct: 'warm',
+      // The screen's own emotion controls apply to plain (not directed) takes.
+      autoDirect: false,
       direction: '  intimate  ',
       emotionMode: 'none',
     });
@@ -1406,5 +1412,128 @@ describe('generation queue', () => {
     expect(vi.mocked(generateClone).mock.calls[0]![1]!.signal!.aborted).toBe(true);
     await waitFor(() => expect(statuses()).toEqual(['cancelled', 'cancelled']));
     expect(generateClone).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('auto pauses & emotion (Lingo director)', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    modelStatus.value = { status: 'ready', loading: false };
+  });
+
+  function DirectorConsumer() {
+    const state = useGenerateClone();
+    return (
+      <>
+        <button onClick={() => void state.generate()}>directed render</button>
+        <span data-testid="offline">{state.directorOfflineTakeId ?? 'none'}</span>
+        <span data-testid="error">{state.error ?? 'none'}</span>
+        <button
+          onClick={() => {
+            const id = state.directorOfflineTakeId;
+            state.dismissDirectorOffline();
+            if (id) state.retryFailed(id);
+          }}
+        >
+          retry directed
+        </button>
+      </>
+    );
+  }
+
+  function renderDirector() {
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <GenerationProvider>
+          <DirectorConsumer />
+        </GenerationProvider>
+      </QueryClientProvider>,
+    );
+  }
+
+  it("sends a directed take without the screen's own emotion or delivery", async () => {
+    engine.emotion = true;
+    engine.vocabulary = 'freeform';
+    engine.caps = { emotion: 'direction', tags: [] };
+    patchCloneSettings({
+      text: 'aaj hum fractions seekhenge',
+      selectedProfileId: 'speaker-directed',
+      instruct: 'warm',
+      direction: 'intimate',
+      emotionMode: 'text',
+      emotionText: 'gently reassuring',
+      autoDirect: true,
+      autoPlay: false,
+    });
+    vi.mocked(generateClone).mockReset().mockRejectedValue(new Error('stop'));
+    renderDirector();
+    fireEvent.click(screen.getByText('directed render'));
+    await waitFor(() => expect(generateClone).toHaveBeenCalled());
+    const input = vi.mocked(generateClone).mock.calls[0][0];
+    expect(input.direct).toBe(true);
+    expect(input.emoText).toBeUndefined();
+    expect(input.emoVector).toBeUndefined();
+    expect(input.instruct).toBe('warm'); // the voice's style stays; the director adds delivery
+    engine.emotion = undefined;
+    engine.vocabulary = undefined;
+    engine.caps = undefined;
+  });
+
+  it('shows the directed text as the output', async () => {
+    patchCloneSettings({ text: 'shabash bahut badhiya', selectedProfileId: 'speaker-directed', autoDirect: true });
+    vi.mocked(generateClone)
+      .mockReset()
+      .mockResolvedValue({
+        id: 'directed-take',
+        directed: [
+          { text: 'शाबाश!', emotion: 'praising', intensity: 2, pause_after_ms: 700 },
+          { text: 'बहुत बढ़िया।', emotion: 'excited', intensity: 2, pause_after_ms: 0 },
+        ],
+      } as Awaited<ReturnType<typeof generateClone>>);
+    renderDirector();
+    fireEvent.click(screen.getByText('directed render'));
+    await waitFor(() =>
+      expect(setLatestOutput).toHaveBeenCalledWith(expect.anything(), 'शाबाश!\n\nबहुत बढ़िया।'),
+    );
+  });
+
+  it('asks to start Ollama instead of failing, then retries the same take', async () => {
+    const { ApiError } = await import('@/lib/api/client');
+    patchCloneSettings({ text: 'shabash', selectedProfileId: 'speaker-directed', autoDirect: true });
+    vi.mocked(generateClone)
+      .mockReset()
+      .mockRejectedValueOnce(
+        new ApiError(503, 'offline', {
+          detail: { code: 'ollama_offline', message: "Ollama isn't running." },
+        }),
+      )
+      .mockResolvedValue({ id: 'after-start' } as Awaited<ReturnType<typeof generateClone>>);
+    renderDirector();
+    fireEvent.click(screen.getByText('directed render'));
+    await waitFor(() => expect(screen.getByTestId('offline').textContent).toMatch(/^take-/));
+    expect(screen.getByTestId('error').textContent).toBe('none'); // the popup, not the banner
+    expect(diagnosticCapture).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByText('retry directed'));
+    await waitFor(() => expect(generateClone).toHaveBeenCalledTimes(2));
+    expect(vi.mocked(generateClone).mock.calls[1][0]).toEqual(vi.mocked(generateClone).mock.calls[0][0]);
+    expect(screen.getByTestId('offline').textContent).toBe('none');
+  });
+
+  it("shows the backend's own sentence when the model is missing", async () => {
+    const { ApiError } = await import('@/lib/api/client');
+    patchCloneSettings({ text: 'shabash', selectedProfileId: 'speaker-directed', autoDirect: true });
+    vi.mocked(generateClone)
+      .mockReset()
+      .mockRejectedValue(
+        new ApiError(503, '{}', {
+          detail: { code: 'ollama_model_missing', message: 'Run `ollama pull qwen3:8b`, then try again.' },
+        }),
+      );
+    renderDirector();
+    fireEvent.click(screen.getByText('directed render'));
+    await waitFor(() =>
+      expect(screen.getByTestId('error').textContent).toBe('Run `ollama pull qwen3:8b`, then try again.'),
+    );
+    expect(screen.getByTestId('offline').textContent).toBe('none');
   });
 });

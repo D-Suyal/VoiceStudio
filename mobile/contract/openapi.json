@@ -2850,6 +2850,62 @@
     "title": "DictationPrefsUpdate",
     "type": "object"
    },
+   "DirectBody": {
+    "properties": {
+     "model": {
+      "anyOf": [
+       {
+        "maxLength": 128,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Model"
+     },
+     "numbers": {
+      "default": "hi",
+      "pattern": "^(hi|en)$",
+      "title": "Numbers",
+      "type": "string"
+     },
+     "script_id": {
+      "anyOf": [
+       {
+        "pattern": "^scr_\\d{4,}$",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Script Id"
+     },
+     "text": {
+      "maxLength": 200000,
+      "minLength": 1,
+      "title": "Text",
+      "type": "string"
+     },
+     "title": {
+      "default": "",
+      "maxLength": 200,
+      "title": "Title",
+      "type": "string"
+     },
+     "use_model": {
+      "default": true,
+      "title": "Use Model",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "text"
+    ],
+    "title": "DirectBody",
+    "type": "object"
+   },
    "DirectionReq": {
     "properties": {
      "text": {
@@ -6287,6 +6343,19 @@
       "minLength": 1,
       "title": "Dataset Dir",
       "type": "string"
+     },
+     "min_dnsmos": {
+      "anyOf": [
+       {
+        "maximum": 5.0,
+        "minimum": 2.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Min Dnsmos"
      },
      "steps": {
       "anyOf": [
@@ -21941,6 +22010,126 @@
     ]
    }
   },
+  "/lingo/tts/direct": {
+   "post": {
+    "description": "Plain text -> a script with punctuation, emotions and pauses (lingo.tts.director).",
+    "operationId": "direct_text_lingo_tts_direct_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/DirectBody"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Direct Text",
+    "tags": [
+     "lingo"
+    ]
+   }
+  },
+  "/lingo/tts/director/start": {
+   "post": {
+    "description": "Start the local Ollama if it isn't running; its status once it answers.",
+    "operationId": "director_start_lingo_tts_director_start_post",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Director Start",
+    "tags": [
+     "lingo"
+    ]
+   }
+  },
+  "/lingo/tts/director/status": {
+   "get": {
+    "description": "Whether the director's model (Ollama) is running and has its model.",
+    "operationId": "director_status_lingo_tts_director_status_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Director Status",
+    "tags": [
+     "lingo"
+    ]
+   }
+  },
+  "/lingo/tts/scripts/assemble": {
+   "post": {
+    "description": "Join the script's generated lines into passage.wav again, e.g. after redoing a line.",
+    "operationId": "assemble_script_lingo_tts_scripts_assemble_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ScriptBody"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Assemble Script",
+    "tags": [
+     "lingo"
+    ]
+   }
+  },
   "/lingo/tts/scripts/run": {
    "post": {
     "operationId": "run_script_lingo_tts_scripts_run_post",
@@ -22103,6 +22292,66 @@
      }
     },
     "summary": "Script Outputs",
+    "tags": [
+     "lingo"
+    ]
+   }
+  },
+  "/lingo/tts/scripts/{script_id}/passage": {
+   "get": {
+    "operationId": "passage_audio_lingo_tts_scripts__script_id__passage_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "script_id",
+      "required": true,
+      "schema": {
+       "title": "Script Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Passage Audio",
+    "tags": [
+     "lingo"
+    ]
+   }
+  },
+  "/lingo/tts/speak": {
+   "post": {
+    "description": "The clone screen's ``/generate`` form, directed: one take with pauses and emotions.\n\nThe text goes through the director, every line is rendered by ``/generate``\nwith the form's own voice and settings, and the joined lines become one\ntake in history, answered exactly like ``/generate`` (WAV body, X-Audio-*\nheaders) plus ``X-Lingo-Direction`` (base64 JSON of the directed lines).",
+    "operationId": "speak_lingo_tts_speak_post",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Speak",
     "tags": [
      "lingo"
     ]

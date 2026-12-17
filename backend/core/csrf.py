@@ -160,6 +160,8 @@ CORS_EXPOSED_HEADERS = (
     "X-Clean-Filename",
     # Speech API requests carry an ID that matches API Activity and backend logs.
     "X-VoiceStudio-Request-ID",
+    # Lingo (fork): a directed clone take's lines and emotions (/lingo/tts/speak).
+    "X-Lingo-Direction",
 )
 
 

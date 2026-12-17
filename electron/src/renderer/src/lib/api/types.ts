@@ -175,6 +175,11 @@ export interface DesignRecipe {
 /** Everything the clone form sends. Names are the UI names; `toGenerateForm`
  *  in generate.ts maps them to the multipart field names. */
 export interface CloneGenerateInput {
+  /**
+   * Lingo (fork): direct the plain text first (punctuation, an emotion per
+   * sentence, pauses) and render it line by line through `/lingo/tts/speak`.
+   */
+  direct?: boolean;
   /** Built-in voice id for engines that ship presets. */
   presetVoice?: string;
   wavBits?: 16 | 24 | 32;
@@ -231,6 +236,16 @@ export interface GenerateResult {
   seed: number | null;
   routing: { status: string; reason: string } | null;
   dropped: { count: number; text: string } | null;
+  /** A directed take's lines as spoken (`X-Lingo-Direction`); absent for a plain take. */
+  directed?: DirectedLine[];
+}
+
+/** One line of a directed take: its punctuated text and the emotion the director chose. */
+export interface DirectedLine {
+  text: string;
+  emotion: string;
+  intensity: number;
+  pause_after_ms: number;
 }
 
 // ── Errors ────────────────────────────────────────────────────────────────

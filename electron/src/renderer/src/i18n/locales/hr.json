@@ -4848,5 +4848,13 @@
     "layout_portrait": "Visoke slike",
     "layout_script": "Prvo skripta",
     "layout_picture": "Slika prva"
+  },
+  "autoDirect": {
+    "label": "Automatske stanke i emocija",
+    "hint": "Prije govora dodaje interpunkciju, emociju za svaku rečenicu i prirodne stanke. Koristi Ollamu na ovom računalu.",
+    "offline_title": "Ollama nije pokrenuta",
+    "offline_body": "Automatske stanke i emocija trebaju Ollamu na ovom računalu. Uključite je i ova snimka počet će ispočetka.",
+    "start": "Uključi Ollamu i pokušaj ponovno",
+    "starting": "Pokretanje Ollame…"
   }
 }

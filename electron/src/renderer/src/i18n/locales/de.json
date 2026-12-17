@@ -4820,5 +4820,13 @@
     "layout_portrait": "Hohes Bild",
     "layout_script": "Skript zuerst",
     "layout_picture": "Bild zuerst"
+  },
+  "autoDirect": {
+    "label": "Automatische Pausen & Emotion",
+    "hint": "Ergänzt vor dem Sprechen Satzzeichen, eine Emotion für jeden Satz und natürliche Pausen. Nutzt Ollama auf diesem Computer.",
+    "offline_title": "Ollama läuft nicht",
+    "offline_body": "Automatische Pausen & Emotion benötigen Ollama auf diesem Computer. Schalte es ein, dann startet diese Aufnahme neu.",
+    "start": "Ollama einschalten und erneut versuchen",
+    "starting": "Ollama wird gestartet…"
   }
 }

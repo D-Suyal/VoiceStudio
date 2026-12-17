@@ -4820,5 +4820,13 @@
     "layout_portrait": "Mataas na larawan",
     "layout_script": "Script muna",
     "layout_picture": "Una ang larawan"
+  },
+  "autoDirect": {
+    "label": "Awtomatikong paghinto at damdamin",
+    "hint": "Nagdadagdag ng bantas, damdamin para sa bawat pangungusap, at natural na paghinto bago magsalita. Gumagamit ng Ollama sa computer na ito.",
+    "offline_title": "Hindi tumatakbo ang Ollama",
+    "offline_body": "Kailangan ng Awtomatikong paghinto at damdamin ang Ollama sa computer na ito. Buksan ito at magsisimula muli ang take na ito.",
+    "start": "Buksan ang Ollama at subukang muli",
+    "starting": "Sinisimulan ang Ollama…"
   }
 }

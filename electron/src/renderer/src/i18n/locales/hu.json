@@ -4820,5 +4820,13 @@
     "layout_portrait": "Magas kép",
     "layout_script": "Elsőként a szkript",
     "layout_picture": "Kép először"
+  },
+  "autoDirect": {
+    "label": "Automatikus szünetek és érzelem",
+    "hint": "Beszéd előtt írásjeleket, minden mondathoz érzelmet és természetes szüneteket ad. A számítógépen futó Ollamát használja.",
+    "offline_title": "Az Ollama nem fut",
+    "offline_body": "Az automatikus szünetekhez és érzelemhez Ollama kell ezen a számítógépen. Kapcsold be, és a felvétel újraindul.",
+    "start": "Ollama bekapcsolása és újrapróbálás",
+    "starting": "Az Ollama indul…"
   }
 }

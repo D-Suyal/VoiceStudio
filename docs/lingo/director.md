@@ -69,6 +69,29 @@ Settings (environment variables, optional): `LINGO_LLM_URL` (default
 
 ## Use it
 
+**In the app (Voice Cloning).** The composer has an **Auto pauses & emotion**
+switch, on by default. With it on, type plain text and click Generate: the
+text is directed first, then every line is spoken with the screen's own voice
+(saved voice or clip) and settings, one seed for all lines, its emotion sent
+the way the engine takes one (a written direction for VoxCPM2 and CosyVoice 3,
+emotion text for IndexTTS2, exaggeration for Chatterbox Hindi), and the lines
+are joined with the planned pauses, room tone and matched tone. The result is
+one ordinary take: it plays, downloads and appears in history like any other
+(the per-line takes are removed), and the output shows the directed text.
+While the switch is on, the screen's own emotion control is hidden, because
+the director sets the emotion.
+
+The app never falls back to rules. If Ollama isn't running, a popup says so
+with one action, **Turn on Ollama and try again**: it starts the installed
+Ollama (`ollama serve`; it keeps running after VoiceStudio closes) and runs
+the same take again. If Ollama isn't installed or can't start, the popup says
+why. If the model is missing, the take fails with the command to run
+(`ollama pull qwen3:8b`). Behind it: `POST /lingo/tts/speak` (the
+`/generate` form, answered like `/generate`, plus `X-Lingo-Direction`),
+`GET /lingo/tts/director/status` and `POST /lingo/tts/director/start`
+([speak.py](../../lingo/tts/speak.py),
+[ollama_service.py](../../lingo/tts/ollama_service.py)).
+
 In the app's API (backend running on port 3900):
 
 ```powershell

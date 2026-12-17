@@ -4820,5 +4820,13 @@
     "layout_portrait": "Pystysuora kuva",
     "layout_script": "Komentosarja ensin",
     "layout_picture": "Kuva ensin"
+  },
+  "autoDirect": {
+    "label": "Automaattiset tauot ja tunne",
+    "hint": "Lisää ennen puhetta välimerkit, tunteen jokaiseen lauseeseen ja luonnolliset tauot. Käyttää tämän tietokoneen Ollamaa.",
+    "offline_title": "Ollama ei ole käynnissä",
+    "offline_body": "Automaattiset tauot ja tunne tarvitsevat Ollaman tällä tietokoneella. Käynnistä se, niin tämä otto alkaa uudelleen.",
+    "start": "Käynnistä Ollama ja yritä uudelleen",
+    "starting": "Käynnistetään Ollamaa…"
   }
 }

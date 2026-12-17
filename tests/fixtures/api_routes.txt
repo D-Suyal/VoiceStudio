@@ -176,6 +176,7 @@ GET /lingo/hinglish-words
 GET /lingo/settings
 GET /lingo/status
 GET /lingo/tasks/stream/{task_id}
+GET /lingo/tts/director/status
 GET /lingo/tts/scripts/{script_id}/lines/{line_id}/audio
 GET /lingo/tts/scripts/{script_id}/outputs
 GET /lingo/tts/scripts/{script_id}/passage
@@ -369,9 +370,11 @@ POST /lingo/train/{engine}/check
 POST /lingo/train/{engine}/grpo
 POST /lingo/train/{engine}/runs/{run_id}/resume
 POST /lingo/tts/direct
+POST /lingo/tts/director/start
 POST /lingo/tts/scripts/assemble
 POST /lingo/tts/scripts/run
 POST /lingo/tts/scripts/validate
+POST /lingo/tts/speak
 POST /longform/render
 POST /marketplace/export/{profile_id}
 POST /marketplace/import

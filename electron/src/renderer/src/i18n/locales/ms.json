@@ -4820,5 +4820,13 @@
     "layout_portrait": "Gambar tinggi",
     "layout_script": "Skrip pertama",
     "layout_picture": "Gambar pertama"
+  },
+  "autoDirect": {
+    "label": "Jeda & emosi automatik",
+    "hint": "Menambah tanda baca, emosi untuk setiap ayat dan jeda semula jadi sebelum bercakap. Menggunakan Ollama pada komputer ini.",
+    "offline_title": "Ollama tidak berjalan",
+    "offline_body": "Jeda & emosi automatik memerlukan Ollama pada komputer ini. Hidupkannya dan rakaman ini akan bermula semula.",
+    "start": "Hidupkan Ollama dan cuba lagi",
+    "starting": "Memulakan Ollama…"
   }
 }

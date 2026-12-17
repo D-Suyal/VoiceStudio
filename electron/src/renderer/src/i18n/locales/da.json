@@ -4820,5 +4820,13 @@
     "layout_portrait": "Højt billede",
     "layout_script": "Script først",
     "layout_picture": "Billede først"
+  },
+  "autoDirect": {
+    "label": "Automatiske pauser og følelser",
+    "hint": "Tilføjer tegnsætning, en følelse til hver sætning og naturlige pauser, før der tales. Bruger Ollama på denne computer.",
+    "offline_title": "Ollama kører ikke",
+    "offline_body": "Automatiske pauser og følelser kræver Ollama på denne computer. Slå det til, så starter denne optagelse igen.",
+    "start": "Slå Ollama til, og prøv igen",
+    "starting": "Starter Ollama…"
   }
 }

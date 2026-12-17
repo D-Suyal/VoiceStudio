@@ -4820,5 +4820,13 @@
     "layout_portrait": "Pikk pilt",
     "layout_script": "Kõigepealt skript",
     "layout_picture": "Pilt esimene"
+  },
+  "autoDirect": {
+    "label": "Automaatsed pausid ja emotsioon",
+    "hint": "Lisab enne rääkimist kirjavahemärgid, igale lausele emotsiooni ja loomulikud pausid. Kasutab selle arvuti Ollamat.",
+    "offline_title": "Ollama ei tööta",
+    "offline_body": "Automaatsed pausid ja emotsioon vajavad selles arvutis Ollamat. Lülita see sisse ja see võte algab uuesti.",
+    "start": "Lülita Ollama sisse ja proovi uuesti",
+    "starting": "Ollama käivitamine…"
   }
 }

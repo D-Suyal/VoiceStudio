@@ -71,6 +71,8 @@ beforeEach(async () => {
     text: 'Hello',
     selectedProfileId: 'voice-1',
     autoPlay: false,
+    // These cases watch the plain /generate request (not a directed take).
+    autoDirect: false,
   });
   dubSession.setState((state) => ({
     ...state,

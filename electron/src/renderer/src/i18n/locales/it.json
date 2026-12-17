@@ -4848,5 +4848,13 @@
     "layout_portrait": "Immagine verticale",
     "layout_script": "Prima il copione",
     "layout_picture": "Prima l’immagine"
+  },
+  "autoDirect": {
+    "label": "Pause ed emozione automatiche",
+    "hint": "Aggiunge punteggiatura, un'emozione per ogni frase e pause naturali prima di parlare. Usa Ollama su questo computer.",
+    "offline_title": "Ollama non è in esecuzione",
+    "offline_body": "Pause ed emozione automatiche richiedono Ollama su questo computer. Avvialo e questa ripresa ricomincerà.",
+    "start": "Avvia Ollama e riprova",
+    "starting": "Avvio di Ollama…"
   }
 }

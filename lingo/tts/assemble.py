@@ -38,9 +38,6 @@ def assemble(script: Script, *, fill: str = "room_tone", match_tone: bool = True
     """Write ``passage.wav`` and ``timing.json``; every line must be generated."""
     import numpy as np
     import soundfile as sf
-    import torch
-
-    from services.audio_dsp import fill_gaps
 
     root = paths.outputs_dir() / script.id
     missing = [line.id for line in script.lines if not (root / line.id / "audio.wav").is_file()]
@@ -58,31 +55,12 @@ def assemble(script: Script, *, fill: str = "room_tone", match_tone: bool = True
         elif sr != rate:
             raise AssemblyFailed(f"{line.id} is {sr} Hz, the other lines are {rate} Hz.")
         voices.append(np.ascontiguousarray(audio.mean(axis=1)))
-    if match_tone:
-        voices, tone_db = tone.match(voices, rate)
-    else:
-        tone_db = [0.0] * len(voices)
-    items: list = []
-    timing = []
-    cursor = 0
-    for index, (line, voice) in enumerate(zip(script.lines, voices)):
-        mono = torch.from_numpy(np.ascontiguousarray(voice, dtype=np.float32))
-        items.append(("a", mono))
-        timing.append({"line_id": line.id, "start_s": round(cursor / rate, 3),
-                       "end_s": round((cursor + mono.shape[-1]) / rate, 3),
-                       "emotion": line.emotion, "intensity": line.intensity, "text": line.text,
-                       "tone_match_db": tone_db[index]})
-        cursor += mono.shape[-1]
-        if index + 1 < len(script.lines):
-            pause = DEFAULT_PAUSE_MS if line.pause_after_ms is None else line.pause_after_ms
-            gap = round(rate * pause / 1000)
-            if gap:
-                items.append(("s", gap))
-                cursor += gap
-    joined = torch.cat(fill_gaps(items, rate, mode=fill)).numpy()
-    peak = float(np.abs(joined).max()) if joined.size else 0.0
-    if peak > 1.0:  # room tone fades over line edges may add a hair; never clip
-        joined = joined / peak
+    pauses = [DEFAULT_PAUSE_MS if line.pause_after_ms is None else line.pause_after_ms
+              for line in script.lines]
+    joined, spans, tone_db = join(voices, rate, pauses, fill=fill, match_tone=match_tone)
+    timing = [{"line_id": line.id, "start_s": start, "end_s": end, "emotion": line.emotion,
+               "intensity": line.intensity, "text": line.text, "tone_match_db": db}
+              for line, (start, end), db in zip(script.lines, spans, tone_db)]
     target = root / PASSAGE
     tmp = target.with_suffix(".part.wav")
     sf.write(tmp, joined, rate, subtype="PCM_24")
@@ -91,6 +69,42 @@ def assemble(script: Script, *, fill: str = "room_tone", match_tone: bool = True
               "lines": timing, "fill": fill, "tone_matched": match_tone}
     (root / TIMING).write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     return {**report, "path": str(target)}
+
+
+def join(voices: list, rate: int, pauses_ms: list[int], *, fill: str = "room_tone",
+         match_tone: bool = True) -> tuple:
+    """Mono lines joined with the pause after each (the last line's is ignored).
+
+    Returns ``(audio, [(start_s, end_s) per line], [tone correction dB per line])``.
+    Shared by ``assemble`` and the app's directed takes (``lingo.tts.speak``).
+    """
+    import numpy as np
+    import torch
+
+    from services.audio_dsp import fill_gaps
+
+    if match_tone:
+        voices, tone_db = tone.match(voices, rate)
+    else:
+        tone_db = [0.0] * len(voices)
+    items: list = []
+    spans = []
+    cursor = 0
+    for index, voice in enumerate(voices):
+        mono = torch.from_numpy(np.ascontiguousarray(voice, dtype=np.float32))
+        items.append(("a", mono))
+        spans.append((round(cursor / rate, 3), round((cursor + mono.shape[-1]) / rate, 3)))
+        cursor += mono.shape[-1]
+        if index + 1 < len(voices):
+            gap = round(rate * pauses_ms[index] / 1000)
+            if gap:
+                items.append(("s", gap))
+                cursor += gap
+    joined = torch.cat(fill_gaps(items, rate, mode=fill)).numpy()
+    peak = float(np.abs(joined).max()) if joined.size else 0.0
+    if peak > 1.0:  # room tone fades over line edges may add a hair; never clip
+        joined = joined / peak
+    return joined, spans, tone_db
 
 
 def passage_path(script_id: str) -> Path:

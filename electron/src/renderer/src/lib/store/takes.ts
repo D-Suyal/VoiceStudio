@@ -28,9 +28,10 @@ export function useSelectedTake() {
   );
 }
 const key = 'voicestudio.take-settings.v1';
-/** Application preferences, not generation controls: never stored or restored per take. */
-const PREFERENCES = new Set<keyof CloneSettings>(['autoPlay', 'showOverrides']);
-type TakeSettings = Omit<CloneSettings, 'autoPlay' | 'showOverrides'>;
+/** Application preferences, not generation controls: never stored or restored per take.
+ * `autoDirect` (Lingo) is how the user likes to work, so reusing a take never flips it. */
+const PREFERENCES = new Set<keyof CloneSettings>(['autoPlay', 'showOverrides', 'autoDirect']);
+type TakeSettings = Omit<CloneSettings, 'autoPlay' | 'showOverrides' | 'autoDirect'>;
 export function rememberTake(id: string | null, settings: CloneSettings) {
   if (!id) return;
   try {

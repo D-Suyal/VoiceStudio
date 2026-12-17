@@ -4848,5 +4848,13 @@
     "layout_portrait": "Imagem vertical",
     "layout_script": "Roteiro primeiro",
     "layout_picture": "Imagem primeiro"
+  },
+  "autoDirect": {
+    "label": "Pausas e emoção automáticas",
+    "hint": "Adiciona pontuação, uma emoção para cada frase e pausas naturais antes de falar. Usa o Ollama neste computador.",
+    "offline_title": "O Ollama não está em execução",
+    "offline_body": "As pausas e a emoção automáticas precisam do Ollama neste computador. Ative-o e esta gravação recomeçará.",
+    "start": "Ativar o Ollama e tentar novamente",
+    "starting": "Iniciando o Ollama…"
   }
 }

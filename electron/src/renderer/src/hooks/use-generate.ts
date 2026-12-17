@@ -21,6 +21,7 @@ import { toast } from 'sonner';
 import { ApiError, apiJson, describeError, isAbortError } from '@/lib/api/client';
 import { failureTopicOf } from '@shared/utils/failureCatalog';
 import { generateClone, sanitizeInstruct } from '@/lib/api/generate';
+import { directedText, directorFailureMessage, isDirectorOffline } from '@/lib/api/director';
 import type {
   DesignRecipe,
   EnginesResponse,
@@ -233,6 +234,12 @@ export interface UseGenerateClone {
   cloneBlocker: CloneBlocker;
   /** The active engine's reading of `instruct`; the OmniVoice tag list unless it says otherwise. */
   instructVocabulary: InstructVocabulary;
+  /**
+   * Lingo: the failed take that needs Ollama started ("Turn on Ollama and try
+   * again"), or null. `retryFailed` restarts it once Ollama answers.
+   */
+  directorOfflineTakeId: string | null;
+  dismissDirectorOffline(): void;
 }
 
 /** A saved voice carries its own transcript; send only a manual correction (#3192),
@@ -339,6 +346,8 @@ function useGenerateController(): UseGenerateClone {
   const drainRetryRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const drainRef = useRef<() => void>(() => {});
   const [queue, setQueue] = useState<GenerationQueueItem[]>([]);
+  const [directorOfflineTakeId, setDirectorOfflineTakeId] = useState<string | null>(null);
+  const dismissDirectorOffline = useCallback(() => setDirectorOfflineTakeId(null), []);
 
   // Trailing-edge throttle can fire after completion; `activeRef` gates it so
   // a stale 100% never lands on an idle form, and the take id so a queued take
@@ -470,7 +479,9 @@ function useGenerateController(): UseGenerateClone {
         (presetOnly && activeTts?.supports_voice_design === false ? '' : settings.instruct);
       // Delivery direction is a per-engine draft like IndexTTS2 emotion: only
       // engines whose instruct steers a clone receive it; others never see it.
-      const direction = !design && sendsDirection ? settings.direction.trim() : '';
+      // Lingo: a directed take's emotion and delivery come from the director.
+      const direct = !design && settings.autoDirect;
+      const direction = !design && sendsDirection && !direct ? settings.direction.trim() : '';
       const free = [style.trim(), direction].filter(Boolean).join(', ');
       // Only tag-list engines need the text filtered (with warnings); a
       // free-form engine reads whatever was written.
@@ -518,7 +529,8 @@ function useGenerateController(): UseGenerateClone {
         // IndexTTS2's emotion controls affect the performance, not the
         // reference voice. Never leak stale emotion options to other engines
         // or to the separate Voice Design workspace.
-        ...(!design && activeTts?.supports_emotion
+        ...(direct ? { direct: true } : {}),
+        ...(!design && !direct && activeTts?.supports_emotion
           ? settings.emotionMode === 'vector'
             ? { emoVector: [...settings.emotionVector] }
             : settings.emotionMode === 'text' && settings.emotionText.trim()
@@ -669,7 +681,7 @@ function useGenerateController(): UseGenerateClone {
             steps: take.steps,
             at: Date.now(),
           });
-        setLatestOutput(result, input.text);
+        setLatestOutput(result, result.directed?.length ? directedText(result.directed) : input.text);
         recordActionBreadcrumb(`generate:${reportMode}:complete`);
         patchQueueItem(take.id, { status: 'done' });
         toast.success(tr('tts.generationComplete'), { position: 'top-right' });
@@ -702,16 +714,25 @@ function useGenerateController(): UseGenerateClone {
           patchQueueItem(take.id, { status: 'cancelled' });
         } else {
           recordActionBreadcrumb(`generate:${reportMode}:error`);
-          if (!isModelNotDownloaded(err) && !(err instanceof QueuedVoiceChangedError))
+          // Lingo: Ollama not running is not a failure to report; the popup
+          // offers to start it and retry this take.
+          const directorOffline = isDirectorOffline(err);
+          if (!directorOffline && !isModelNotDownloaded(err) && !(err instanceof QueuedVoiceChangedError))
             captureDiagnosticException(err, 'generation_failed', 'generation', diagnosticConsent);
-          const message = isAbortError(err)
-            ? tr('tts_errors.timeout')
-            : isModelNotDownloaded(err)
-              ? tr('tts_errors.model_not_downloaded')
-              : describeError(err);
-          setErrorCause(err);
-          setErrorTopic(failureTopicOf(err) ?? null);
-          setError(message);
+          const message = directorOffline
+            ? tr('autoDirect.offline_title')
+            : isAbortError(err)
+              ? tr('tts_errors.timeout')
+              : isModelNotDownloaded(err)
+                ? tr('tts_errors.model_not_downloaded')
+                : (directorFailureMessage(err) ?? describeError(err));
+          if (directorOffline) {
+            setDirectorOfflineTakeId(take.id);
+          } else {
+            setErrorCause(err);
+            setErrorTopic(failureTopicOf(err) ?? null);
+            setError(message);
+          }
           failedRef.current.set(take.id, take);
           const evictedId =
             failedRef.current.size > MAX_FINISHED_SHOWN
@@ -887,6 +908,8 @@ function useGenerateController(): UseGenerateClone {
     designBlockerFor,
     cloneBlocker: blocker,
     instructVocabulary,
+    directorOfflineTakeId,
+    dismissDirectorOffline,
   }),
     [
       generate,
@@ -908,6 +931,8 @@ function useGenerateController(): UseGenerateClone {
       cancelAll,
       designBlockerFor,
       instructVocabulary,
+      directorOfflineTakeId,
+      dismissDirectorOffline,
     ],
   );
 

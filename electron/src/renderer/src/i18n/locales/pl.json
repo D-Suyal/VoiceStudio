@@ -4876,5 +4876,13 @@
     "layout_portrait": "Wysoki obraz",
     "layout_script": "Najpierw skrypt",
     "layout_picture": "Najpierw obraz"
+  },
+  "autoDirect": {
+    "label": "Automatyczne pauzy i emocje",
+    "hint": "Przed mówieniem dodaje interpunkcję, emocję dla każdego zdania i naturalne pauzy. Używa Ollamy na tym komputerze.",
+    "offline_title": "Ollama nie działa",
+    "offline_body": "Automatyczne pauzy i emocje wymagają Ollamy na tym komputerze. Włącz ją, a to nagranie zacznie się od nowa.",
+    "start": "Włącz Ollamę i spróbuj ponownie",
+    "starting": "Uruchamianie Ollamy…"
   }
 }

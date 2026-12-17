@@ -4876,5 +4876,13 @@
     "layout_portrait": "Vysoký obrázok",
     "layout_script": "Skript najprv",
     "layout_picture": "Obrázok prvý"
+  },
+  "autoDirect": {
+    "label": "Automatické pauzy a emócie",
+    "hint": "Pred hovorením doplní interpunkciu, emóciu ku každej vete a prirodzené pauzy. Používa Ollama v tomto počítači.",
+    "offline_title": "Ollama nebeží",
+    "offline_body": "Automatické pauzy a emócie potrebujú Ollama v tomto počítači. Zapnite ju a tento záznam začne znova.",
+    "start": "Zapnúť Ollama a skúsiť znova",
+    "starting": "Spúšťa sa Ollama…"
   }
 }

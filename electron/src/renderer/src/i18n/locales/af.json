@@ -4820,5 +4820,13 @@
     "layout_portrait": "Lang beeld",
     "layout_script": "Skrip eerste",
     "layout_picture": "Prent eerste"
+  },
+  "autoDirect": {
+    "label": "Outomatiese pouses en emosie",
+    "hint": "Voeg leestekens, 'n emosie vir elke sin en natuurlike pouses by voor dit gepraat word. Gebruik Ollama op hierdie rekenaar.",
+    "offline_title": "Ollama loop nie",
+    "offline_body": "Outomatiese pouses en emosie het Ollama op hierdie rekenaar nodig. Skakel dit aan en hierdie opname begin weer.",
+    "start": "Skakel Ollama aan en probeer weer",
+    "starting": "Ollama begin tans…"
   }
 }

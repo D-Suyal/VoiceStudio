@@ -4848,5 +4848,13 @@
     "layout_portrait": "Image haute",
     "layout_script": "Script d’abord",
     "layout_picture": "Image d’abord"
+  },
+  "autoDirect": {
+    "label": "Pauses et émotion automatiques",
+    "hint": "Ajoute la ponctuation, une émotion pour chaque phrase et des pauses naturelles avant de parler. Utilise Ollama sur cet ordinateur.",
+    "offline_title": "Ollama n'est pas lancé",
+    "offline_body": "Les pauses et l'émotion automatiques ont besoin d'Ollama sur cet ordinateur. Lancez-le et cette prise recommencera.",
+    "start": "Lancer Ollama et réessayer",
+    "starting": "Lancement d'Ollama…"
   }
 }

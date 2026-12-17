@@ -4820,5 +4820,13 @@
     "layout_portrait": "縦長の映像",
     "layout_script": "台本を優先",
     "layout_picture": "映像を優先"
+  },
+  "autoDirect": {
+    "label": "自動の間と感情",
+    "hint": "読み上げる前に句読点、文ごとの感情、自然な間を加えます。このコンピューターの Ollama を使います。",
+    "offline_title": "Ollama が起動していません",
+    "offline_body": "自動の間と感情には、このコンピューターの Ollama が必要です。起動すると、このテイクがもう一度始まります。",
+    "start": "Ollama を起動してもう一度試す",
+    "starting": "Ollama を起動しています…"
   }
 }

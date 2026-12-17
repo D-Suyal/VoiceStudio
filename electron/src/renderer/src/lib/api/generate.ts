@@ -4,6 +4,7 @@ import i18next from 'i18next';
 import { languageRejectionMessage } from '@shared/utils/languageRejection.ts';
 import { announceModelLicenceRequired } from '@/features/settings/model-license-contract';
 import { ApiError, apiFetch, isAbortError } from './client';
+import { directedAbortMs, parseDirection, SPEAK_PATH } from './director';
 import {
   generateBudgetPending,
   generateBudgetSettled,
@@ -431,19 +432,22 @@ export async function generateClone(
   // an operator-raised timeout is not missed.
   if (generateBudgetPending()) await generateBudgetSettled(2_000);
   let deadlineReached = false;
+  const plainBudget = generateAbortMs(input.text.length, reportedGenerateBudget());
   const backstop = setTimeout(() => {
     deadlineReached = true;
     controller.abort();
-  }, generateAbortMs(input.text.length, reportedGenerateBudget()));
+  }, input.direct ? directedAbortMs(plainBudget) : plainBudget);
   const finishActivity = beginAppActivity('synthesis');
   try {
-    const res = await apiFetch('/generate', {
+    // A directed take (Lingo) sends the same form; the backend directs and renders it.
+    const res = await apiFetch(input.direct ? SPEAK_PATH : '/generate', {
       method: 'POST',
       body: form,
       signal: controller.signal,
     });
     const blob = await readAudioBody(res, opts.onProgress);
-    return { blob, ...parseGenerateHeaders(res.headers) };
+    const directed = input.direct ? parseDirection(res.headers.get('X-Lingo-Direction')) : undefined;
+    return { blob, ...parseGenerateHeaders(res.headers), ...(directed ? { directed } : {}) };
   } catch (error) {
     // Fetch uses AbortError for both cancellation and our internal deadline.
     // Keep actual caller cancellation local while reporting a stalled request.
