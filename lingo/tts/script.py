@@ -24,6 +24,8 @@ class Line:
     seed: int
     voice: str | None = None
     gesture_cue: str | None = None
+    #: Silence after the line in the joined passage (lingo.tts.assemble); None: not joined.
+    pause_after_ms: int | None = None
 
 
 @dataclass(frozen=True)
@@ -74,6 +76,7 @@ def parse(document: dict) -> Script:
             seed=line.get("seed", default_seed(document["id"], line["id"])),
             voice=line.get("voice"),
             gesture_cue=line.get("gesture_cue"),
+            pause_after_ms=line.get("pause_after_ms"),
         )
         for line in document["lines"]
     )

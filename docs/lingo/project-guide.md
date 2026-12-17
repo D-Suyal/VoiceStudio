@@ -414,6 +414,7 @@ been legally reviewed (plan 0.4).
 | [requirements.md](requirements.md) | What the company asked for |
 | [implementation-plan.md](implementation-plan.md) | All 8 tracks |
 | [data-spec.md](data-spec.md) | Recording and dataset format |
+| [director.md](director.md) | Plain text in: punctuation, emotion and pauses (the main goal) |
 | [voice-training.md](voice-training.md) | Training in depth |
 | [testing-guide.md](testing-guide.md) | Step-by-step manual tests |
 | [recording-kit/](recording-kit/) | 480 lines to record, in 3 sets |

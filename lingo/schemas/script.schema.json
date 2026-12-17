@@ -25,6 +25,15 @@
     "title": {
       "type": "string"
     },
+    "direction": {
+      "description": "How plain text was directed into this script (lingo.tts.director).",
+      "type": "object",
+      "properties": {
+        "source": { "type": "string" },
+        "paragraphs": { "type": "array", "items": { "type": "string" } },
+        "warnings": { "type": "array", "items": { "type": "string" } }
+      }
+    },
     "language": {
       "const": "hi-en"
     },
@@ -83,6 +92,12 @@
           },
           "seed": {
             "type": "integer"
+          },
+          "pause_after_ms": {
+            "description": "Silence after this line when the lines are joined into one passage (lingo.tts.assemble).",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000
           }
         }
       }

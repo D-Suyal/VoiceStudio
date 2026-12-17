@@ -1,4 +1,4 @@
-"""Script generation: validate a script, run it, read back its takes."""
+"""Script generation: direct plain text, validate a script, run it, read back its takes."""
 
 from __future__ import annotations
 
@@ -41,10 +41,41 @@ class RunBody(BaseModel):
     takes: int | None = Field(None, ge=1, le=5)
 
 
+class DirectBody(BaseModel):
+    text: str = Field(..., min_length=1, max_length=200_000)
+    title: str = Field("", max_length=200)
+    script_id: str | None = Field(None, pattern=r"^scr_\d{4,}$")
+    numbers: str = Field("hi", pattern="^(hi|en)$")
+    # False: rules only, no language model.
+    use_model: bool = True
+    model: str | None = Field(None, max_length=128)
+
+
 def _problems(document: dict) -> list[str]:
     from lingo.tts import script
 
     return [str(p) for p in script.problems(document)]
+
+
+@router.post("/direct")
+async def direct_text(body: DirectBody):
+    """Plain text -> a script with punctuation, emotions and pauses (lingo.tts.director)."""
+    from lingo.tts import director
+
+    def work():
+        llm = director.Ollama(body.model) if body.use_model else None
+        try:
+            return director.script(body.text, llm, script_id=body.script_id, title=body.title,
+                                   numbers=body.numbers)
+        finally:
+            if llm is not None:
+                llm.release()
+
+    try:
+        document = await run_in_threadpool(work)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    return {"script": document, "problems": _problems(document)}
 
 
 @router.post("/scripts/validate")
@@ -187,9 +218,16 @@ async def run_script(body: RunBody, request: Request):
     master = _master()
     score = _scorer(normalize_text) if takes > 1 else None
 
+    # A directed script (pauses planned) run in full is joined into one passage.
+    join = not body.line_ids and any(line.pause_after_ms is not None for line in run_request.script.lines)
+
     async def job():
         try:
             async for event in runner.run(run_request, synthesize, normalize_text, master, score):
+                if join and event.get("type") == "done" and not event.get("failed"):
+                    yield _sse(event)
+                    yield _sse(await _passage_event(run_request.script))
+                    continue
                 yield _sse(event)
         finally:
             if score is not None:
@@ -200,6 +238,43 @@ async def run_script(body: RunBody, request: Request):
         meta={"script_id": run_request.script.id, "engine": engine, "lines": len(lines)},
     )
     return {"task_id": task_id, "engine": engine, "lines": [line.id for line in lines], "takes": takes}
+
+
+async def _passage_event(parsed) -> dict:
+    from lingo.tts import assemble
+
+    try:
+        report = await asyncio.to_thread(assemble.assemble, parsed)
+    except assemble.AssemblyFailed as exc:
+        return {"type": "passage_failed", "script_id": parsed.id, "reason": str(exc)}
+    return {"type": "passage", **report}
+
+
+@router.post("/scripts/assemble")
+async def assemble_script(body: ScriptBody):
+    """Join the script's generated lines into passage.wav again, e.g. after redoing a line."""
+    from lingo.tts import assemble, script
+
+    found = _problems(body.script)
+    if found:
+        raise HTTPException(status_code=422, detail={"problems": found})
+    parsed = script.parse(body.script)
+    try:
+        return await asyncio.to_thread(assemble.assemble, parsed)
+    except assemble.AssemblyFailed as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+
+
+@router.get("/scripts/{script_id}/passage")
+async def passage_audio(script_id: str):
+    if not _SCRIPT_ID.fullmatch(script_id):
+        raise HTTPException(status_code=400, detail="Invalid script id")
+    from lingo.tts import assemble
+
+    path = assemble.passage_path(script_id)
+    if not path.is_file():
+        raise HTTPException(status_code=404, detail="This script's passage has not been joined yet.")
+    return FileResponse(path, media_type="audio/wav", filename=f"{script_id}_passage.wav")
 
 
 @router.get("/scripts/{script_id}/outputs")

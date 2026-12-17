@@ -1,0 +1,155 @@
+{
+  "version": 1,
+  "about": "Plain-text direction test set (lingo.tts.director). Each item is the answer key: the sentences a teacher would say, with punctuation and emotion. The director's input is the same text with every punctuation mark removed (lingo.eval.director_eval). Draft key by the developer; the team reviews and corrects it.",
+  "items": [
+    {
+      "id": "d01",
+      "kind": "explainer",
+      "paragraphs": [[
+        ["आज हम fractions के बारे में सीखेंगे।", "explaining", 2],
+        ["Fraction का मतलब है, किसी पूरी चीज़ का एक हिस्सा।", "explaining", 2],
+        ["क्या आपने कभी pizza को चार बराबर हिस्सों में काटा है?", "questioning", 2],
+        ["अगर हाँ, तो आप fractions पहले से जानते हैं!", "encouraging", 2]
+      ]]
+    },
+    {
+      "id": "d02",
+      "kind": "praise",
+      "paragraphs": [[
+        ["वाह, बिल्कुल सही जवाब!", "praising", 3],
+        ["आपने तीनों sentences में tense ठीक लगाया है।", "praising", 2],
+        ["अब इससे थोड़ा मुश्किल सवाल try करते हैं।", "explaining", 2]
+      ]]
+    },
+    {
+      "id": "d03",
+      "kind": "mistake",
+      "paragraphs": [[
+        ["कोई बात नहीं, गलती सबसे होती है।", "empathetic", 2],
+        ["यहाँ आपने has की जगह have लिख दिया है।", "explaining", 2],
+        ["He, she और it के साथ हमेशा has आता है।", "serious", 2],
+        ["एक बार फिर से try कीजिए, आप कर सकते हैं।", "encouraging", 2]
+      ]]
+    },
+    {
+      "id": "d04",
+      "kind": "quiz",
+      "paragraphs": [[
+        ["चलिए, एक छोटा सा quiz करते हैं।", "excited", 2],
+        ["पहला सवाल, पानी किस temperature पर boil होता है?", "questioning", 2],
+        ["सोचिए, और फिर answer बताइए।", "questioning", 1]
+      ]]
+    },
+    {
+      "id": "d05",
+      "kind": "explainer",
+      "paragraphs": [[
+        ["Photosynthesis वो process है, जिससे पौधे अपना खाना बनाते हैं।", "explaining", 2],
+        ["इसके लिए उन्हें तीन चीज़ें चाहिए, sunlight, पानी और carbon dioxide।", "explaining", 2],
+        ["इस process में oxygen बाहर निकलती है, जो हम साँस में लेते हैं।", "explaining", 2]
+      ]]
+    },
+    {
+      "id": "d06",
+      "kind": "warning",
+      "paragraphs": [[
+        ["ध्यान दीजिए, ये बहुत ज़रूरी point है।", "serious", 3],
+        ["Exam में formula लिखे बिना answer मत लिखिए।", "serious", 2],
+        ["Formula लिखने से आपको step marks भी मिलते हैं।", "explaining", 2]
+      ]]
+    },
+    {
+      "id": "d07",
+      "kind": "excited",
+      "paragraphs": [[
+        ["आज का topic मेरा सबसे favourite है!", "excited", 3],
+        ["आज हम सीखेंगे कि rocket space में कैसे जाता है।", "excited", 2],
+        ["तैयार हैं?", "questioning", 2]
+      ]]
+    },
+    {
+      "id": "d08",
+      "kind": "explainer",
+      "paragraphs": [[
+        ["English में तीन main tenses होते हैं, past, present और future।", "explaining", 2],
+        ["Present tense का use हम अभी की बातों के लिए करते हैं।", "explaining", 2],
+        ["जैसे, I am reading a book।", "explaining", 2]
+      ]]
+    },
+    {
+      "id": "d09",
+      "kind": "encouraging",
+      "paragraphs": [[
+        ["मुझे पता है कि ये chapter थोड़ा मुश्किल लगता है।", "empathetic", 2],
+        ["लेकिन अगर आप रोज़ दस मिनट practice करेंगे, तो ये बहुत आसान हो जाएगा।", "encouraging", 2],
+        ["मुझे आप पर पूरा भरोसा है।", "encouraging", 3]
+      ]]
+    },
+    {
+      "id": "d10",
+      "kind": "numbers",
+      "paragraphs": [[
+        ["अगर एक pen की कीमत 15 रुपये है, तो चार pens कितने के होंगे?", "questioning", 2],
+        ["हम 15 को 4 से multiply करेंगे।", "explaining", 2],
+        ["15 गुणा 4 होता है 60, तो जवाब है 60 रुपये।", "explaining", 2]
+      ]]
+    },
+    {
+      "id": "d11",
+      "kind": "greeting",
+      "paragraphs": [[
+        ["Hello बच्चों, कैसे हैं आप सब?", "excited", 2],
+        ["पिछली class में हमने nouns पढ़े थे।", "explaining", 2],
+        ["आज हम pronouns पढ़ेंगे।", "explaining", 2]
+      ]]
+    },
+    {
+      "id": "d12",
+      "kind": "praise",
+      "paragraphs": [[
+        ["शाबाश, आपने पूरा chapter खत्म कर लिया!", "praising", 3],
+        ["ये बहुत मेहनत का काम था।", "praising", 2],
+        ["अब थोड़ा break लीजिए, फिर revision करेंगे।", "encouraging", 1]
+      ]]
+    },
+    {
+      "id": "d13",
+      "kind": "question",
+      "paragraphs": [[
+        ["क्या आप बता सकते हैं कि इस sentence में verb कौन सा है?", "questioning", 2],
+        ["The dog runs fast.", "neutral", 2],
+        ["सही जवाब है runs, क्योंकि ये action बता रहा है।", "explaining", 2]
+      ]]
+    },
+    {
+      "id": "d14",
+      "kind": "empathetic",
+      "paragraphs": [[
+        ["अगर आज आपका मन पढ़ने का नहीं है, तो कोई बात नहीं।", "empathetic", 2],
+        ["हम सब के ऐसे दिन होते हैं।", "empathetic", 2],
+        ["चलिए, आज सिर्फ़ एक छोटा सा lesson करते हैं।", "encouraging", 2]
+      ]]
+    },
+    {
+      "id": "d15",
+      "kind": "lesson",
+      "paragraphs": [
+        [
+          ["आज हम solar system के बारे में पढ़ेंगे।", "explaining", 2],
+          ["हमारे solar system के center में sun है, और उसके चारों तरफ़ आठ planets घूमते हैं।", "explaining", 2],
+          ["सबसे पास वाला planet Mercury है, और सबसे दूर वाला Neptune।", "explaining", 2]
+        ],
+        [
+          ["क्या आप जानते हैं कि सबसे बड़ा planet कौन सा है?", "questioning", 2],
+          ["वो है Jupiter!", "excited", 2],
+          ["Jupiter इतना बड़ा है कि उसमें एक हज़ार से ज़्यादा Earth समा सकती हैं।", "excited", 2]
+        ],
+        [
+          ["अब एक ज़रूरी बात याद रखिए।", "serious", 2],
+          ["Pluto को अब planet नहीं, बल्कि dwarf planet कहा जाता है।", "serious", 2],
+          ["Exam में ये सवाल अक्सर आता है।", "serious", 2]
+        ]
+      ]
+    }
+  ]
+}

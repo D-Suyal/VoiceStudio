@@ -248,6 +248,7 @@ async def _record(
         "emotion": line.emotion,
         "intensity": line.intensity,
         "gesture_cue": line.gesture_cue,
+        "pause_after_ms": line.pause_after_ms,
         "engine": request.engine,
         "voice": line.voice or request.profile_id,
         "seed": int(used_seed) if used_seed.isdigit() else line.seed,
