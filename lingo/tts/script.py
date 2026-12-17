@@ -13,6 +13,8 @@ from lingo.core import schemas, taxonomy
 from lingo.core.schemas import SchemaProblem
 
 NUMBERS_DEFAULT = "hi"
+#: Seed key shared by every line of a passage.
+PASSAGE_SEED = "passage"
 
 
 @dataclass(frozen=True)
@@ -35,6 +37,15 @@ class Script:
     numbers: str
     lines: tuple[Line, ...]
     title: str = ""
+
+    @property
+    def passage(self) -> bool:
+        """Its lines are joined into one passage (any line sets ``pause_after_ms``).
+
+        A passage is heard as one take, so it is generated in one voice: one
+        voice clip and one seed for every line (``lingo.tts.runner``).
+        """
+        return any(line.pause_after_ms is not None for line in self.lines)
 
 
 def problems(document: object) -> list[SchemaProblem]:
@@ -67,13 +78,16 @@ def parse(document: dict) -> Script:
     found = problems(document)
     if found:
         raise ValueError("; ".join(str(p) for p in found))
+    # A passage's lines share one seed, so the engine starts every line alike
+    # (see Script.passage); a line's own seed still wins.
+    passage = any("pause_after_ms" in line for line in document["lines"])
     lines = tuple(
         Line(
             id=line["id"],
             text=line["text"].strip(),
             emotion=line["emotion"],
             intensity=line["intensity"],
-            seed=line.get("seed", default_seed(document["id"], line["id"])),
+            seed=line.get("seed", default_seed(document["id"], PASSAGE_SEED if passage else line["id"])),
             voice=line.get("voice"),
             gesture_cue=line.get("gesture_cue"),
             pause_after_ms=line.get("pause_after_ms"),

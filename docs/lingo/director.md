@@ -19,9 +19,21 @@ normal script, the way a teacher would deliver it:
    sentence, 700 ms at a paragraph break, 900 ms at a new topic. Commas inside
    a line are the engine's own short pauses. These values are starting points
    for the listening test.
-5. **One passage.** After the lines are generated, they are joined into
-   `passage.wav`, with the take's own room tone in the pauses (not dead air),
-   and `timing.json` says where each line starts.
+5. **One voice.** A passage is heard as one take, so every line is spoken
+   from the same clip: the voice's neutral clip, or its profile when it has
+   none. The emotion goes in as a written direction (VoxCPM2) or exaggeration
+   (Chatterbox) instead of a clip per emotion. Every line also shares one
+   seed (a seed set on a line still wins). Before this, each line copied its
+   own emotion's clip, and because those clips were recorded separately, the
+   bass and brightness changed at every pause (measured: bass share 18–48%
+   across the 8 lines of the lesson). Engines whose only emotion control is
+   the clip (IndicF5, MOSS) still use a clip per emotion.
+6. **One passage.** After the lines are generated, they are joined into
+   `passage.wav`, with the take's own room tone in the pauses (not dead air).
+   Before joining, each line's tone is matched to the passage's typical tone:
+   a gentle EQ, at most 3 dB in any band, that leaves its loudness alone
+   ([tone.py](../../lingo/tts/tone.py)). `timing.json` says where each line
+   starts and how much its tone was corrected (`tone_match_db`).
 
 **Your words are never changed.** The model may only add punctuation. If its
 answer adds, drops or changes a word, it is asked again. If the second answer
@@ -33,6 +45,7 @@ words, reassurance, `!`) pick the emotion.
 
 Code: [director.py](../../lingo/tts/director.py) (direction),
 [assemble.py](../../lingo/tts/assemble.py) (the passage),
+[tone.py](../../lingo/tts/tone.py) (tone matching),
 [director_eval.py](../../lingo/eval/director_eval.py) (scoring).
 
 ## Set up (once per computer)
@@ -110,3 +123,17 @@ decide the pauses. Emotion is where models and the key disagree most, partly
 because several emotions fit one sentence (praising or encouraging?); the
 blind listening test against ElevenLabs decides whether it needs a bigger
 model (Qwen3 14B fits the GPU on its own).
+
+**One voice through the passage.** How alike a passage's lines sound,
+measured as the speaker-embedding cosine between lines (the voice check's
+model), on 5 paragraphs in Suyal's cloned voice:
+
+| 2026-12-17 | Between lines | To the neutral clip |
+|---|---|---|
+| A clip per emotion (before) | 0.61 | 0.61 |
+| One clip, one seed, tone matched (now) | 0.67 | 0.70 |
+| One long take, cut into 3 s pieces (for reference) | 0.78 | 0.74 |
+
+One clip is better on all 5 paragraphs, but separate generations still differ
+more than one long take does; picking the best of several takes per line by
+closeness to the neutral clip is the next step.

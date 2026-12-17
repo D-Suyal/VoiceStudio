@@ -119,3 +119,53 @@ def test_chatterbox_keeps_exaggeration_with_the_emotion_clip(client):
     assert "profile_id" not in form
     assert form["emotion"] == "excited" and float(form["emo_alpha"]) > 0
     assert meta["emotion_method"] == "exaggeration"
+
+
+def _passage_request(engine: str) -> runner.RunRequest:
+    doc = {"id": "scr_0004", "kind": "lesson", "language": "hi-en",
+           "lines": [{"id": "l001", "text": "वाह, सही जवाब!", "emotion": "excited", "intensity": 2,
+                      "pause_after_ms": 350},
+                     {"id": "l002", "text": "अब अगला सवाल।", "emotion": "neutral", "intensity": 2,
+                      "pause_after_ms": 0}]}
+    return runner.RunRequest(script.parse(doc), engine=engine, profile_id="teacher_1")
+
+
+def test_a_passage_is_spoken_from_one_clip_on_every_line(client):
+    # Each line continuing its own emotion's clip changed the voice at every
+    # join (the clips were recorded apart): a passage uses the neutral clip on
+    # every line and carries the emotion in a direction, so VoxCPM2 uses the
+    # clip for timbre only, the same way on every line.
+    _put(client, emotion="neutral", transcript="आज का पाठ शुरू करते हैं।")
+    _put(client, emotion="excited", transcript="वाह, कमाल है!")
+    request = _passage_request("voxcpm2")
+    neutral = str(emotion_refs.clip_path("teacher_1", "neutral"))
+    directions = []
+    for line in request.script.lines:
+        form, files, meta = runner.build_form(request, line, normalize_text)
+        assert files["ref_audio"] == neutral and meta["voice_anchor"] == neutral
+        assert "profile_id" not in form and meta["emotion_method"] == "instruct"
+        directions.append(form["emotion"])
+    # Neutral gets the steady direction, never none (none would continue the clip).
+    assert directions == ["excited, energetic", "natural, steady voice"]
+
+
+def test_a_passage_without_a_neutral_clip_keeps_the_profile(client):
+    _put(client, emotion="excited", transcript="वाह, कमाल है!")
+    request = _passage_request("voxcpm2")
+    form, files, meta = runner.build_form(request, request.script.lines[0], normalize_text)
+    assert files == {} and form["profile_id"] == "teacher_1"
+    assert form["emotion"] == "excited, energetic" and meta["voice_anchor"] == "teacher_1"
+
+
+def test_passage_clip_per_engine(client):
+    _put(client, emotion="neutral", transcript="आज का पाठ शुरू करते हैं।")
+    _put(client, emotion="excited", transcript="वाह, कमाल है!")
+    # Chatterbox carries the emotion in exaggeration: one clip too.
+    request = _passage_request("chatterbox-hi")
+    form, files, _ = runner.build_form(request, request.script.lines[0], normalize_text)
+    assert files["ref_audio"] == str(emotion_refs.clip_path("teacher_1", "neutral"))
+    assert form["emotion"] == "excited" and float(form["emo_alpha"]) > 0
+    # Engines whose only emotion control is the clip keep each emotion's clip.
+    request = _passage_request("moss-tts-v15")
+    _, files, _ = runner.build_form(request, request.script.lines[0], normalize_text)
+    assert files["ref_audio"] == str(emotion_refs.clip_path("teacher_1", "excited"))

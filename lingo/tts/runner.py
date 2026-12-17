@@ -40,6 +40,10 @@ ENGINE_LANGUAGE = "Hindi"
 #: Raw engine output; mastering happens afterwards (lingo.tts.mastering).
 EFFECT_PRESET = "raw"
 WAV_BITS = "24"
+#: Emotion methods that can carry a passage's emotions without per-emotion
+#: clips, so the whole passage is spoken from one clip. "emotion_reference"
+#: engines have no other way to show an emotion and keep their clips.
+ONE_VOICE_METHODS = ("instruct", "exaggeration")
 
 Synthesize = Callable[[dict, dict | None], Awaitable[tuple[bytes, dict]]]
 #: (take, spoken text, emotion, adapter id or None) -> lingo.eval scores; blocking.
@@ -146,8 +150,15 @@ def build_form(request: RunRequest, line: Line, normalize: Normalize) -> tuple[d
     if delivery is not None:
         meta["emotion_method"] = delivery.method
         clip = None
+        one_voice = script.passage and delivery.method in ONE_VOICE_METHODS
         if adapter:
             pass
+        elif one_voice:
+            # A passage is heard as one take: every line is spoken from the same
+            # clip, so the voice doesn't change at the joins; the emotion goes in
+            # the direction (or exaggeration). Without a neutral clip, the profile.
+            clip = _emotion_reference(voice, "neutral", neutral_fallback=False)
+            meta["voice_anchor"] = clip[0] if clip else voice
         elif delivery.method == "emotion_reference":
             clip = _emotion_reference(voice, line.emotion)
         elif delivery.reference_first:
@@ -159,6 +170,13 @@ def build_form(request: RunRequest, line: Line, normalize: Normalize) -> tuple[d
             # (cards from before the table existed use the emotion map's).
             frozen = _adapter_direction(adapter, line)
             direction = (delivery.direction if frozen is None else frozen) or ""
+            if direction:
+                form["emotion"] = direction
+            meta["emotion_direction"] = direction
+        elif delivery.method == "instruct" and one_voice:
+            # Always a direction: VoxCPM2 then uses the clip (or the profile's)
+            # for timbre only, on every line alike, instead of continuing it.
+            direction = delivery.direction or delivery.steady_direction
             if direction:
                 form["emotion"] = direction
             meta["emotion_direction"] = direction

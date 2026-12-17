@@ -13,6 +13,16 @@ recorded in that line's emotion:
 
 `meta.json` records which clip a line used, in `emotion_reference`.
 
+**Passages are different.** When a script's lines are joined into one passage
+(they set `pause_after_ms`, as [director](director.md) scripts do), VoxCPM2 and
+Chatterbox speak every line from the **neutral** clip (the profile when there
+is none), with the emotion as a written direction or exaggeration, and
+`meta.json` records it in `voice_anchor`. A clip per emotion changed the voice
+at every pause, because the clips were recorded separately. IndicF5 and MOSS
+keep a clip per emotion, which is their only emotion control. So for
+passages, the neutral clip matters most: record it in the same session, room
+and mic distance as the voice's training lines.
+
 This works in the Lingo script runner. The app's normal Clone screen doesn't
 use emotion clips; the Lingo Studio screen (Track 7) will.
 

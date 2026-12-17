@@ -6,8 +6,9 @@
   "engines": {
     "voxcpm2": {
       "method": "instruct",
-      "note": "Natural-language control prefix; intensity word is prepended. When the voice has a clip recorded in the line's emotion, that clip is used instead (no direction), so VoxCPM2 continues it and copies its delivery.",
+      "note": "Natural-language control prefix; intensity word is prepended. When the voice has a clip recorded in the line's emotion, that clip is used instead (no direction), so VoxCPM2 continues it and copies its delivery. A passage (lines joined with pauses) is spoken from the voice's neutral clip on every line, with the emotion as a direction; steady_direction stands in for an empty one, because a direction keeps VoxCPM2 using the clip for timbre only.",
       "reference_first": true,
+      "steady_direction": "natural, steady voice",
       "emotions": {
         "neutral": "",
         "explaining": "calm, clear teaching voice",
