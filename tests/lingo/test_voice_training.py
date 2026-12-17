@@ -593,17 +593,50 @@ def test_a_training_run_registers_its_best_checkpoint_with_its_scores(tmp_path, 
 
 def test_training_stops_once_checkpoints_stop_improving_and_a_worse_voice_cannot_be_used(tmp_path, fake_trainer):
     fake_trainer.mode = "worse"
-    request = voxcpm_lora.TrainRequest(make_dataset(tmp_path), "teacher_1", steps=30)
+    request = voxcpm_lora.TrainRequest(make_dataset(tmp_path), "teacher_1", steps=60)
     events = asyncio.run(_collect(request, fake_trainer.scorer))
     evaluated = [e["label"] for e in events if e["type"] == "evaluation"]
-    assert evaluated == ["base", "step-000005", "step-000010", "step-000015"]  # patience 2
+    # Patience 2 would stop at step 24; the run's minimum of 40 steps comes first.
+    assert evaluated == ["base", "step-000008", "step-000016", "step-000024", "step-000032", "step-000040"]
     assert [e["continue"] for e in events if e["type"] == "evaluation"][-1] is False
     done = _done(events)
-    assert done["checkpoint"] == "step-000005" and not done["gate"]["passed"] and not done["can_activate"]
+    assert done["checkpoint"] == "step-000008" and not done["gate"]["passed"] and not done["can_activate"]
     assert "cer" in done["gate"]["reasons"][0] and "quality check" in done["activation_problems"][0]
     assert registry.listing("voxcpm2")[0]["training"]["stopped_early"] is True
     with pytest.raises(registry.NotAllowed):
         registry.activate("voxcpm2", "teacher_1", "v001")
+
+
+def _summary_items(cer: float, sim: float) -> list[dict]:
+    return [{"cer": cer, "sane": True, "sim": sim, "dnsmos": {"ovrl": 3.0}, "prosody_match": 0.5,
+             "emotion": "neutral"}] * 4
+
+
+def test_early_stop_waits_while_the_voice_is_still_being_learned(tmp_path):
+    """The first self-test run: words settled at once, the voice crept up, and the old
+    rule (rank only, words weighted 3x) stopped it at step 15 of 40."""
+    from lingo.train import jobrun
+
+    def run(min_steps, checkpoints):
+        evals = jobrun.Evaluations(tmp_path / f"evals-{min_steps}-{len(checkpoints)}.json", "base", min_steps)
+        evals.add("base", _summary_items(0.058, 0.65))
+        answers = []
+        for step, cer, sim in checkpoints:
+            evals.add(f"step-{step:06d}", _summary_items(cer, sim))
+            answers.append(evals.keep_going())
+        return answers
+
+    real = [(5, 0.0205, 0.1597), (10, 0.0322, 0.158), (15, 0.0264, 0.176)]
+    ranks = [jobrun.gate.rank(jobrun.gate.summary(_summary_items(c, s))) for _, c, s in real]
+    assert max(ranks[1:]) < ranks[0]  # what the old rule saw: no improvement, stop
+    assert run(0, real) == [True, True, True]  # the voice rose 0.016: keep going
+    # Once the voice stops rising too, training stops.
+    assert run(0, [*real, (20, 0.026, 0.17), (25, 0.025, 0.172)])[-1] is False
+    # A voice already as good as the baseline's is not "still learning".
+    assert run(0, [(5, 0.02, 0.70), (10, 0.03, 0.71), (15, 0.03, 0.715)])[-1] is False
+    # No early stop before the run's minimum steps, whatever the scores.
+    flat = [(step, 0.03, 0.16) for step in (5, 10, 15, 20, 25, 30, 35, 40)]
+    assert run(40, flat) == [True] * 7 + [False]
 
 
 def test_a_crashed_run_resumes_from_its_last_checkpoint(tmp_path, fake_trainer):
@@ -688,6 +721,28 @@ def test_too_many_failed_recordings_stop_the_run(tmp_path, fake_trainer):
     scorer.score = lambda path, spoken, **kw: {**real(path, spoken, **kw), "cer": 0.9}
     cleaned = clean.run(dataset.check(make_dataset(tmp_path)), tmp_path / "clean", normalize_text, scorer)
     assert not cleaned.ok and "24 of 24 recordings failed" in cleaned.errors[0]
+
+
+def test_a_run_can_lower_the_noise_limit_and_records_it(tmp_path, fake_trainer):
+    from lingo.train import clean
+
+    scorer = fake_trainer.scorer
+    real = scorer.score
+    scorer.score = lambda path, spoken, **kw: {**real(path, spoken, **kw), "dnsmos": {"ovrl": 2.6}}
+    folder = make_dataset(tmp_path)
+    # A home recording: the normal limit leaves every take out, and the run stops.
+    normal = asyncio.run(_collect(voxcpm_lora.TrainRequest(folder, "teacher_1", steps=12), scorer))
+    assert normal[-1]["type"] == "error" and "24 of 24 recordings failed" in normal[-1]["reason"]
+    assert "noisy (DNSMOS 2.60 < 3)" in normal[-1]["excluded"]["l001"][0]
+    # Lowered for a pipeline test: they are kept, the report warns, and the adapter records the limit.
+    events = asyncio.run(_collect(voxcpm_lora.TrainRequest(folder, "teacher_1", steps=12, min_dnsmos=2.5), scorer))
+    report = next(e for e in events if e["type"] == "data_report")
+    assert report["kept"] == 24 and report["min_dnsmos"] == 2.5
+    assert any("lowered to DNSMOS 2.5" in w and "pipeline tests only" in w for w in report["warnings"])
+    _done(events)
+    assert registry.listing("voxcpm2", "teacher_1")[0]["dataset"]["min_dnsmos"] == 2.5
+    with pytest.raises(ValueError, match="between 2.0 and 5.0"):
+        clean.run(dataset.check(folder), tmp_path / "clean", normalize_text, scorer, min_ovrl=1.5)
 
 
 def test_without_the_checks_recordings_are_only_tidied(tmp_path):

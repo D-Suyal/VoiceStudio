@@ -24,6 +24,7 @@ after a crash (``resume``).
 from __future__ import annotations
 
 import asyncio
+import functools
 import datetime as dt
 import json
 import os
@@ -52,6 +53,7 @@ GRAD_ACCUM_STEPS = 8
 #: warns that more starts ignoring the text; the emotion directions need a
 #: little more, and evaluation picks the best epoch and stops early.
 TARGET_EPOCHS = 6
+#: MIN_STEPS is also the earliest early stop: a voice is learned slowly.
 MIN_STEPS, MAX_STEPS = 40, 2000
 MAX_CHECKPOINTS = 8
 BASE_LICENCE = "apache-2.0"
@@ -68,6 +70,8 @@ class TrainRequest:
     dataset_dir: Path
     voice_id: str
     steps: int | None = None
+    #: DNSMOS limit for noisy recordings; None is clean.MIN_OVRL. Lower only for pipeline tests.
+    min_dnsmos: float | None = None
 
 
 def per_step() -> int:
@@ -271,7 +275,9 @@ async def run(request: TrainRequest, normalize: dataset.Normalize, free_gpu: Fre
 
         yield _event("progress", stage="checking_recordings", pct=0, run_id=run_id)
         cleaned = None
-        async for item in threaded(clean.run, report, run_dir / "clean", normalize, scorer):
+        min_ovrl = clean.MIN_OVRL if request.min_dnsmos is None else request.min_dnsmos
+        check = functools.partial(clean.run, min_ovrl=min_ovrl)
+        async for item in threaded(check, report, run_dir / "clean", normalize, scorer):
             if "result" in item:
                 cleaned = item["result"]
             else:
@@ -305,10 +311,12 @@ async def run(request: TrainRequest, normalize: dataset.Normalize, free_gpu: Fre
             "dataset": {"folder": str(Path(request.dataset_dir).resolve()), "sha256": manifests["sha256"],
                         "train_lines": manifests["train_lines"], "val_lines": manifests["val_lines"],
                         "ref_lines": manifests["ref_lines"], "minutes": round(cleaned.minutes, 2),
+                        "min_dnsmos": cleaned.min_ovrl,
                         "excluded": cleaned.excluded,
                         "minutes_per_emotion": dataset.Report(usable=cleaned.kept).minutes_per_emotion()},
             "directions": table,
-            "training": {"lora": cfg["lora"], "steps": steps, "batch_size": BATCH_SIZE,
+            "training": {"lora": cfg["lora"], "steps": steps, "min_steps": min(MIN_STEPS, steps),
+                         "batch_size": BATCH_SIZE,
                          "grad_accum_steps": GRAD_ACCUM_STEPS, "learning_rate": cfg["learning_rate"],
                          "reference_share": dataset.REF_SHARE},
         }
@@ -356,7 +364,9 @@ async def resume(run_id: str, normalize: dataset.Normalize, free_gpu: FreeGpu, *
 async def train_and_register(run_id: str, run_dir: Path, job: dict, python: Path, voice: scorers_mod.Voice,
                              scorer: scorers_mod.Scorers) -> AsyncIterator[dict]:
     """Launch the trainer, answer its scoring, then register the chosen checkpoint."""
-    evaluations = jobrun.Evaluations(run_dir / "evals.json", job["baseline"])
+    # Runs started before min_steps existed keep their old early stop.
+    min_steps = (job.get("training") or {}).get("min_steps", 0)
+    evaluations = jobrun.Evaluations(run_dir / "evals.json", job["baseline"], min_steps)
     bridge = jobrun.Bridge(scorer, voice, evaluations)
     outcome: dict = {}
     with open(run_dir / "train.log", "a", encoding="utf-8") as log:

@@ -26,6 +26,8 @@ class DatasetBody(BaseModel):
 class TrainBody(DatasetBody):
     voice_id: str = Field(..., min_length=1, max_length=64)
     steps: int | None = Field(None, ge=10, le=3000)
+    # Lowers the noise limit for this run, to test the pipeline on home recordings.
+    min_dnsmos: float | None = Field(None, ge=2.0, le=5.0)
 
 
 class GrpoBody(BaseModel):
@@ -96,7 +98,7 @@ async def train(engine: str, body: TrainBody):
     if not report.ok:
         raise HTTPException(status_code=422, detail=report.as_dict())
     _ready_to_train()
-    request = voxcpm_lora.TrainRequest(Path(body.dataset_dir), body.voice_id, body.steps)
+    request = voxcpm_lora.TrainRequest(Path(body.dataset_dir), body.voice_id, body.steps, body.min_dnsmos)
     task_id = await _submit(f"train_{engine}", voxcpm_lora.run(request, normalize_text, unload_all),
                             {"voice_id": body.voice_id, "engine": engine, "minutes": round(report.minutes, 2)})
     return {"task_id": task_id, "engine": engine, "voice_id": body.voice_id, "dataset": report.as_dict()}

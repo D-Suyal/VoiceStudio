@@ -280,6 +280,10 @@ A run goes through these stages, all visible in the stream:
    speech that never stops, long silences, clipping). Each `evaluation` event
    shows the summary. When two checks in a row don't beat the best one,
    training stops early: more steps would only start to ignore the text.
+   It never stops before step 40 (or the run's own step count, if smaller),
+   and not while the voice match is still below plain cloning's and still
+   rising: words settle within a pass or two, but a new voice is learned
+   slowly, and small changes in the error rate would otherwise hide it.
 4. **`registering`.** The best checkpoint that is no worse than the
    untrained model cloning the same voice is saved. `done` gives the
    `adapter_id` (for example `voxcpm2-lora/teacher1/v001`), the `gate` result
@@ -294,8 +298,25 @@ passes, the best one is saved anyway for inspection, with
   5060 Ti: 30–45 minutes for set 1, about an hour for all three sets.
   `eta_s` covers the training steps only.
 - **Steps:** chosen from the amount of data (up to 6 passes over it; the VoxCPM
-  guide warns that more makes it ignore the text). To override, add
-  `steps = 600` (10–3000) to the body.
+  guide warns that more makes it ignore the text), and at least 40. To
+  override, add `steps = 600` (10–3000) to the body.
+- **If the voice doesn't become the teacher's** (voice match far below plain
+  cloning's, as in the first self-test: 0.16 against 0.65 after 3.5 minutes
+  and 15 steps), the cause is usually too little data. Record at least set 1
+  (12–15 minutes) in a quiet room. To check that training learns at all
+  before recording more, rerun on the same recordings with `steps = 150`
+  and watch whether the voice match climbs. In the self-test it climbed
+  from 0.18 to 0.51 over 150 steps; on 45 lines the text broke down after
+  about step 60. The voice match grows with training steps, not passes, so
+  for set 1 use `steps = 150` (about 16 passes over 160 lines).
+- **Noise limit, for pipeline tests only:** a recording counts as noisy below
+  DNSMOS 3.0. Home recordings with a fan or a PC in the room often score
+  2.5–3.0, which would leave out most lines and stop the run. To test the
+  pipeline on such recordings anyway, add `min_dnsmos = 2.5` (2.0–5.0) to the
+  body. The `data_report` then warns that the limit was lowered, and the
+  adapter's card records it under `dataset.min_dnsmos`. Don't lower it for a
+  teacher's voice: re-record in a quieter room instead, because the voice
+  learns the room noise too.
 - **Cancel:** `curl.exe -s -X POST "$B/lingo/tasks/cancel/$($t.task_id)"`.
   Nothing is registered.
 - **Resume after a crash or a cancel:** the run keeps its last checkpoint. The

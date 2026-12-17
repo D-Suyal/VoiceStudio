@@ -8,7 +8,9 @@ reply to the trainer's stdin:
 * ``purpose: eval``: the evaluation lines of one checkpoint. The summary is
   kept (``evals.json`` in the run folder, so a resumed run still knows it)
   and the reply says whether training should go on: it stops early once
-  ``PATIENCE`` checkpoints in a row fail to beat the best one so far.
+  ``PATIENCE`` checkpoints in a row fail to beat the best one so far, but
+  never before the run's minimum steps, and not while the voice is still
+  being learned (see ``Evaluations.keep_going``).
 * ``purpose: rollout``: GRPO takes. The reply carries their advantages.
 """
 
@@ -30,10 +32,17 @@ PATIENCE = 2
 STOP_GRACE_S = 30.0
 
 
+def step_of(label: str) -> int:
+    """``step-000015`` -> 15."""
+    return int(label.rsplit("-", 1)[1])
+
+
 class Evaluations:
-    def __init__(self, path: Path, baseline: str):
+    def __init__(self, path: Path, baseline: str, min_steps: int = 0):
         self.path = path
         self.baseline = baseline
+        #: No early stop before this step.
+        self.min_steps = min_steps
         self.by_label: dict[str, dict] = {}
         if path.is_file():
             self.by_label = json.loads(path.read_text(encoding="utf-8"))
@@ -49,11 +58,30 @@ class Evaluations:
         return [label for label in self.by_label if label.startswith("step-")]
 
     def keep_going(self) -> bool:
-        ranks = [gate.rank(self.by_label[label]["summary"]) for label in self.checkpoints()]
-        if len(ranks) <= PATIENCE:
+        """Go on unless the last ``PATIENCE`` checkpoints improved nothing.
+
+        The rank weighs words three times the voice, and words settle within a
+        pass or two while a new voice is learned slowly. So a voice match still
+        rising while it is below the baseline's keeps training going, even when
+        word-error noise hides the gain in the rank.
+        """
+        labels = self.checkpoints()
+        if len(labels) <= PATIENCE or step_of(labels[-1]) < self.min_steps:
             return True
-        best_before = max(ranks[:-PATIENCE])
-        return any(r > best_before for r in ranks[-PATIENCE:])
+        summaries = [self.by_label[label]["summary"] for label in labels]
+        ranks = [gate.rank(s) for s in summaries]
+        if any(r > max(ranks[:-PATIENCE]) for r in ranks[-PATIENCE:]):
+            return True
+        return self._voice_still_learning(summaries)
+
+    def _voice_still_learning(self, summaries: list[dict]) -> bool:
+        target = ((self.by_label.get(self.baseline) or {}).get("summary") or {}).get("sim")
+        sims = [s.get("sim") for s in summaries]
+        if target is None or None in sims:
+            return False
+        rise = gate.TOLERANCE["sim"]  # smaller changes are noise
+        below_target = max(sims) < target - rise
+        return below_target and max(sims[-PATIENCE:]) > max(sims[:-PATIENCE]) + rise
 
     def choose(self) -> dict | None:
         """The best checkpoint that passes against the baseline, else the best one."""

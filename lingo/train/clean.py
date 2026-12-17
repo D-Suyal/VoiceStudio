@@ -9,7 +9,9 @@ arXiv 2407.05361) do, applied to a studio dataset:
 3. With the quality checks installed, score every recording and leave out the
    ones that:
    * don't say their script line (Whisper transcript, ``MAX_ERROR_RATE``);
-   * are noisy (DNSMOS overall below ``MIN_OVRL``, Emilia's threshold);
+   * are noisy (DNSMOS overall below ``MIN_OVRL``, Emilia's threshold; a run
+     may lower it, down to ``LOWEST_OVRL``, to test the pipeline on home
+     recordings, and the run records the limit it used);
    * don't sound like the rest of the speaker's recordings
      (``MIN_SPEAKER_SIM`` to their average voice): a wrong file or a bad take.
 
@@ -37,6 +39,8 @@ TARGET_LUFS = -20.0
 PEAK_LIMIT = 10 ** (-1 / 20)  # -1 dBFS
 MAX_ERROR_RATE = 0.25
 MIN_OVRL = 3.0
+#: The lowest noise limit a run may ask for: below it, room noise would be learned as the voice.
+LOWEST_OVRL = 2.0
 MIN_SPEAKER_SIM = 0.6
 #: Above this share of left-out recordings the dataset itself is the problem.
 MAX_EXCLUDED_SHARE = 0.4
@@ -54,6 +58,7 @@ class Cleaned:
     voice_embedding: np.ndarray | None = None
     prosody_targets: dict = field(default_factory=dict)
     checked: bool = False  # whether the model checks ran
+    min_ovrl: float = MIN_OVRL  # the noise limit this run used
 
     @property
     def ok(self) -> bool:
@@ -66,7 +71,7 @@ class Cleaned:
     def as_dict(self) -> dict:
         return {
             "ok": self.ok, "checked": self.checked, "errors": self.errors, "warnings": self.warnings,
-            "kept": len(self.kept), "minutes": round(self.minutes, 2),
+            "kept": len(self.kept), "minutes": round(self.minutes, 2), "min_dnsmos": self.min_ovrl,
             "excluded": self.excluded, "prosody_targets": self.prosody_targets,
         }
 
@@ -98,10 +103,16 @@ def _clean_copy(rec: dataset.Recording, out_dir: Path) -> dataset.Recording:
 
 
 def run(report: dataset.Report, out_dir: Path, normalize: dataset.Normalize,
-        scorer: scorers_mod.Scorers | None = None, progress: Progress | None = None) -> Cleaned:
-    """Clean every usable recording of ``report`` into ``out_dir``; check them with ``scorer``."""
+        scorer: scorers_mod.Scorers | None = None, progress: Progress | None = None, *,
+        min_ovrl: float = MIN_OVRL) -> Cleaned:
+    """Clean every usable recording of ``report`` into ``out_dir``; check them with ``scorer``.
+
+    ``min_ovrl`` is the DNSMOS limit below which a recording counts as noisy.
+    """
+    if not LOWEST_OVRL <= min_ovrl <= 5.0:
+        raise ValueError(f"The noise limit must be between {LOWEST_OVRL} and 5.0.")
     out_dir.mkdir(parents=True, exist_ok=True)
-    result = Cleaned()
+    result = Cleaned(min_ovrl=min_ovrl)
     copies = []
     total = len(report.usable)
     for index, rec in enumerate(report.usable):
@@ -119,6 +130,10 @@ def run(report: dataset.Report, out_dir: Path, normalize: dataset.Normalize,
         return _finish(result, total)
 
     result.checked = True
+    if min_ovrl < MIN_OVRL:
+        result.warnings.append(
+            f"The noise limit is lowered to DNSMOS {min_ovrl:g} for this run (normally {MIN_OVRL:g}). "
+            "Use this for pipeline tests only: a teacher's voice needs recordings that pass the normal limit.")
     embeddings: dict[str, np.ndarray] = {}
     prosody: dict[str, list[dict]] = {}
     for index, copy in enumerate(copies):
@@ -135,8 +150,8 @@ def run(report: dataset.Report, out_dir: Path, normalize: dataset.Normalize,
         reasons = []
         if score.get("cer", 1.0) > MAX_ERROR_RATE:
             reasons.append(f"doesn't match its script line (heard: {score.get('transcript', '')!r})")
-        if (score.get("dnsmos") or {}).get("ovrl", 5.0) < MIN_OVRL:
-            reasons.append(f"noisy (DNSMOS {score['dnsmos']['ovrl']:.2f} < {MIN_OVRL})")
+        if (score.get("dnsmos") or {}).get("ovrl", 5.0) < min_ovrl:
+            reasons.append(f"noisy (DNSMOS {score['dnsmos']['ovrl']:.2f} < {min_ovrl:g})")
         if voice is not None:
             sim = scorers_mod._cosine(embeddings[copy.line.id], voice)
             score["sim"] = round(sim, 4)
