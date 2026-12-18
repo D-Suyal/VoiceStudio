@@ -274,7 +274,9 @@ def _evaluate(repo_id: str) -> tuple[dict, object]:
     info = _disclosure(repo_id)
     category = info.get("license_category") or "unknown"
     required = category != "commercial"
-    blocked = required and lingo_policy.commercial_only()
+    test_only = required and repo_id in lingo_policy.test_only_models()
+    blocked = required and lingo_policy.commercial_only() and not (
+        test_only and lingo_policy.test_only_switched_on())
     current_terms = terms(info, repo_id)
     current = fingerprint(info, repo_id)
     record = _record(repo_id)  # one read; an unreadable store never counts as absent
@@ -301,6 +303,8 @@ def _evaluate(repo_id: str) -> tuple[dict, object]:
         "required": required,
         "accepted": state in ("accepted", "not_required"),
         "blocked": blocked,
+        # Lingo: open on this computer for local comparisons only (lingo_policy).
+        "test_only": test_only,
         "state": state,
         "fingerprint": current,
         "last_action": last if isinstance(last, dict) else None,
@@ -444,6 +448,21 @@ def ensure_engine_accepted(engine_id: str, identity: str | None = None) -> None:
         # No licence record means no commercial clearance: fail closed.
         raise ModelLicenceBlocked([], reason="no_licence_record")
     ensure_accepted(repos)
+
+
+def engine_test_only(engine_id: str, identity: str | None = None) -> bool:
+    """Whether the engine loads a model that is for local comparisons only (lingo_policy).
+
+    Never raises: anything unreadable counts as test-only while the policy is on.
+    """
+    if not lingo_policy.commercial_only():
+        return False
+    try:
+        listed = lingo_policy.test_only_models()
+        return any(repo in listed for repo in repos_for_engine(engine_id, identity))
+    except Exception:  # noqa: BLE001 — fail closed
+        logger.warning("test-only check failed for %s", engine_id, exc_info=True)
+        return True
 
 
 def engine_blocked(engine_id: str, identity: str | None = None) -> bool:

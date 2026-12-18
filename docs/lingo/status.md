@@ -35,7 +35,7 @@ change.
 
 | # | Item | Status | Notes |
 |---|---|---|---|
-| 0.1 | Commercial-only policy | ✅ | Models without a commercial licence are hidden and refused, OmniVoice included |
+| 0.1 | Commercial-only policy | ✅ | Models without a commercial licence are hidden and refused. One exception (2026-12-18): VoiceStudio TTS (OmniVoice, CC-BY-NC) can be opened on one computer for local comparisons only, with the Lingo setting `allow_test_only_models` and its licence accepted; lesson script runs still refuse it ([project guide §3](project-guide.md#3-flow-1-the-commercial-only-gate)) |
 | 0.2 | Translation limited to commercial engines | ✅ | NLLB, Google and MyMemory removed |
 | 0.3 | VoxCPM2 as default | ✅ | The OmniVoice GGUF offer is off |
 | 0.4 | Legal review of licence records | 🟡 | **Waiting on a lawyer.** All records are still marked "unreviewed" |

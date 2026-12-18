@@ -95,9 +95,10 @@ downloaded, selected or used.
    ```json
    {"commercialOnly": true, "defaultTtsEngine": "voxcpm2",
     "blockedTranslationProviders": ["nllb","google","mymemory"],
-    "settings": {"chatterbox_watermark": true}}
+    "testOnlyModels": {"k2-fsa/OmniVoice": "..."},
+    "settings": {"chatterbox_watermark": true, "allow_test_only_models": false}}
    ```
-   [lingo_policy.py:48](../../backend/core/lingo_policy.py#L48) `commercial_only()`
+   [lingo_policy.py:55](../../backend/core/lingo_policy.py#L55) `commercial_only()`
    reads it. The `LINGO_COMMERCIAL_ONLY` environment variable can override it.
 2. **Licence records.** [backend/config/model_licenses.json](../../backend/config/model_licenses.json)
    has one record per model repo, with its licence string.
@@ -112,11 +113,27 @@ downloaded, selected or used.
 4. **Decision.** [model_acceptance.py:273](../../backend/services/model_acceptance.py#L273):
    ```python
    required = category != "commercial"
-   blocked = required and lingo_policy.commercial_only()
+   test_only = required and repo_id in lingo_policy.test_only_models()
+   blocked = required and lingo_policy.commercial_only() and not (
+       test_only and lingo_policy.test_only_switched_on())
    ```
    A blocked model raises `ModelLicenceBlocked`
    ([:61](../../backend/services/model_acceptance.py#L61)). The user can't
    override it by clicking "accept".
+
+   **Test-only exception (2026-12-18).** A model listed in `testOnlyModels`
+   (only VoiceStudio TTS, `k2-fsa/OmniVoice`, CC-BY-NC) can be opened on one
+   computer for **local comparisons**, never for audio that ships. It stays
+   blocked until that computer turns on the Lingo setting:
+   ```powershell
+   curl.exe -s -X PUT http://127.0.0.1:3900/lingo/settings -H "Content-Type: application/json" `
+     -d '{\"allow_test_only_models\": true}'
+   ```
+   It then needs the ordinary licence acceptance ("Accept licence to use" in
+   Settings → Models → TTS), and can be selected like any engine. Lesson script
+   runs (`POST /lingo/tts/scripts/run`) still refuse it, because they make the
+   audio that ships (`engine_test_only()`). Turning the setting off blocks it
+   again, whether or not its licence was accepted.
 5. **Engines with no record fail closed.** An engine with no licence record is
    blocked ([:443](../../backend/services/model_acceptance.py#L443),
    `reason="no_licence_record"`).

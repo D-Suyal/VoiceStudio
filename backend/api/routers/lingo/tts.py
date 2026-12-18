@@ -361,7 +361,7 @@ def _sse(event: dict) -> str:
 @router.post("/scripts/run")
 async def run_script(body: RunBody, request: Request):
     from lingo.tts import runner, script
-    from services.model_acceptance import engine_blocked
+    from services.model_acceptance import engine_blocked, engine_test_only
     from services.text_normalization import normalize_text
 
     found = _problems(body.script)
@@ -370,6 +370,11 @@ async def run_script(body: RunBody, request: Request):
     engine = body.engine or lingo_policy.default_tts_engine()
     if engine_blocked(engine):
         raise HTTPException(status_code=403, detail=f"Engine {engine!r} is not allowed for commercial use.")
+    if engine_test_only(engine):
+        # A script run makes lesson audio that ships: a comparison-only model never may.
+        raise HTTPException(status_code=403, detail=(
+            f"Engine {engine!r} is open on this computer for comparisons only; "
+            "lesson audio needs an engine licensed for commercial use."))
     from lingo.eval import scorers
 
     ready = await asyncio.to_thread(lambda: scorers.status()["ready"])

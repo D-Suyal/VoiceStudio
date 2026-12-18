@@ -2,7 +2,11 @@
   "commercialOnly": true,
   "defaultTtsEngine": "voxcpm2",
   "blockedTranslationProviders": ["nllb", "google", "mymemory"],
+  "testOnlyModels": {
+    "k2-fsa/OmniVoice": "VoiceStudio TTS: CC-BY-NC weights. Local comparisons only; its audio must never ship."
+  },
   "settings": {
-    "chatterbox_watermark": true
+    "chatterbox_watermark": true,
+    "allow_test_only_models": false
   }
 }

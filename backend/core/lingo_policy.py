@@ -7,6 +7,12 @@ gated behind an acceptance dialog. Settings come from ``config/lingo.json``;
 ``LINGO_COMMERCIAL_ONLY`` overrides ``commercialOnly`` (the test suite turns it
 off so upstream behaviour stays testable). A missing or unreadable config fails
 closed: the policy stays on.
+
+**Test-only models.** ``testOnlyModels`` names non-commercial models that may
+be opened on one computer for local comparisons (never for audio that ships),
+each with why. They stay blocked until that computer turns on the Lingo
+setting ``allow_test_only_models``; then they need the ordinary licence
+acceptance instead, and lesson script runs still refuse them.
 """
 
 from __future__ import annotations
@@ -24,7 +30,8 @@ _DEFAULTS = {
     "commercialOnly": True,
     "defaultTtsEngine": "voxcpm2",
     "blockedTranslationProviders": ["nllb", "google", "mymemory"],
-    "settings": {"chatterbox_watermark": True},
+    "testOnlyModels": {},
+    "settings": {"chatterbox_watermark": True, "allow_test_only_models": False},
 }
 _TRUE = {"1", "true", "yes", "on"}
 _FALSE = {"0", "false", "no", "off"}
@@ -71,6 +78,31 @@ def blocked_translation_providers() -> frozenset[str]:
     if not isinstance(value, list):
         value = _DEFAULTS["blockedTranslationProviders"]
     return frozenset(str(v).strip().lower() for v in value if str(v).strip())
+
+
+def test_only_models() -> dict[str, str]:
+    """Non-commercial models this build lets a computer open for local comparisons: repo -> why."""
+    value = _config().get("testOnlyModels")
+    if not isinstance(value, dict):
+        return {}
+    return {str(k): str(v) for k, v in value.items() if isinstance(k, str) and k.strip()}
+
+
+def test_only_switched_on() -> bool:
+    """Whether this computer opened its test-only models (Lingo setting; anything unreadable: no)."""
+    try:
+        from lingo.core import settings
+
+        return settings.get("allow_test_only_models") is True
+    except Exception:  # noqa: BLE001 — an unreadable setting must not open the gate
+        logger.warning("Lingo setting allow_test_only_models unreadable; test-only models stay blocked",
+                       exc_info=True)
+        return False
+
+
+def test_only_allowed(repo_id: str) -> bool:
+    """Whether the commercial-only policy lets ``repo_id`` run here, for comparisons only."""
+    return repo_id in test_only_models() and test_only_switched_on()
 
 
 def setting_defaults() -> dict:

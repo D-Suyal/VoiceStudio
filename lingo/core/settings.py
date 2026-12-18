@@ -17,6 +17,12 @@ KNOWN: dict[str, tuple[type, str]] = {
         bool,
         "Embed Resemble AI's inaudible Perth watermark in Chatterbox output.",
     ),
+    "allow_test_only_models": (
+        bool,
+        "Let this computer run the non-commercial models listed in config/lingo.json "
+        "(testOnlyModels) for local comparisons, after accepting their licence. "
+        "Their audio must never ship; lesson script runs still refuse them.",
+    ),
 }
 
 
