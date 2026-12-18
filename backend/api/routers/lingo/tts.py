@@ -188,7 +188,8 @@ async def speak(request: Request):
 
     The director punctuates the text (without changing a word), and
     ``/generate`` speaks the directed text in one take with the form's own
-    voice and settings, as if the punctuation had been typed. Answered exactly
+    voice and settings, as if the punctuation had been typed. Pauses the engine
+    adds mid-phrase are then shortened, over the saved take too. Answered exactly
     like ``/generate`` (body and X-* headers) plus ``X-Lingo-Direction`` (base64
     JSON of the directed sentences).
     """
@@ -220,11 +221,67 @@ async def speak(request: Request):
         raise _offline(state) from exc
 
     engine = fields.get("engine") or _active_engine()
-    audio, headers = await _bytes_synthesizer(request.app)(directed.one_take_form(document, fields, engine),
-                                                           uploads)
+    take_form = directed.one_take_form(document, fields, engine)
+    audio, headers = await _bytes_synthesizer(request.app)(take_form, uploads)
     passed = {k: v for k, v in headers.items() if k.lower().startswith("x-")}
+    audio, duration = await run_in_threadpool(
+        _without_stray_pauses, audio, take_form["text"], _header(passed, "X-Audio-Path"))
+    if duration is not None:
+        passed = {k: v for k, v in passed.items() if k.lower() != "x-audio-duration"}
+        passed["X-Audio-Duration"] = str(duration)
     passed["X-Lingo-Direction"] = _direction_header(document)
     return Response(audio, media_type=headers.get("content-type", "audio/wav"), headers=passed)
+
+
+def _header(headers: dict, name: str) -> str | None:
+    return next((v for k, v in headers.items() if k.lower() == name.lower()), None)
+
+
+def _without_stray_pauses(audio: bytes, text: str, filename: str | None) -> tuple[bytes, float | None]:
+    """The take with its stray pauses shortened (``lingo.tts.pauses``), saved over itself.
+
+    Returns the WAV to answer with and its new length in seconds. The take
+    comes back untouched (length None) when it has no stray pause, can't be
+    read, or its saved copy can't be replaced: what plays always matches
+    what history keeps.
+    """
+    import io
+    import os
+
+    import soundfile as sf
+    from core.config import OUTPUTS_DIR
+    from core.db import db_conn
+    from core.path_security import contained_join
+    from lingo.tts import pauses
+
+    try:
+        subtype = sf.info(io.BytesIO(audio)).subtype
+        samples, rate = sf.read(io.BytesIO(audio), dtype="float32")
+    except Exception:  # noqa: BLE001 — not a WAV this can read: leave it as it is
+        return audio, None
+    tidied, found = pauses.tidy(samples, rate, text)
+    if not found:
+        return audio, None
+    out = io.BytesIO()
+    sf.write(out, tidied, rate, subtype=subtype, format="WAV")
+    wav = out.getvalue()
+    duration = round(len(tidied) / rate, 2)
+    path = contained_join(OUTPUTS_DIR, filename) if filename else None
+    if path and os.path.isfile(path):
+        partial = path + ".tidy"
+        try:
+            Path(partial).write_bytes(wav)
+            os.replace(partial, path)
+        except OSError:
+            Path(partial).unlink(missing_ok=True)
+            return audio, None
+        try:
+            with db_conn() as conn:
+                conn.execute("UPDATE generation_history SET duration_seconds = ? WHERE audio_path = ?",
+                             (duration, filename))
+        except Exception:  # noqa: BLE001 — the length shown in history is cosmetic
+            pass
+    return wav, duration
 
 
 def _active_engine() -> str | None:

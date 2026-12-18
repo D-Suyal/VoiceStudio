@@ -176,8 +176,8 @@ export interface DesignRecipe {
  *  in generate.ts maps them to the multipart field names. */
 export interface CloneGenerateInput {
   /**
-   * Lingo (fork): direct the plain text first (punctuation, an emotion per
-   * sentence, pauses) and render it line by line through `/lingo/tts/speak`.
+   * Lingo (fork): direct the plain text first (punctuation and paragraph
+   * breaks) and speak it in one take through `/lingo/tts/speak`.
    */
   direct?: boolean;
   /** Built-in voice id for engines that ship presets. */

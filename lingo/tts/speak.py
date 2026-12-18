@@ -12,7 +12,9 @@ punctuation:
   punctuated text, and the voice stays one continuous take;
 * a paragraph break becomes ``/generate``'s own paragraph gap;
 * emotion comes from the words and the director's ``!`` and ``?``, as in any
-  take; the screen's own emotion settings are kept.
+  take; the screen's own emotion settings are kept;
+* pauses the engine adds where the text has no mark are shortened afterwards
+  (``lingo.tts.pauses``).
 
 Rendering each sentence separately and joining them (the first version) made
 pauses longer and stiffer than typed punctuation, and the voice changed a

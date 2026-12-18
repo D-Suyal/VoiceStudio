@@ -94,6 +94,20 @@ language what is python python क्या है" with VoiceStudio TTS
 | Director, sentences joined (before) | 540 ms, 520 ms: too long, and the voice changed at each join |
 | Director, one take (now) | 199 ms, 299 ms: the same as typed punctuation |
 
+**Stray pauses.** The engine also samples a few pauses of its own: on "तोह
+हमने सीखा प्रोग्रामिंग लैंग्वेज में इंस्ट्रक्शन का मतलब ही कमाण्ड होता है", about one
+take in four stopped for 150–400 ms in the middle of a phrase ("लैंग्वेज में |
+इंस्ट्रक्शन का"). After the take, each silence of 150 ms or more is placed in
+the text by the share of syllables spoken before it. One within about half a
+second of a punctuation mark or paragraph break is the text's own pause and
+stays; one far from every mark shrinks to 60 ms, the gap between two words.
+The saved take is replaced, so history plays what you heard
+([pauses.py](../../lingo/tts/pauses.py)). On 21 takes of that sentence,
+pauses at the comma fell within 0.13 s of where the text puts them and stray
+ones 1.2 s or more away: all stray ones were shortened, no comma pause was
+touched, and every word was still there (`D:\Lingo\compare\content-pause\`,
+`before-7438b923.wav` vs `fixed-7438b923.wav`).
+
 The app never falls back to rules. If Ollama isn't running, a popup says so
 with one action, **Turn on Ollama and try again**: it starts the installed
 Ollama (`ollama serve`; it keeps running after VoiceStudio closes) and runs
