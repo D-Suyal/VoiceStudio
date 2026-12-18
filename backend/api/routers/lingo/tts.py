@@ -184,23 +184,19 @@ def _forget_line_takes(ids: list[str]) -> None:
 
 @router.post("/speak")
 async def speak(request: Request):
-    """The clone screen's ``/generate`` form, directed: one take with pauses and emotions.
+    """The clone screen's ``/generate`` form, directed: plain text in, one take with its pauses.
 
-    The text goes through the director, every line is rendered by ``/generate``
-    with the form's own voice and settings, and the joined lines become one
-    take in history, answered exactly like ``/generate`` (WAV body, X-Audio-*
-    headers) plus ``X-Lingo-Direction`` (base64 JSON of the directed lines).
+    The director punctuates the text (without changing a word), and
+    ``/generate`` speaks the directed text in one take with the form's own
+    voice and settings, as if the punctuation had been typed. Answered exactly
+    like ``/generate`` (body and X-* headers) plus ``X-Lingo-Direction`` (base64
+    JSON of the directed sentences).
     """
-    import time
-
-    import torch
-    from api.routers.generation import _finalize_generation
     from fastapi.responses import Response
     from lingo.tts import director
     from lingo.tts import speak as directed
     from starlette.datastructures import UploadFile
 
-    started = time.time()
     form = await request.form()
     fields: dict[str, str] = {}
     uploads: dict = {}
@@ -223,34 +219,22 @@ async def speak(request: Request):
     except director.ModelUnreachable as exc:
         raise _offline(state) from exc
 
-    line_takes: list[str] = []
+    engine = fields.get("engine") or _active_engine()
+    audio, headers = await _bytes_synthesizer(request.app)(directed.one_take_form(document, fields, engine),
+                                                           uploads)
+    passed = {k: v for k, v in headers.items() if k.lower().startswith("x-")}
+    passed["X-Lingo-Direction"] = _direction_header(document)
+    return Response(audio, media_type=headers.get("content-type", "audio/wav"), headers=passed)
+
+
+def _active_engine() -> str | None:
+    """The engine ``/generate`` uses when the form names none."""
     try:
-        take = await directed.render(document, fields, uploads, _bytes_synthesizer(request.app),
-                                     stop=request.is_disconnected, take_ids=line_takes)
-        profile_id = fields.get("profile_id") or None
-        _, meta = await _finalize_generation(
-            torch.from_numpy(take.audio)[None], take.rate, text=take.text,
-            history_mode="clone" if (profile_id or uploads) else None,
-            ref_audio_path=None, language=fields.get("language") or None,
-            instruct=fields.get("instruct") or None, resolved_profile_id=profile_id,
-            used_seed=take.seed, start_time=started,
-            # Every line already carries /generate's provenance mark.
-            already_marked=True, wav_bits=int(fields.get("wav_bits") or 16),
-            include_wav_bytes=True, engine_id=fields.get("engine") or None,
-        )
-    except directed.RenderStopped as exc:
-        raise HTTPException(status_code=499, detail=str(exc)) from exc
-    except directed.RenderFailed as exc:
-        raise HTTPException(status_code=500, detail=str(exc)) from exc
-    finally:
-        await run_in_threadpool(_forget_line_takes, line_takes)
-    wav = meta.pop("_wav_bytes")
-    return Response(wav, media_type="audio/wav", headers={
-        "X-Audio-Id": meta["id"], "X-Gen-Time": str(meta["gen_time"]),
-        "X-Audio-Path": meta["filename"], "X-Seed": str(take.seed),
-        "X-Audio-Duration": str(meta["duration"]),
-        "X-Lingo-Direction": _direction_header(document),
-    })
+        from services.tts_backend import active_backend_id
+
+        return active_backend_id()
+    except Exception:  # noqa: BLE001 — unknown: no script conversion; /generate still decides
+        return None
 
 
 @router.post("/scripts/validate")

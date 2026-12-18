@@ -74,15 +74,25 @@ Settings (environment variables, optional): `LINGO_LLM_URL` (default
 
 **In the app (Voice Cloning).** The composer has an **Auto pauses & emotion**
 switch, on by default. With it on, type plain text and click Generate: the
-text is directed first, then every line is spoken with the screen's own voice
-(saved voice or clip) and settings, one seed for all lines, its emotion sent
-the way the engine takes one (a written direction for VoxCPM2 and CosyVoice 3,
-emotion text for IndexTTS2, exaggeration for Chatterbox Hindi), and the lines
-are joined with the planned pauses, room tone and matched tone. The result is
-one ordinary take: it plays, downloads and appears in history like any other
-(the per-line takes are removed), and the output shows the directed text.
-While the switch is on, the screen's own emotion control is hidden, because
-the director sets the emotion.
+director adds the punctuation a person would type (`।`, `,`, `?`, `!`) and
+paragraph breaks, without changing a word, and the directed text is spoken
+**in one take** with the screen's own voice (saved voice or clip) and
+settings, exactly as if you had typed that punctuation. The engine places its
+pauses from the punctuation, and emotion comes from the words and the
+director's `!` and `?`. The result is one ordinary take: it plays, downloads
+and appears in history like any other, and the output shows the directed text.
+
+Until 2026-12-18 each sentence was spoken separately and the sentences were
+joined with planned pauses. Measured on "Hello आज से हम सीखेंगे programming
+language what is python python क्या है" with VoiceStudio TTS
+(`D:\Lingo\compare\auto-pause\`):
+
+| Take | Pauses |
+|---|---|
+| Plain text, no director | none |
+| Punctuation typed by hand, one take | 199 ms, 279 ms |
+| Director, sentences joined (before) | 540 ms, 520 ms: too long, and the voice changed at each join |
+| Director, one take (now) | 199 ms, 299 ms: the same as typed punctuation |
 
 The app never falls back to rules. If Ollama isn't running, a popup says so
 with one action, **Turn on Ollama and try again**: it starts the installed

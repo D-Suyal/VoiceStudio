@@ -38,53 +38,21 @@ DOCUMENT = {"id": "scr_0090", "kind": "lesson", "language": "hi-en", "numbers": 
             ]}
 
 
-def test_each_engine_gets_the_emotion_its_own_way():
-    assert speak.emotion_fields("voxcpm2", "excited", 2) == {"emotion": "excited, energetic"}
-    assert speak.emotion_fields("voxcpm2", "serious", 3) == {"emotion": "very serious, emphatic"}
-    # Neutral still gets a direction, so every line uses the voice alike.
-    assert speak.emotion_fields("voxcpm2", "neutral", 2) == {"emotion": "natural, steady voice"}
-    # Any other engine that reads a written emotion gets the same words.
-    assert speak.emotion_fields("indextts2", "praising", 2) == {"emotion": "happy, praising"}
-    assert speak.emotion_fields(None, "praising", 2) == {"emotion": "happy, praising"}
-    chatterbox = speak.emotion_fields("chatterbox-hi", "excited", 2)
-    assert chatterbox["emotion"] == "excited" and float(chatterbox["emo_alpha"]) > 0
+def test_the_directed_text_is_spoken_in_one_take_with_the_screens_settings():
+    fields = {"text": "typed", "profile_id": "voice_1", "engine": "voxcpm2", "seed": "77", "stream": "true",
+              "paragraph_gap_ms": "500", "emotion": "happy"}
+    form = speak.one_take_form(DOCUMENT, fields, "voxcpm2")
+    # As if the punctuation had been typed: one text, a paragraph break at the long pause.
+    assert form["text"] == "वाह, सही जवाब! अब अगला सवाल।\n\nध्यान से सुनिए।"
+    assert form["profile_id"] == "voice_1" and form["seed"] == "77" and form["paragraph_gap_ms"] == "500"
+    assert form["emotion"] == "happy"  # the screen's own settings are kept
+    assert "stream" not in form  # a directed take comes back whole
 
 
-def test_every_line_keeps_the_screens_voice_and_one_seed():
-    calls = []
-
-    async def synthesize(form, uploads):
-        calls.append((form, uploads))
-        return _wav(0.5), {"X-Audio-Id": f"take{len(calls)}"}
-
-    fields = {"text": "ignored", "profile_id": "voice_1", "engine": "voxcpm2", "num_step": "10",
-              "emo_text": "happy", "duration": "12", "seed": "77", "paragraph_gap_ms": "500"}
-    uploads = {"ref_audio": ("clip.wav", b"RIFF", "audio/wav")}
-    ids: list[str] = []
-    take = asyncio.run(speak.render(DOCUMENT, fields, uploads, synthesize, take_ids=ids))
-    assert [form["text"] for form, _ in calls] == [line["text"] for line in DOCUMENT["lines"]]
-    assert {form["seed"] for form, _ in calls} == {"77"} and take.seed == 77
-    assert all(form["profile_id"] == "voice_1" and form["num_step"] == "10" for form, _ in calls)
-    assert all(u is uploads for _, u in calls)  # the same clip on every line
-    # The screen's own emotion, whole-take duration and paragraph gap don't reach a line.
-    assert not any(key in form for form, _ in calls for key in ("emo_text", "duration", "paragraph_gap_ms"))
-    assert [form["emotion"] for form, _ in calls] == ["excited, energetic", "natural, steady voice",
-                                                     "very serious, emphatic"]
-    assert ids == ["take1", "take2", "take3"] and take.line_take_ids is ids
-    assert len(take.audio) == pytest.approx(RATE * (0.5 * 3 + 0.35 + 0.7), abs=2)
-    assert take.text == "वाह, सही जवाब! अब अगला सवाल।\n\nध्यान से सुनिए।"
-
-
-def test_a_line_that_fails_still_leaves_the_earlier_takes_to_clean_up():
-    async def synthesize(form, uploads):
-        if form["text"].startswith("अब"):
-            raise RuntimeError("engine crashed")
-        return _wav(0.3), {"x-audio-id": "first"}
-
-    ids: list[str] = []
-    with pytest.raises(RuntimeError, match="engine crashed"):
-        asyncio.run(speak.render(DOCUMENT, {}, {}, synthesize, take_ids=ids))
-    assert ids == ["first"]
+def test_an_engine_that_reads_only_indian_scripts_gets_devanagari():
+    document = {"lines": [{"text": "आज हम Python सीखेंगे।", "pause_after_ms": 0}]}
+    assert "Python" not in speak.one_take_form(document, {}, "indicf5")["text"]
+    assert speak.one_take_form(document, {}, "omnivoice")["text"] == "आज हम Python सीखेंगे।"
 
 
 def test_strict_direction_never_falls_back_to_rules():
@@ -140,64 +108,53 @@ def test_a_running_ollama_is_not_started_again(monkeypatch):
 
 # ── HTTP ───────────────────────────────────────────────────────────────────
 
-def _app(monkeypatch, *, running=True, model_present=True, llm=None, finalized=None, forgotten=None):
-    from api.routers import generation
+def _app(monkeypatch, *, running=True, model_present=True, llm=None):
     from api.routers import lingo as lingo_router
-    from api.routers.lingo import tts as tts_router
 
     monkeypatch.setattr(ollama_service, "status", lambda: {
         "running": running, "model_present": model_present, "model": "qwen3:8b", "installed": True,
         "local": True, "url": "http://127.0.0.1:11434"})
     monkeypatch.setattr(director, "Ollama", lambda model=None: llm or FakeLLM(
         [("वाह, सही जवाब!", "excited", 2)], [("अब अगला सवाल।", "neutral", 2)]))
-
-    async def finalize(audio, rate, **kw):
-        finalized.append({"samples": audio.shape[-1], "rate": rate, **kw})
-        return audio, {"id": "passage1", "filename": "passage1.wav", "duration": 1.0, "gen_time": 2.0,
-                       "_wav_bytes": b"RIFFpassage"}
-
-    monkeypatch.setattr(generation, "_finalize_generation", finalize)
-    monkeypatch.setattr(tts_router, "_forget_line_takes", lambda ids: forgotten.append(list(ids)))
     app = FastAPI()
     app.include_router(lingo_router.router)
     seen = []
 
     @app.post("/generate")
-    async def fake_generate(text: str = Form(...), seed: str = Form(...), emotion: str = Form(None),
-                            profile_id: str = Form(None)):
-        seen.append({"text": text, "seed": seed, "emotion": emotion, "profile_id": profile_id})
-        return Response(_wav(0.4), media_type="audio/wav", headers={"X-Audio-Id": f"line{len(seen)}"})
+    async def fake_generate(text: str = Form(...), seed: str = Form(None), profile_id: str = Form(None),
+                            paragraph_gap_ms: str = Form(None), stream: str = Form(None)):
+        seen.append({"text": text, "seed": seed, "profile_id": profile_id, "paragraph_gap_ms": paragraph_gap_ms,
+                     "stream": stream})
+        return Response(b"RIFFtake", media_type="audio/wav", headers={
+            "X-Audio-Id": "take1", "X-Seed": seed or "1", "X-Audio-Duration": "2.5", "Server": "fake"})
 
     app.state.seen = seen
     return app
 
 
-def test_speak_returns_one_take_with_its_direction(monkeypatch):
-    finalized, forgotten = [], []
-    app = _app(monkeypatch, finalized=finalized, forgotten=forgotten)
+def test_speak_says_the_directed_text_in_one_take(monkeypatch):
+    app = _app(monkeypatch)
     with TestClient(app, client=("127.0.0.1", 5000)) as client:
         res = client.post("/lingo/tts/speak", data={
             "text": "वाह सही जवाब\n\nअब अगला सवाल", "profile_id": "voice_1", "engine": "voxcpm2",
-            "seed": "5", "wav_bits": "24", "language": "Hindi"})
+            "seed": "5", "paragraph_gap_ms": "600", "stream": "true", "language": "Hindi"})
     assert res.status_code == 200, res.text
-    assert res.content == b"RIFFpassage" and res.headers["X-Audio-Id"] == "passage1"
-    assert res.headers["X-Seed"] == "5"
+    # /generate's own take, answered as it answered.
+    assert res.content == b"RIFFtake" and res.headers["X-Audio-Id"] == "take1"
+    assert res.headers["X-Seed"] == "5" and res.headers["X-Audio-Duration"] == "2.5"
+    assert "fake" not in res.headers.get("server", "")
     direction = json.loads(base64.b64decode(res.headers["X-Lingo-Direction"]))
     assert [(line["text"], line["emotion"]) for line in direction["lines"]] == [
         ("वाह, सही जवाब!", "excited"), ("अब अगला सवाल।", "neutral")]
-    assert [s["emotion"] for s in app.state.seen] == ["excited, energetic", "natural, steady voice"]
-    assert {s["profile_id"] for s in app.state.seen} == {"voice_1"}
-    [saved] = finalized
-    assert saved["history_mode"] == "clone" and saved["already_marked"] and saved["wav_bits"] == 24
-    assert saved["text"] == "वाह, सही जवाब!\n\nअब अगला सवाल।" and saved["used_seed"] == 5
-    assert saved["samples"] == pytest.approx(RATE * (0.4 + 0.7 + 0.4), abs=2)
-    assert forgotten == [["line1", "line2"]]  # the per-line takes leave history
+    # One take, punctuated as a person would type it, with the screen's own settings.
+    assert app.state.seen == [{"text": "वाह, सही जवाब!\n\nअब अगला सवाल।", "seed": "5", "profile_id": "voice_1",
+                               "paragraph_gap_ms": "600", "stream": None}]
 
 
 @pytest.mark.parametrize(("running", "model_present", "code"), [
     (False, False, "ollama_offline"), (True, False, "ollama_model_missing")])
 def test_speak_without_the_model_says_what_to_do(monkeypatch, running, model_present, code):
-    app = _app(monkeypatch, running=running, model_present=model_present, finalized=[], forgotten=[])
+    app = _app(monkeypatch, running=running, model_present=model_present)
     with TestClient(app, client=("127.0.0.1", 5000)) as client:
         res = client.post("/lingo/tts/speak", data={"text": "वाह सही जवाब"})
     assert res.status_code == 503 and res.json()["detail"]["code"] == code
@@ -205,7 +162,7 @@ def test_speak_without_the_model_says_what_to_do(monkeypatch, running, model_pre
 
 
 def test_speak_when_ollama_stops_mid_direction_asks_to_start_it(monkeypatch):
-    app = _app(monkeypatch, llm=FakeLLM(director.ModelUnreachable("gone")), finalized=[], forgotten=[])
+    app = _app(monkeypatch, llm=FakeLLM(director.ModelUnreachable("gone")))
     with TestClient(app, client=("127.0.0.1", 5000)) as client:
         res = client.post("/lingo/tts/speak", data={"text": "वाह सही जवाब"})
     assert res.status_code == 503 and res.json()["detail"]["code"] == "ollama_offline"
