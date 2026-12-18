@@ -67,6 +67,9 @@ no punctuation).
 Settings (environment variables, optional): `LINGO_LLM_URL` (default
 `http://127.0.0.1:11434`), `LINGO_LLM_MODEL` (default `qwen3:8b`).
 
+> To speak in one recording's own pace, pauses and emotions (not only its
+> voice), see [reference feel](reference-feel.md); it uses the director first.
+
 ## Use it
 
 **In the app (Voice Cloning).** The composer has an **Auto pauses & emotion**

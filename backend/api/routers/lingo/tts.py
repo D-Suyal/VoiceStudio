@@ -101,6 +101,20 @@ def _offline(state: dict) -> HTTPException:
         f"Auto pauses & emotion needs Ollama, and it isn't running at {state['url']}.")
 
 
+async def require_director() -> dict:
+    """Ollama's status when it runs with its model; else the error the app turns into its popup."""
+    from lingo.tts import ollama_service
+
+    state = await run_in_threadpool(ollama_service.status)
+    if not state["running"]:
+        raise _offline(state)
+    if not state["model_present"]:
+        raise _director_error(
+            503, OLLAMA_MODEL_MISSING,
+            f"Ollama doesn't have {state['model']} yet. Run `ollama pull {state['model']}`, then try again.")
+    return state
+
+
 @router.get("/director/status")
 async def director_status():
     """Whether the director's model (Ollama) is running and has its model."""
@@ -182,7 +196,7 @@ async def speak(request: Request):
     import torch
     from api.routers.generation import _finalize_generation
     from fastapi.responses import Response
-    from lingo.tts import director, ollama_service
+    from lingo.tts import director
     from lingo.tts import speak as directed
     from starlette.datastructures import UploadFile
 
@@ -201,13 +215,7 @@ async def speak(request: Request):
     if len(text) > SPEAK_MAX_CHARS:
         raise HTTPException(status_code=422, detail=f"Auto pauses & emotion takes up to {SPEAK_MAX_CHARS} characters.")
 
-    state = await run_in_threadpool(ollama_service.status)
-    if not state["running"]:
-        raise _offline(state)
-    if not state["model_present"]:
-        raise _director_error(
-            503, OLLAMA_MODEL_MISSING,
-            f"Ollama doesn't have {state['model']} yet. Run `ollama pull {state['model']}`, then try again.")
+    state = await require_director()
     language = (fields.get("language") or "").lower()
     numbers = "en" if language in ("english", "en") else "hi"
     try:

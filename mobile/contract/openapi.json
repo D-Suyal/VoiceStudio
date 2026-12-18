@@ -1084,6 +1084,38 @@
     "title": "Body_create_profile_profiles_post",
     "type": "object"
    },
+   "Body_create_style_lingo_tts_styles_post": {
+    "properties": {
+     "audio": {
+      "contentMediaType": "application/octet-stream",
+      "title": "Audio",
+      "type": "string"
+     },
+     "language": {
+      "anyOf": [
+       {
+        "maxLength": 32,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Language"
+     },
+     "name": {
+      "default": "",
+      "maxLength": 120,
+      "title": "Name",
+      "type": "string"
+     }
+    },
+    "required": [
+     "audio"
+    ],
+    "title": "Body_create_style_lingo_tts_styles_post",
+    "type": "object"
+   },
    "Body_create_transcription_v1_audio_transcriptions_post": {
     "properties": {
      "file": {
@@ -5464,6 +5496,63 @@
      "text"
     ],
     "title": "SoundGenerationRequest",
+    "type": "object"
+   },
+   "SpeakBody": {
+    "properties": {
+     "engine": {
+      "anyOf": [
+       {
+        "maxLength": 64,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Engine"
+     },
+     "language": {
+      "anyOf": [
+       {
+        "maxLength": 32,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Language"
+     },
+     "match_pace": {
+      "default": true,
+      "title": "Match Pace",
+      "type": "boolean"
+     },
+     "seed": {
+      "anyOf": [
+       {
+        "maximum": 2147483647.0,
+        "minimum": 0.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Seed"
+     },
+     "text": {
+      "maxLength": 20000,
+      "minLength": 1,
+      "title": "Text",
+      "type": "string"
+     }
+    },
+    "required": [
+     "text"
+    ],
+    "title": "SpeakBody",
     "type": "object"
    },
    "SpeechAuthCapabilities": {
@@ -22352,6 +22441,241 @@
      }
     },
     "summary": "Speak",
+    "tags": [
+     "lingo"
+    ]
+   }
+  },
+  "/lingo/tts/styles": {
+   "get": {
+    "operationId": "list_styles_lingo_tts_styles_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "List Styles",
+    "tags": [
+     "lingo"
+    ]
+   },
+   "post": {
+    "description": "Learn a voice's delivery from one recording (8 s to 15 min; audio or video).\n\nThe recording is transcribed, cut at its own pauses into clips, every clip\ngets the emotion of what it says, and its pace and pauses are measured.",
+    "operationId": "create_style_lingo_tts_styles_post",
+    "requestBody": {
+     "content": {
+      "multipart/form-data": {
+       "schema": {
+        "$ref": "#/components/schemas/Body_create_style_lingo_tts_styles_post"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Create Style",
+    "tags": [
+     "lingo"
+    ]
+   }
+  },
+  "/lingo/tts/styles/{style_id}": {
+   "delete": {
+    "operationId": "delete_style_lingo_tts_styles__style_id__delete",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "style_id",
+      "required": true,
+      "schema": {
+       "title": "Style Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Delete Style",
+    "tags": [
+     "lingo"
+    ]
+   },
+   "get": {
+    "operationId": "get_style_lingo_tts_styles__style_id__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "style_id",
+      "required": true,
+      "schema": {
+       "title": "Style Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Style",
+    "tags": [
+     "lingo"
+    ]
+   }
+  },
+  "/lingo/tts/styles/{style_id}/clips/{clip_id}/audio": {
+   "get": {
+    "operationId": "clip_audio_lingo_tts_styles__style_id__clips__clip_id__audio_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "style_id",
+      "required": true,
+      "schema": {
+       "title": "Style Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "clip_id",
+      "required": true,
+      "schema": {
+       "title": "Clip Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Clip Audio",
+    "tags": [
+     "lingo"
+    ]
+   }
+  },
+  "/lingo/tts/styles/{style_id}/speak": {
+   "post": {
+    "description": "Plain text spoken in the style's voice and delivery: one take in history.\n\nAnswered like ``/generate`` (WAV body, X-Audio-* headers) plus\n``X-Lingo-Direction`` (the directed lines) and ``X-Lingo-Style`` (base64\nJSON: each line's clip, its pace before and after, and its pause).",
+    "operationId": "speak_in_style_lingo_tts_styles__style_id__speak_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "style_id",
+      "required": true,
+      "schema": {
+       "title": "Style Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SpeakBody"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Speak In Style",
     "tags": [
      "lingo"
     ]

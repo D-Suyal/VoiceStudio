@@ -22,6 +22,7 @@ DELETE /history/{history_id}
 DELETE /lingo/adapters/{engine}/{voice_id}/active
 DELETE /lingo/adapters/{engine}/{voice_id}/{version}
 DELETE /lingo/hinglish-words/{word}
+DELETE /lingo/tts/styles/{style_id}
 DELETE /lingo/voices/{voice_id}/emotion-refs/{emotion}
 DELETE /longform/jobs/{job_id}
 DELETE /marketplace/{filename}
@@ -180,6 +181,9 @@ GET /lingo/tts/director/status
 GET /lingo/tts/scripts/{script_id}/lines/{line_id}/audio
 GET /lingo/tts/scripts/{script_id}/outputs
 GET /lingo/tts/scripts/{script_id}/passage
+GET /lingo/tts/styles
+GET /lingo/tts/styles/{style_id}
+GET /lingo/tts/styles/{style_id}/clips/{clip_id}/audio
 GET /lingo/voices/{voice_id}/emotion-refs
 GET /longform/jobs
 GET /marketplace/browse
@@ -375,6 +379,8 @@ POST /lingo/tts/scripts/assemble
 POST /lingo/tts/scripts/run
 POST /lingo/tts/scripts/validate
 POST /lingo/tts/speak
+POST /lingo/tts/styles
+POST /lingo/tts/styles/{style_id}/speak
 POST /longform/render
 POST /marketplace/export/{profile_id}
 POST /marketplace/import

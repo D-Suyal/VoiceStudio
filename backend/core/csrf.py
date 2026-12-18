@@ -162,6 +162,8 @@ CORS_EXPOSED_HEADERS = (
     "X-VoiceStudio-Request-ID",
     # Lingo (fork): a directed clone take's lines and emotions (/lingo/tts/speak).
     "X-Lingo-Direction",
+    # Lingo (fork): each line's reference clip, pace and pause (/lingo/tts/styles/{id}/speak).
+    "X-Lingo-Style",
 )
 
 

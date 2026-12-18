@@ -43,8 +43,8 @@ _MUTATING_METHODS = ("POST", "PUT", "PATCH", "DELETE")
 # 243 mutating at the time of writing) so that one missing router fails the
 # guard; `test_the_census_floors_never_drift_far_below_the_surface` keeps them
 # from rotting as the API grows.
-_ROUTE_FLOOR = 456  # Lingo (fork): +42 /lingo routes
-_MUTATING_FLOOR = 258  # Lingo (fork): +29 mutating /lingo routes
+_ROUTE_FLOOR = 462  # Lingo (fork): +48 /lingo routes
+_MUTATING_FLOOR = 261  # Lingo (fork): +32 mutating /lingo routes
 
 # Every mutating route that carries no authorization dependency AT THIS COMMIT,
 # with the decision written out. Reasons are grouped by the decision they record:
